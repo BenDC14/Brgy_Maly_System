@@ -111,13 +111,11 @@ Public Class ForgetPass
         confirmPasswordVisible = False
         PassTxtbox.PasswordChar = "*"c
         ConfirmPassTxt.PasswordChar = "*"c
-
         userFound = False
     End Sub
 
-
     ''' <summary>
-    ''' Search Button Click - Search for user by username
+    ''' Search Button Click - Search & Verify user by Username AND Security Key
     ''' </summary>
     Private Sub btnSearch_Click(sender As Object, e As EventArgs) Handles btnSearch.Click
         Try
@@ -127,26 +125,31 @@ Public Class ForgetPass
                 Return
             End If
 
-            ' === DISABLE BUTTON DURING SEARCH ===
+            ' Prompt for Security Key if input field is empty
+            Dim secKey As String = InputBox("Please enter your Account Unique Security Key (or Super Admin Master Key):", "Security Verification", "")
+            If String.IsNullOrWhiteSpace(secKey) Then
+                MsgBox("Security Key is required to verify identity.", MsgBoxStyle.Exclamation, "Verification Required")
+                Return
+            End If
+
+            ' Disable button during search
             btnSearch.Enabled = False
             Application.DoEvents()
 
-            ' === CALL SERVICE TO SEARCH USER ===
-            Dim searchResult As ForgetPassLogic.PasswordResetResult = forgetPassLogic.SearchUser(UnameTxtBox.Text.Trim())
+            ' Call service to verify Username AND Security Key
+            Dim searchResult As ForgetPassLogic.PasswordResetResult = forgetPassLogic.SearchUserWithSecurityKey(UnameTxtBox.Text.Trim(), secKey.Trim())
 
-            ' === ENABLE BUTTON AFTER SEARCH ===
+            ' Enable button after search
             btnSearch.Enabled = True
 
             If searchResult.IsSuccess Then
-                MsgBox("User found! Please enter your new password.", MsgBoxStyle.Information, "User Found")
+                MsgBox(searchResult.Message, MsgBoxStyle.Information, "User Verified")
                 UnameTxtBox.ReadOnly = True
                 userFound = True
                 EnablePasswordFields()
                 PassTxtbox.Focus()
             Else
                 MsgBox(searchResult.Message, MsgBoxStyle.Exclamation, "Search Failed")
-                UnameTxtBox.Clear()
-                UnameTxtBox.Focus()
                 userFound = False
             End If
 
@@ -191,7 +194,6 @@ Public Class ForgetPass
             PassTxtbox.PasswordChar = ChrW(42)  ' Hide password
             SeePassBtn.Image = My.Resources.closeeye
         End If
-
     End Sub
 
     ''' <summary>
@@ -207,7 +209,6 @@ Public Class ForgetPass
             ConfirmPassTxt.PasswordChar = ChrW(42)
             SeePassBtn2.Image = My.Resources.closeeye
         End If
-
     End Sub
 
     ''' <summary>
@@ -215,13 +216,11 @@ Public Class ForgetPass
     ''' </summary>
     Private Sub SaveBtn_Click(sender As Object, e As EventArgs) Handles SaveBtn.Click
         Try
-            ' === CHECK IF USER WAS FOUND ===
             If Not userFound Then
-                MsgBox("Please search for a user first using the search button.", MsgBoxStyle.Information, "User Not Found")
+                MsgBox("Please search and verify your user account first.", MsgBoxStyle.Information, "User Not Verified")
                 Return
             End If
 
-            ' === VALIDATE PASSWORDS ===
             Dim validationResult As ForgetPassLogic.PasswordResetResult = forgetPassLogic.ValidatePasswords(PassTxtbox.Text, ConfirmPassTxt.Text)
 
             If Not validationResult.IsSuccess Then
@@ -230,19 +229,15 @@ Public Class ForgetPass
                 Return
             End If
 
-            ' === CONFIRM PASSWORD CHANGE ===
-            If MsgBox("Are you sure you want to change your password?", MsgBoxStyle.Question Or MsgBoxStyle.YesNo, "Confirm") = MsgBoxResult.No Then
+            If MsgBox("Are you sure you want to change your password?", MsgBoxStyle.Question Or MsgBoxStyle.YesNo, "Confirm Password Reset") = MsgBoxResult.No Then
                 Return
             End If
 
-            ' === DISABLE BUTTON DURING UPDATE ===
             SaveBtn.Enabled = False
             Application.DoEvents()
 
-            ' === CALL SERVICE TO UPDATE PASSWORD ===
             Dim updateResult As ForgetPassLogic.PasswordResetResult = forgetPassLogic.UpdatePassword(UnameTxtBox.Text, PassTxtbox.Text)
 
-            ' === ENABLE BUTTON AFTER UPDATE ===
             SaveBtn.Enabled = True
 
             If updateResult.IsSuccess Then
@@ -262,9 +257,6 @@ Public Class ForgetPass
         End Try
     End Sub
 
-    ''' <summary>
-    ''' Cleanup when form closes
-    ''' </summary>
     Protected Overrides Sub OnFormClosing(e As FormClosingEventArgs)
         MyBase.OnFormClosing(e)
     End Sub

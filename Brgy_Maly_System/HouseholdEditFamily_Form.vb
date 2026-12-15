@@ -1,4 +1,4 @@
-﻿' ================================================================================
+' ================================================================================
 ' FILE: HouseholdEditFamily_Form.vb
 ' LAYER: Main Form UI Events Layer
 ' ================================================================================
@@ -15,6 +15,8 @@ Public Class HouseholdEditFamily_Form
     Private selectedHouseholdId As Integer = -1
     Private editingMemberId As Integer = -1
     Private isEditingPosition As Boolean = False
+    Private _showMovedOut As Boolean = False
+    Private _promptedDeceasedSuccession As Boolean = False
 
     ' ============================================================================
     ' CONSTRUCTOR
@@ -35,6 +37,8 @@ Public Class HouseholdEditFamily_Form
             RoundButtonCorners(btnSaveChanges, 20)
             RoundButtonCorners(btnAddNewResident, 20)
             RoundButtonCorners(btnBack, 20)
+            RoundButtonCorners(btnShowMovedOut, 16)
+            RoundButtonCorners(btnTransferHead, 16)
 
             responsiveManager = New HouseholdEditFamilyResponsiveManager(Me)
             responsiveManager.Initialize()
@@ -50,9 +54,21 @@ Public Class HouseholdEditFamily_Form
                 MsgBox("No family selected.", MsgBoxStyle.Information, "Info")
             End If
 
+            ApplyPermissions()
+
         Catch ex As Exception
             MsgBox("Error loading form: " & ex.Message, MsgBoxStyle.Critical, "Error")
         End Try
+    End Sub
+
+    Private Sub ApplyPermissions()
+        ' Add new family member row — CanAdd on HouseholdViewFamily_Form
+        btnAddNewFamilyMember.Visible = LogInForm.CanAdd("HouseholdViewFamily_Form")
+        ' Add new resident to family — CanAdd on HouseholdViewFamily_Form
+        btnAddNewResident.Visible = LogInForm.CanAdd("HouseholdViewFamily_Form")
+        ' Save family member changes — CanEdit on HouseholdViewFamily_Form
+        btnSaveChanges.Visible = LogInForm.CanEdit("HouseholdViewFamily_Form")
+        btnTransferHead.Visible = LogInForm.CanEdit("HouseholdViewFamily_Form")
     End Sub
 
     ' ============================================================================
@@ -102,33 +118,47 @@ Public Class HouseholdEditFamily_Form
             .Name = "IsHead", .HeaderText = "IsHead",
             .DataPropertyName = "IsHead", .Visible = False
         })
+        FamilyMembersDGV.Columns.Add(New DataGridViewTextBoxColumn With {
+            .Name = "IsMovedOut", .HeaderText = "IsMovedOut",
+            .DataPropertyName = "IsMovedOut", .Visible = False
+        })
 
         ' Visible data columns
         FamilyMembersDGV.Columns.Add(New DataGridViewTextBoxColumn With {
-            .Name = "FullName", .HeaderText = "Full Name",
-            .DataPropertyName = "FullName", .FillWeight = 30
+            .Name = "FullName", .HeaderText = "Full Name (LN, FN MN)",
+            .DataPropertyName = "FullName", .FillWeight = 23, .MinimumWidth = 150
         })
+        Dim colEditBday As New DataGridViewTextBoxColumn With {
+            .Name = "DateOfBirth", .HeaderText = "Birthday",
+            .DataPropertyName = "DateOfBirth", .FillWeight = 10, .MinimumWidth = 90
+        }
+        colEditBday.DefaultCellStyle.Format = "MMM dd, yyyy"
+        FamilyMembersDGV.Columns.Add(colEditBday)
         FamilyMembersDGV.Columns.Add(New DataGridViewTextBoxColumn With {
             .Name = "RelationshipType", .HeaderText = "Relationship",
-            .DataPropertyName = "RelationshipType", .FillWeight = 15
+            .DataPropertyName = "RelationshipType", .FillWeight = 12
         })
         FamilyMembersDGV.Columns.Add(New DataGridViewTextBoxColumn With {
             .Name = "Sex", .HeaderText = "Sex",
-            .DataPropertyName = "Sex", .FillWeight = 8
+            .DataPropertyName = "Sex", .FillWeight = 6
         })
         FamilyMembersDGV.Columns.Add(New DataGridViewTextBoxColumn With {
             .Name = "CivilStatus", .HeaderText = "Civil Status",
-            .DataPropertyName = "CivilStatus", .FillWeight = 12
+            .DataPropertyName = "CivilStatus", .FillWeight = 10
         })
         FamilyMembersDGV.Columns.Add(New DataGridViewTextBoxColumn With {
             .Name = "ContactNumber", .HeaderText = "Contact Number",
-            .DataPropertyName = "ContactNumber", .FillWeight = 15
+            .DataPropertyName = "ContactNumber", .FillWeight = 11
+        })
+        FamilyMembersDGV.Columns.Add(New DataGridViewTextBoxColumn With {
+            .Name = "ResidentStatus", .HeaderText = "Status",
+            .DataPropertyName = "ResidentStatus", .FillWeight = 10
         })
 
-        ' Button column: Edit Member
+        ' Button column: Edit Information
         Dim colEditMember As New DataGridViewButtonColumn With {
-            .Name = "colEditMember", .HeaderText = "Edit Member",
-            .Text = "Edit Member", .UseColumnTextForButtonValue = True,
+            .Name = "colEditMember", .HeaderText = "Edit Information",
+            .Text = "Edit Information", .UseColumnTextForButtonValue = True,
             .FlatStyle = FlatStyle.Flat, .FillWeight = 10
         }
         colEditMember.DefaultCellStyle.BackColor = Color.FromArgb(74, 144, 226)
@@ -155,7 +185,7 @@ Public Class HouseholdEditFamily_Form
     ' ============================================================================
 
     Private Sub SetReadOnlyFamilyInfoFields()
-        For Each txt As TextBox In {txtFamilyID, txtHousehold, txtFamilyName,
+        For Each txt As TextBox In {txtHousehold, txtFamilyName,
                                     txtFamilyHead, txtTotalFamilyMembers}
             txt.ReadOnly = True
             txt.BackColor = Color.FromArgb(225, 225, 225)
@@ -174,13 +204,18 @@ Public Class HouseholdEditFamily_Form
 
             selectedHouseholdId = info.HouseholdId
 
-            txtFamilyID.Text = info.FamilyId.ToString()
             txtHousehold.Text = info.HouseholdNumber
             txtFamilyName.Text = info.FamilyName
             txtFamilyHead.Text = info.FamilyHeadFullName
             txtTotalFamilyMembers.Text = info.TotalFamilyMembers.ToString()
 
             PopulateResidentsComboBox()
+            UpdateMovedOutButtonText()
+
+            If Not _promptedDeceasedSuccession AndAlso String.Equals(info.HeadStatus, "Deceased", StringComparison.OrdinalIgnoreCase) Then
+                _promptedDeceasedSuccession = True
+                CheckPromptDeceasedHeadSuccession()
+            End If
 
         Catch ex As Exception
             MsgBox("Error loading family information: " & ex.Message,
@@ -188,12 +223,50 @@ Public Class HouseholdEditFamily_Form
         End Try
     End Sub
 
+    Private Sub UpdateMovedOutButtonText()
+        Dim cnt As Integer = familyLogic.GetMovedOutRelativesCount(selectedFamilyId)
+        btnShowMovedOut.Text = If(_showMovedOut, $"Hide Moved-Out Relatives ({cnt})", $"Show Moved-Out Relatives ({cnt})")
+        If _showMovedOut Then
+            btnShowMovedOut.BackColor = Color.FromArgb(0, 137, 123)
+            btnShowMovedOut.ForeColor = Color.White
+            btnShowMovedOut.FlatAppearance.BorderSize = 0
+        Else
+            btnShowMovedOut.BackColor = Color.White
+            btnShowMovedOut.ForeColor = Color.FromArgb(55, 65, 81)
+            btnShowMovedOut.FlatAppearance.BorderColor = Color.FromArgb(209, 213, 219)
+            btnShowMovedOut.FlatAppearance.BorderSize = 1
+        End If
+    End Sub
+
     Private Sub LoadFamilyMembers()
         Try
-            FamilyMembersDGV.DataSource = familyLogic.GetFamilyMembers(selectedFamilyId)
+            FamilyMembersDGV.DataSource = familyLogic.GetFamilyMembers(selectedFamilyId, _showMovedOut)
+            UpdateMovedOutButtonText()
         Catch ex As Exception
             MsgBox("Error loading family members: " & ex.Message,
                    MsgBoxStyle.Critical, "Error")
+        End Try
+    End Sub
+
+    Private Sub FamilyMembersDGV_CellFormatting(sender As Object, e As DataGridViewCellFormattingEventArgs) Handles FamilyMembersDGV.CellFormatting
+        Try
+            If e.RowIndex < 0 Then Return
+            Dim row = FamilyMembersDGV.Rows(e.RowIndex)
+            Dim movedVal = row.Cells("IsMovedOut").Value
+            Dim isMoved As Boolean = (movedVal IsNot Nothing AndAlso Not IsDBNull(movedVal) AndAlso Convert.ToInt32(movedVal) = 1)
+            Dim statusStr As String = If(row.Cells("ResidentStatus").Value?.ToString(), "")
+
+            If isMoved Then
+                row.DefaultCellStyle.BackColor = Color.FromArgb(238, 242, 247)
+                row.DefaultCellStyle.ForeColor = Color.FromArgb(90, 100, 115)
+            ElseIf statusStr.Equals("Deceased", StringComparison.OrdinalIgnoreCase) Then
+                row.DefaultCellStyle.BackColor = Color.FromArgb(254, 226, 226)
+                row.DefaultCellStyle.ForeColor = Color.FromArgb(153, 27, 27)
+            ElseIf statusStr.Equals("Inactive", StringComparison.OrdinalIgnoreCase) Then
+                row.DefaultCellStyle.BackColor = Color.FromArgb(254, 243, 199)
+                row.DefaultCellStyle.ForeColor = Color.FromArgb(146, 64, 14)
+            End If
+        Catch
         End Try
     End Sub
 
@@ -246,6 +319,11 @@ Public Class HouseholdEditFamily_Form
     ' ────────────────────────────────────────────────────────────────────────────
     Private Sub HandleEditMemberClick(row As DataGridViewRow)
         Try
+            If Not LogInForm.CanEdit("HouseholdViewFamily_Form") Then
+                MsgBox("You do not have permission to edit family members.", MsgBoxStyle.Exclamation, "Access Denied")
+                Return
+            End If
+
             Dim residentId As Integer = CInt(row.Cells("ResidentId").Value)
 
             If Dashboard_Layout.CurrentInstance IsNot Nothing Then
@@ -272,11 +350,24 @@ Public Class HouseholdEditFamily_Form
     ' ────────────────────────────────────────────────────────────────────────────
     Private Sub HandleEditPositionClick(row As DataGridViewRow)
         Try
+            If Not LogInForm.CanEdit("HouseholdViewFamily_Form") Then
+                MsgBox("You do not have permission to edit family relationships.", MsgBoxStyle.Exclamation, "Access Denied")
+                Return
+            End If
+
+            Dim movedVal = row.Cells("IsMovedOut").Value
+            Dim isMoved As Boolean = (movedVal IsNot Nothing AndAlso Not IsDBNull(movedVal) AndAlso Convert.ToInt32(movedVal) = 1)
+            If isMoved Then
+                MsgBox("Moved-out relatives belong to another household/family. Open their current family or Edit Information to update them.",
+                       MsgBoxStyle.Information, "Edit Position")
+                Return
+            End If
+
             Dim isHead As Boolean = CBool(If(row.Cells("IsHead").Value, False))
             If isHead Then
                 MsgBox("The Family Head's relationship cannot be changed here." &
                        Environment.NewLine &
-                       "Use the dedicated Family Head management screen.",
+                       "Use the 'Transfer Head' button above to assign a new Family Head.",
                        MsgBoxStyle.Information, "Edit Position")
                 Return
             End If
@@ -319,6 +410,11 @@ Public Class HouseholdEditFamily_Form
     Private Sub btnAddNewFamilyMember_Click(sender As Object, e As EventArgs) _
             Handles btnAddNewFamilyMember.Click
         Try
+            If Not LogInForm.CanAdd("HouseholdViewFamily_Form") Then
+                MsgBox("You do not have permission to add family members.", MsgBoxStyle.Exclamation, "Access Denied")
+                Return
+            End If
+
             If isEditingPosition Then
                 MsgBox("An 'Edit Position' session is active. Save or cancel it first.",
                        MsgBoxStyle.Exclamation, "Session Active")
@@ -335,17 +431,38 @@ Public Class HouseholdEditFamily_Form
 
             Dim selectedResident As ResidentComboItem =
                 DirectCast(cbResidents.SelectedItem, ResidentComboItem)
+            Dim selectedRel As String = cbRelationships.SelectedItem.ToString()
+
+            Dim existing As HouseholdEditFamilyLogic.ExistingFamilyMembershipInfo =
+                familyLogic.GetResidentCurrentFamily(selectedResident.ResidentId, selectedFamilyId)
+            Dim allowTransfer As Boolean = False
+            If existing IsNot Nothing Then
+                If existing.IsHead Then
+                    MsgBox($"{selectedResident.ToString()} is currently the Family Head of the '{existing.FamilyName}' family." & vbCrLf &
+                           "Transfer that family's Head first before moving them into another family.",
+                           MsgBoxStyle.Exclamation, "Cannot Add Head")
+                    Return
+                Else
+                    Dim ans = MsgBox($"{selectedResident.ToString()} is currently listed as '{existing.Role}' in the '{existing.FamilyName}' family." & vbCrLf & vbCrLf &
+                                     $"Adding them here will move them out of '{existing.FamilyName}' and record them under that family's 'Moved-Out Relatives' link." & vbCrLf & vbCrLf &
+                                     "Do you want to proceed?",
+                                     MsgBoxStyle.Question Or MsgBoxStyle.YesNo, "Transfer Family Member")
+                    If ans <> MsgBoxResult.Yes Then Return
+                    allowTransfer = True
+                End If
+            End If
+
+            Dim errMsg As String = ""
             Dim result As Boolean = familyLogic.AddFamilyMember(
-                selectedFamilyId, selectedResident.ResidentId,
-                cbRelationships.SelectedItem.ToString())
+                selectedFamilyId, selectedResident.ResidentId, selectedRel, allowTransfer, errMsg)
 
             If result Then
-                MsgBox("Family member added successfully.", MsgBoxStyle.Information, "Success")
+                MsgBox(If(allowTransfer, "Family member transferred and added successfully.", "Family member added successfully."), MsgBoxStyle.Information, "Success")
                 cbResidents.SelectedIndex = -1
                 LoadFamilyMembers()
                 LoadFamilyInformation()
             Else
-                MsgBox("Failed to add member. They may already be in this family.",
+                MsgBox(If(String.IsNullOrWhiteSpace(errMsg), "Failed to add member.", errMsg),
                        MsgBoxStyle.Exclamation, "Error")
             End If
 
@@ -360,6 +477,11 @@ Public Class HouseholdEditFamily_Form
     Private Sub btnSaveChanges_Click(sender As Object, e As EventArgs) _
             Handles btnSaveChanges.Click
         Try
+            If Not LogInForm.CanEdit("HouseholdViewFamily_Form") Then
+                MsgBox("You do not have permission to edit family members.", MsgBoxStyle.Exclamation, "Access Denied")
+                Return
+            End If
+
             If Not isEditingPosition OrElse editingMemberId <= 0 Then
                 MsgBox("No position edit session is active. Click 'Edit Position' first.",
                        MsgBoxStyle.Information, "Nothing to Save")
@@ -370,8 +492,9 @@ Public Class HouseholdEditFamily_Form
                 Return
             End If
 
+            Dim errMsg As String = ""
             Dim result As Boolean = familyLogic.UpdateFamilyMemberRelationship(
-                editingMemberId, cbRelationships.SelectedItem.ToString())
+                editingMemberId, cbRelationships.SelectedItem.ToString(), errMsg)
 
             If result Then
                 MsgBox("Position updated successfully.", MsgBoxStyle.Information, "Success")
@@ -382,7 +505,7 @@ Public Class HouseholdEditFamily_Form
                 LoadFamilyMembers()
                 LoadFamilyInformation()
             Else
-                MsgBox("Failed to update position.", MsgBoxStyle.Exclamation, "Error")
+                MsgBox(If(String.IsNullOrWhiteSpace(errMsg), "Failed to update position.", errMsg), MsgBoxStyle.Exclamation, "Error")
             End If
 
         Catch ex As Exception
@@ -396,6 +519,11 @@ Public Class HouseholdEditFamily_Form
     Private Sub btnAddNewResident_Click(sender As Object, e As EventArgs) _
             Handles btnAddNewResident.Click
         Try
+            If Not LogInForm.CanAdd("HouseholdViewFamily_Form") Then
+                MsgBox("You do not have permission to add residents.", MsgBoxStyle.Exclamation, "Access Denied")
+                Return
+            End If
+
             If Dashboard_Layout.CurrentInstance IsNot Nothing Then
                 Dim residentsForm As New HouseholdFamilyResidents_Form()
 
@@ -417,6 +545,106 @@ Public Class HouseholdEditFamily_Form
     ' ============================================================================
     ' BUTTON: Back
     ' ============================================================================
+    Private Sub btnShowMovedOut_Click(sender As Object, e As EventArgs) Handles btnShowMovedOut.Click
+        _showMovedOut = Not _showMovedOut
+        LoadFamilyMembers()
+    End Sub
+
+    Private Sub btnTransferHead_Click(sender As Object, e As EventArgs) Handles btnTransferHead.Click
+        If Not LogInForm.CanEdit("HouseholdViewFamily_Form") Then
+            MsgBox("You do not have permission to transfer Family Head.", MsgBoxStyle.Exclamation, "Access Denied")
+            Return
+        End If
+        OpenTransferHeadDialog(False)
+    End Sub
+
+    Private Sub CheckPromptDeceasedHeadSuccession()
+        Try
+            Dim dt As DataTable = familyLogic.GetFamilyMembers(selectedFamilyId, False)
+            If dt Is Nothing Then Return
+            Dim firstSurviving As DataRow = Nothing
+            For Each r As DataRow In dt.Rows
+                Dim isHead As Boolean = (Convert.ToInt32(r("IsHead")) = 1)
+                Dim st As String = If(IsDBNull(r("ResidentStatus")), "Active", r("ResidentStatus").ToString())
+                If Not isHead AndAlso st.Equals("Active", StringComparison.OrdinalIgnoreCase) Then
+                    firstSurviving = r
+                    Exit For
+                End If
+            Next
+            If firstSurviving Is Nothing Then Return
+
+            Dim suggestedName As String = firstSurviving("FullName").ToString()
+            Dim suggestedRel As String = firstSurviving("RelationshipType").ToString()
+            If MsgBox($"The Family Head is marked as Deceased.{Environment.NewLine}" &
+                      $"Would you like to promote {suggestedName} ({suggestedRel}) or another surviving member as the new Family Head now?",
+                      MsgBoxStyle.Question Or MsgBoxStyle.YesNo, "Promote New Family Head") = MsgBoxResult.Yes Then
+                OpenTransferHeadDialog(True)
+            End If
+        Catch ex As Exception
+            Debug.WriteLine("CheckPromptDeceasedHeadSuccession Error: " & ex.Message)
+        End Try
+    End Sub
+
+    Private Sub OpenTransferHeadDialog(headIsDeceased As Boolean)
+        Try
+            Dim dt As DataTable = familyLogic.GetFamilyMembers(selectedFamilyId, False)
+            Dim candidates As New List(Of ResidentComboItem)()
+            For Each r As DataRow In dt.Rows
+                Dim isHead As Boolean = (Convert.ToInt32(r("IsHead")) = 1)
+                Dim st As String = If(IsDBNull(r("ResidentStatus")), "Active", r("ResidentStatus").ToString())
+                If Not isHead AndAlso Not st.Equals("Deceased", StringComparison.OrdinalIgnoreCase) Then
+                    candidates.Add(New ResidentComboItem(CInt(r("ResidentId")), $"{r("FullName")} — {r("RelationshipType")} ({st})"))
+                End If
+            Next
+
+            If candidates.Count = 0 Then
+                MsgBox("No surviving active members are available in this family to promote as Head.", MsgBoxStyle.Information, "Transfer Head")
+                Return
+            End If
+
+            Using dlg As New Form()
+                dlg.Text = "Transfer Family Head"
+                dlg.Size = New Size(500, 270)
+                dlg.StartPosition = FormStartPosition.CenterParent
+                dlg.FormBorderStyle = FormBorderStyle.FixedDialog
+                dlg.MaximizeBox = False
+                dlg.MinimizeBox = False
+                dlg.BackColor = Color.White
+
+                Dim lbl1 As New Label() With {.Text = "Select New Family Head:", .Location = New Point(18, 18), .AutoSize = True, .Font = New Font("Arial", 10.5F, FontStyle.Bold)}
+                Dim cbNewHead As New ComboBox() With {.DropDownStyle = ComboBoxStyle.DropDownList, .Location = New Point(18, 44), .Size = New Size(446, 28), .Font = New Font("Arial", 10.5F)}
+                For Each c In candidates : cbNewHead.Items.Add(c) : Next
+                If cbNewHead.Items.Count > 0 Then cbNewHead.SelectedIndex = 0
+
+                Dim lbl2 As New Label() With {.Text = "Previous Head's New Role in Family:", .Location = New Point(18, 88), .AutoSize = True, .Font = New Font("Arial", 10.5F, FontStyle.Bold)}
+                Dim cbOldRel As New ComboBox() With {.DropDownStyle = ComboBoxStyle.DropDownList, .Location = New Point(18, 114), .Size = New Size(446, 28), .Font = New Font("Arial", 10.5F)}
+                cbOldRel.Items.AddRange(New Object() {"Former Head (Deceased)", "Wife", "Husband", "Father", "Mother", "Former Head", "Member"})
+                cbOldRel.SelectedIndex = If(headIsDeceased, 0, 1)
+
+                Dim btnOk As New Button() With {.Text = "Confirm Transfer", .DialogResult = DialogResult.OK, .BackColor = Color.FromArgb(60, 137, 66), .ForeColor = Color.White, .FlatStyle = FlatStyle.Flat, .Font = New Font("Arial", 10.0F, FontStyle.Bold), .Location = New Point(226, 170), .Size = New Size(134, 36)}
+                Dim btnCancel As New Button() With {.Text = "Cancel", .DialogResult = DialogResult.Cancel, .BackColor = Color.FromArgb(229, 231, 235), .FlatStyle = FlatStyle.Flat, .Font = New Font("Arial", 10.0F, FontStyle.Bold), .Location = New Point(370, 170), .Size = New Size(94, 36)}
+
+                dlg.Controls.AddRange({lbl1, cbNewHead, lbl2, cbOldRel, btnOk, btnCancel})
+                dlg.AcceptButton = btnOk
+                dlg.CancelButton = btnCancel
+
+                If dlg.ShowDialog(Me) = DialogResult.OK Then
+                    Dim chosen = DirectCast(cbNewHead.SelectedItem, ResidentComboItem)
+                    Dim oldRel As String = cbOldRel.SelectedItem.ToString()
+                    If familyLogic.TransferFamilyHead(selectedFamilyId, chosen.ResidentId, oldRel) Then
+                        MsgBox("Family Head transferred successfully.", MsgBoxStyle.Information, "Success")
+                        LoadFamilyMembers()
+                        LoadFamilyInformation()
+                    Else
+                        MsgBox("Failed to transfer Family Head.", MsgBoxStyle.Exclamation, "Error")
+                    End If
+                End If
+            End Using
+        Catch ex As Exception
+            MsgBox("Error transferring head: " & ex.Message, MsgBoxStyle.Critical, "Error")
+        End Try
+    End Sub
+
     Private Sub btnBack_Click(sender As Object, e As EventArgs) Handles btnBack.Click
         Try
             If Dashboard_Layout.CurrentInstance IsNot Nothing Then

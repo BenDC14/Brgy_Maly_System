@@ -1,4 +1,4 @@
-﻿Imports System.Drawing.Drawing2D
+Imports System.Drawing.Drawing2D
 
 ''' <summary>
 ''' Form used for auditing help distribution.
@@ -46,10 +46,17 @@ Public Class AyudaAudit_Form
                 cbAyuda.SelectedIndex = 0
             End If
 
+            ApplyPermissions()
+
         Catch ex As Exception
             MsgBox("Error initializing form: " & ex.Message, MsgBoxStyle.Critical, "Initialization Error")
             Debug.WriteLine("AyudaAudit_Form_Load Error: " & ex.Message)
         End Try
+    End Sub
+
+    Private Sub ApplyPermissions()
+        ' Print/Export Audit report — uses CanDelete as 'Can Audit' for this form
+        btnPrintAudit.Visible = LogInForm.CanDelete("AyudaAudit_Form")
     End Sub
 
     ''' <summary>
@@ -208,6 +215,14 @@ Public Class AyudaAudit_Form
                 .HeaderText = "Description",
                 .Width = 300,
                 .AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill
+            })
+
+            dgvAyudaAuditInformation.Columns.Add(New DataGridViewTextBoxColumn With {
+                .Name = "ProcessedBy",
+                .DataPropertyName = "Processed By",
+                .HeaderText = "Processed By",
+                .Width = 150,
+                .AutoSizeMode = DataGridViewAutoSizeColumnMode.None
             })
 
         Catch ex As Exception
@@ -381,6 +396,11 @@ Public Class AyudaAudit_Form
     '        Temp File → Preview → SaveDialog → Write → AuditLog
     ' ════════════════════════════════════════════════════════════════
     Private Sub btnPrintAudit_Click(sender As Object, e As EventArgs) Handles btnPrintAudit.Click
+        If Not LogInForm.CanDelete("AyudaAudit_Form") Then
+            MessageBox.Show("You do not have permission to print or export Ayuda Audit reports.",
+                            "Access Denied", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            Return
+        End If
 
         ' ── Guard: data must exist ────────────────────────────────────
         If dgvAyudaInfo.Rows.Count = 0 AndAlso dgvAyudaAuditInformation.Rows.Count = 0 Then
@@ -496,11 +516,19 @@ Public Class AyudaAudit_Form
         Dim snapshot As New AyudaAuditLogic.GridExportData(title)
 
         ' Collect visible column headers
+        Dim qColIdx As Integer = -1
         For Each col As DataGridViewColumn In grid.Columns
-            If col.Visible Then snapshot.Headers.Add(col.HeaderText)
+            If col.Visible Then
+                If col.Name = "Quantity" OrElse col.HeaderText = "Quantity" Then
+                    qColIdx = snapshot.Headers.Count
+                    snapshot.QuantityColumnIndex = qColIdx
+                End If
+                snapshot.Headers.Add(col.HeaderText)
+            End If
         Next
 
         ' Collect visible cell values row by row
+        Dim sum As Decimal = 0
         For Each row As DataGridViewRow In grid.Rows
             If row.IsNewRow Then Continue For
             Dim rowData As New List(Of String)()
@@ -510,12 +538,21 @@ Public Class AyudaAudit_Form
                     If row.Cells(col.Index).Value IsNot Nothing AndAlso
                        Not IsDBNull(row.Cells(col.Index).Value) Then
                         cellVal = row.Cells(col.Index).Value.ToString()
+                        
+                        If col.Name = "Quantity" OrElse col.HeaderText = "Quantity" Then
+                            Dim val As Decimal = 0
+                            If Decimal.TryParse(cellVal, val) Then
+                                sum += val
+                            End If
+                        End If
                     End If
                     rowData.Add(cellVal)
                 End If
             Next
             snapshot.Rows.Add(rowData)
         Next
+
+        snapshot.TotalQuantity = sum
 
         Return snapshot
     End Function
@@ -831,6 +868,34 @@ Public Class AyudaAudit_Form
                     sw.WriteLine("    </tr>")
                 Next
                 sw.WriteLine("    </tbody>")
+
+                ' Calculate Total Quantity
+                Dim totalQty As Decimal = 0
+                For Each row As DataGridViewRow In dgvAyudaAuditInformation.Rows
+                    If Not row.IsNewRow AndAlso row.Cells("Quantity").Value IsNot Nothing Then
+                        Dim val As Decimal = 0
+                        If Decimal.TryParse(row.Cells("Quantity").Value.ToString(), val) Then
+                            totalQty += val
+                        End If
+                    End If
+                Next
+
+                sw.WriteLine("    <tfoot>")
+                sw.WriteLine("      <tr style=""font-weight:bold; background-color:#e0e0e0;"">")
+                For Each col As DataGridViewColumn In dgvAyudaAuditInformation.Columns
+                    If col.Visible Then
+                        If col.Name = "Quantity" Then
+                            sw.WriteLine("        <td>" & totalQty.ToString() & "</td>")
+                        ElseIf col.Index = 0 Then
+                            sw.WriteLine("        <td align=""right"">TOTAL:</td>")
+                        Else
+                            sw.WriteLine("        <td></td>")
+                        End If
+                    End If
+                Next
+                sw.WriteLine("      </tr>")
+                sw.WriteLine("    </tfoot>")
+
                 sw.WriteLine("  </table>")
             End If
 

@@ -1,4 +1,4 @@
-﻿' ================================================================================
+' ================================================================================
 ' FILE: HouseholdAddingNewFamilyLogic.vb
 ' LAYER: Business Logic & Parameterized ADO.NET Data Layer
 '
@@ -22,6 +22,7 @@ Public Class HouseholdAddingNewFamilyLogic
         Public Property IsSuccess As Boolean = False
         Public Property Message As String = ""
         Public Property FamilyId As Integer = -1
+        Public Property OldFamilyIdForSplit As Integer = -1
     End Class
 
     ' ============================================================================
@@ -38,16 +39,20 @@ Public Class HouseholdAddingNewFamilyLogic
             connection = ConnectDB_Module.GetDatabaseConnection()
             If connection Is Nothing Then Return ""
             Using cmd As New MySqlCommand(
-                    "SELECT HouseholdNumber FROM household WHERE HouseholdID = @Id LIMIT 1",
+                    "SELECT " & StreetNameLogic.SQL_FULL_ADDRESS_EXPR & " AS FullAddress " &
+                    "FROM household h " &
+                    "INNER JOIN address a ON h.AddressID = a.AddressID " &
+                    "WHERE h.HouseholdID = @Id LIMIT 1",
                     connection)
                 cmd.Parameters.AddWithValue("@Id", householdId)
                 Dim result As Object = cmd.ExecuteScalar()
-                Return If(result IsNot Nothing, result.ToString(), "")
+                Return If(result IsNot Nothing AndAlso Not IsDBNull(result), result.ToString(), "")
             End Using
         Catch ex As Exception
             Debug.WriteLine("GetHouseholdNumber Error: " & ex.Message)
             Return ""
         Finally
+            ConnectDB_Module.ReleaseNamedLock(connection, "brgy_family_write")
             If connection IsNot Nothing AndAlso
                connection.State = ConnectionState.Open Then
                 connection.Close()
@@ -83,19 +88,16 @@ Public Class HouseholdAddingNewFamilyLogic
             ' Build full name; trim double-space when MiddleName is empty.
             Dim query As String =
             "SELECT r.ResidentId, " &
-            "TRIM(CONCAT(r.FirstName, ' ', " &
-            "            IFNULL(NULLIF(r.MiddleName,''), ''), ' ', " &
-            "            r.LastName)) AS FullName " &
+            StreetNameLogic.SQL_RESIDENT_LN_FN_MN & " AS FullName " &
             "FROM residents r " &
             "WHERE r.HouseholdId = @HouseholdId " &
             "  AND (r.Is_Archived IS NULL OR r.Is_Archived = 0) " &
+            "  AND IFNULL(r.ResidentStatus, 'Active') = 'Active' " &
             "  AND r.ResidentId NOT IN ( " &
             "        SELECT fh.ResidentId " &
             "        FROM   familyhead fh " &
-            "        INNER JOIN residents rh ON fh.ResidentId = rh.ResidentId " &
-            "        WHERE  rh.HouseholdId = @HouseholdId " &
             "      ) " &
-            "ORDER BY r.LastName, r.FirstName"
+            "ORDER BY r.LastName, r.FirstName, r.MiddleName"
 
             Using cmd As New MySqlCommand(query, connection)
                 cmd.Parameters.AddWithValue("@HouseholdId", householdId)
@@ -147,6 +149,7 @@ Public Class HouseholdAddingNewFamilyLogic
         Catch ex As Exception
             Debug.WriteLine("GetRelationshipTypes Error: " & ex.Message)
         Finally
+            ConnectDB_Module.ReleaseNamedLock(connection, "brgy_family_write")
             If connection IsNot Nothing AndAlso
                connection.State = ConnectionState.Open Then
                 connection.Close()
@@ -193,6 +196,11 @@ Public Class HouseholdAddingNewFamilyLogic
                 result.Message = "Unable to connect to database." : Return result
             End If
 
+            If Not ConnectDB_Module.AcquireNamedLock(connection, "brgy_family_write", 10) Then
+                result.Message = "Another user is currently updating family records. Please try again."
+                Return result
+            End If
+
             transaction = connection.BeginTransaction()
 
             Try
@@ -217,6 +225,35 @@ Public Class HouseholdAddingNewFamilyLogic
                     cmd.Parameters.AddWithValue("@FamilyName", familyName.Trim())
                     cmd.ExecuteNonQuery()
                     result.FamilyId = CInt(cmd.LastInsertedId)
+                End Using
+
+                ' ── 2b. Save OriginFamilyId & remove resident from any previous familymembers row ──
+                Dim oldFamId As Integer = -1
+                Dim oldRel As String = ""
+                Using omCmd As New MySqlCommand("SELECT FamilyId, RelationshipType FROM familymembers WHERE ResidentId = @ResidentId LIMIT 1", connection, transaction)
+                    omCmd.Parameters.AddWithValue("@ResidentId", headResidentId)
+                    Using rdr = omCmd.ExecuteReader()
+                        If rdr.Read() Then
+                            oldFamId = CInt(rdr("FamilyId"))
+                            oldRel = If(IsDBNull(rdr("RelationshipType")), "Member", rdr("RelationshipType").ToString())
+                        End If
+                    End Using
+                End Using
+                If oldFamId > 0 Then
+                    result.OldFamilyIdForSplit = oldFamId
+                    Using origCmd As New MySqlCommand("UPDATE residents SET OriginFamilyId = @OFam, OriginRelationship = @ORel WHERE ResidentId = @ResidentId", connection, transaction)
+                        origCmd.Parameters.AddWithValue("@OFam", oldFamId)
+                        origCmd.Parameters.AddWithValue("@ORel", If(oldRel = "", "Member", oldRel))
+                        origCmd.Parameters.AddWithValue("@ResidentId", headResidentId)
+                        origCmd.ExecuteNonQuery()
+                    End Using
+                End If
+
+                Using delMemberCmd As New MySqlCommand(
+                        "DELETE FROM familymembers WHERE ResidentId = @ResidentId",
+                        connection, transaction)
+                    delMemberCmd.Parameters.AddWithValue("@ResidentId", headResidentId)
+                    delMemberCmd.ExecuteNonQuery()
                 End Using
 
                 ' ── 3. Sync residentcategory — tag resident as "Family Head" ──
@@ -273,6 +310,7 @@ Public Class HouseholdAddingNewFamilyLogic
             result.Message = "Database error: " & ex.Message
             Debug.WriteLine("InsertFamily error: " & ex.Message)
         Finally
+            ConnectDB_Module.ReleaseNamedLock(connection, "brgy_family_write")
             If connection IsNot Nothing AndAlso
                connection.State = ConnectionState.Open Then
                 connection.Close()
@@ -335,13 +373,16 @@ Public Class HouseholdAddingNewFamilyLogic
             If connection Is Nothing Then Return dt
 
             Dim query As String =
+                "SELECT FamilyMemberId, ResidentId, FullName, DateOfBirth, RelationshipType, Sex, CivilStatus, ContactNumber, ResidentStatus, IsHead FROM (" &
                 "SELECT " &
                 "  -1 AS FamilyMemberId, " &
                 "  r.ResidentId, " &
-                "  CONCAT(r.FirstName,' ',IFNULL(NULLIF(r.MiddleName,''),''),' ',r.LastName) AS FullName, " &
+                StreetNameLogic.SQL_RESIDENT_LN_FN_MN & " AS FullName, " &
+                "  r.DateOfBirth, " &
                 "  'Head' AS RelationshipType, " &
                 "  r.Sex, r.CivilStatus, r.ContactNumber, " &
-                "  1 AS IsHead " &
+                "  IFNULL(r.ResidentStatus, 'Active') AS ResidentStatus, " &
+                "  1 AS IsHead, 0 AS RoleRank, r.LastName AS SortLast, r.FirstName AS SortFirst, IFNULL(r.MiddleName, '') AS SortMid " &
                 "FROM familyhead fh " &
                 "INNER JOIN residents r ON fh.ResidentId = r.ResidentId " &
                 "WHERE fh.FamilyId = @FamilyId " &
@@ -349,14 +390,18 @@ Public Class HouseholdAddingNewFamilyLogic
                 "SELECT " &
                 "  fm.FamilyMemberId, " &
                 "  r.ResidentId, " &
-                "  CONCAT(r.FirstName,' ',IFNULL(NULLIF(r.MiddleName,''),''),' ',r.LastName) AS FullName, " &
+                StreetNameLogic.SQL_RESIDENT_LN_FN_MN & " AS FullName, " &
+                "  r.DateOfBirth, " &
                 "  fm.RelationshipType, " &
                 "  r.Sex, r.CivilStatus, r.ContactNumber, " &
-                "  0 AS IsHead " &
+                "  IFNULL(r.ResidentStatus, 'Active') AS ResidentStatus, " &
+                "  0 AS IsHead, " & StreetNameLogic.SQL_FAMILY_ROLE_ORDER("fm.RelationshipType") & " AS RoleRank, " &
+                "  r.LastName AS SortLast, r.FirstName AS SortFirst, IFNULL(r.MiddleName, '') AS SortMid " &
                 "FROM familymembers fm " &
                 "INNER JOIN residents r ON fm.ResidentId = r.ResidentId " &
                 "WHERE fm.FamilyId = @FamilyId " &
-                "ORDER BY IsHead DESC, RelationshipType, FullName"
+                ") t " &
+                "ORDER BY RoleRank ASC, SortLast ASC, SortFirst ASC, SortMid ASC"
 
             Using cmd As New MySqlCommand(query, connection)
                 cmd.Parameters.AddWithValue("@FamilyId", familyId)
@@ -368,6 +413,7 @@ Public Class HouseholdAddingNewFamilyLogic
         Catch ex As Exception
             Debug.WriteLine("GetFamilyMembers Error: " & ex.Message)
         Finally
+            ConnectDB_Module.ReleaseNamedLock(connection, "brgy_family_write")
             If connection IsNot Nothing AndAlso
                connection.State = ConnectionState.Open Then
                 connection.Close()
@@ -403,12 +449,46 @@ Public Class HouseholdAddingNewFamilyLogic
                 result.Message = "Unable to connect to database." : Return result
             End If
 
+            Dim cleanRel As String = newRelationship.Trim()
+            If cleanRel.Equals("Head", StringComparison.OrdinalIgnoreCase) OrElse
+               cleanRel.Equals("Family Head", StringComparison.OrdinalIgnoreCase) Then
+                result.Message = "Use 'Transfer Head' to assign a Family Head."
+                Return result
+            End If
+
+            If cleanRel.Equals("Wife", StringComparison.OrdinalIgnoreCase) OrElse
+               cleanRel.Equals("Husband", StringComparison.OrdinalIgnoreCase) Then
+                Dim famId As Integer = -1
+                Using famCmd As New MySqlCommand("SELECT FamilyId FROM familymembers WHERE FamilyMemberId = @Id LIMIT 1", connection)
+                    famCmd.Parameters.AddWithValue("@Id", familyMemberId)
+                    Dim obj = famCmd.ExecuteScalar()
+                    If obj IsNot Nothing AndAlso Not IsDBNull(obj) Then famId = CInt(obj)
+                End Using
+                If famId > 0 Then
+                    Using dupCmd As New MySqlCommand(
+                            "SELECT COUNT(*) FROM familymembers fm " &
+                            "INNER JOIN residents r ON fm.ResidentId = r.ResidentId " &
+                            "WHERE fm.FamilyId = @F AND LOWER(TRIM(fm.RelationshipType)) = LOWER(@Rel) " &
+                            "AND fm.FamilyMemberId <> @Id " &
+                            "AND IFNULL(r.Is_Archived, 0) = 0 AND IFNULL(r.ResidentStatus, 'Active') <> 'Deceased'",
+                            connection)
+                        dupCmd.Parameters.AddWithValue("@F", famId)
+                        dupCmd.Parameters.AddWithValue("@Rel", cleanRel)
+                        dupCmd.Parameters.AddWithValue("@Id", familyMemberId)
+                        If CInt(dupCmd.ExecuteScalar()) > 0 Then
+                            result.Message = $"This family already has an active {cleanRel}."
+                            Return result
+                        End If
+                    End Using
+                End If
+            End If
+
             Using cmd As New MySqlCommand(
                     "UPDATE familymembers " &
                     "SET RelationshipType = @RelationshipType " &
                     "WHERE FamilyMemberId = @FamilyMemberId",
                     connection)
-                cmd.Parameters.AddWithValue("@RelationshipType", newRelationship.Trim())
+                cmd.Parameters.AddWithValue("@RelationshipType", cleanRel)
                 cmd.Parameters.AddWithValue("@FamilyMemberId", familyMemberId)
                 Dim rows As Integer = cmd.ExecuteNonQuery()
                 ' === LOG AUDIT TRAIL ===
@@ -430,6 +510,7 @@ Public Class HouseholdAddingNewFamilyLogic
             result.Message = "Error: " & ex.Message
             Debug.WriteLine("UpdateMemberRelationship Error: " & ex.Message)
         Finally
+            ConnectDB_Module.ReleaseNamedLock(connection, "brgy_family_write")
             If connection IsNot Nothing AndAlso
                connection.State = ConnectionState.Open Then
                 connection.Close()

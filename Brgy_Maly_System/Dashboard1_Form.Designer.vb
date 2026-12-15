@@ -1,4 +1,4 @@
-﻿<Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()>
+<Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()>
 Partial Class Dashboard1_Form
     Inherits System.Windows.Forms.Form
 
@@ -22,13 +22,14 @@ Partial Class Dashboard1_Form
     'Do not modify it using the code editor.
     <System.Diagnostics.DebuggerStepThrough()>
     Private Sub InitializeComponent()
-        Dim ChartArea5 As System.Windows.Forms.DataVisualization.Charting.ChartArea = New System.Windows.Forms.DataVisualization.Charting.ChartArea()
-        Dim Legend5 As System.Windows.Forms.DataVisualization.Charting.Legend = New System.Windows.Forms.DataVisualization.Charting.Legend()
-        Dim Series5 As System.Windows.Forms.DataVisualization.Charting.Series = New System.Windows.Forms.DataVisualization.Charting.Series()
-        Dim ChartArea6 As System.Windows.Forms.DataVisualization.Charting.ChartArea = New System.Windows.Forms.DataVisualization.Charting.ChartArea()
-        Dim Legend6 As System.Windows.Forms.DataVisualization.Charting.Legend = New System.Windows.Forms.DataVisualization.Charting.Legend()
-        Dim Series6 As System.Windows.Forms.DataVisualization.Charting.Series = New System.Windows.Forms.DataVisualization.Charting.Series()
+        Dim ChartArea1 As System.Windows.Forms.DataVisualization.Charting.ChartArea = New System.Windows.Forms.DataVisualization.Charting.ChartArea()
+        Dim Legend1 As System.Windows.Forms.DataVisualization.Charting.Legend = New System.Windows.Forms.DataVisualization.Charting.Legend()
+        Dim Series1 As System.Windows.Forms.DataVisualization.Charting.Series = New System.Windows.Forms.DataVisualization.Charting.Series()
+        Dim ChartArea2 As System.Windows.Forms.DataVisualization.Charting.ChartArea = New System.Windows.Forms.DataVisualization.Charting.ChartArea()
+        Dim Legend2 As System.Windows.Forms.DataVisualization.Charting.Legend = New System.Windows.Forms.DataVisualization.Charting.Legend()
+        Dim Series2 As System.Windows.Forms.DataVisualization.Charting.Series = New System.Windows.Forms.DataVisualization.Charting.Series()
         Me.FillPanel = New System.Windows.Forms.Panel()
+        Me.SummaryDTP = New System.Windows.Forms.DateTimePicker()
         Me.ResidentPnl = New System.Windows.Forms.Panel()
         Me.TotalResidentsLbl = New System.Windows.Forms.Label()
         Me.LblResidents = New System.Windows.Forms.Label()
@@ -69,6 +70,7 @@ Partial Class Dashboard1_Form
         'FillPanel
         '
         Me.FillPanel.BackColor = System.Drawing.Color.Transparent
+        Me.FillPanel.Controls.Add(Me.SummaryDTP)
         Me.FillPanel.Controls.Add(Me.ResidentPnl)
         Me.FillPanel.Controls.Add(Me.SummaryDashboard)
         Me.FillPanel.Controls.Add(Me.HouseholdPnl)
@@ -83,6 +85,16 @@ Partial Class Dashboard1_Form
         Me.FillPanel.Name = "FillPanel"
         Me.FillPanel.Size = New System.Drawing.Size(1700, 1004)
         Me.FillPanel.TabIndex = 0
+        '
+        'SummaryDTP
+        '
+        Me.SummaryDTP.CalendarFont = New System.Drawing.Font("Arial", 14.25!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.SummaryDTP.Font = New System.Drawing.Font("Arial", 14.25!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.SummaryDTP.Location = New System.Drawing.Point(1409, 65)
+        Me.SummaryDTP.Name = "SummaryDTP"
+        Me.SummaryDTP.Size = New System.Drawing.Size(256, 29)
+        Me.SummaryDTP.TabIndex = 10
+        Me.SummaryDTP.Value = New Date(2026, 1, 1, 0, 0, 0, 0)
         '
         'ResidentPnl
         '
@@ -278,16 +290,16 @@ Partial Class Dashboard1_Form
         '
         'AgeChart
         '
-        ChartArea5.Name = "ChartArea1"
-        Me.AgeChart.ChartAreas.Add(ChartArea5)
-        Legend5.Name = "Legend1"
-        Me.AgeChart.Legends.Add(Legend5)
+        ChartArea1.Name = "ChartArea1"
+        Me.AgeChart.ChartAreas.Add(ChartArea1)
+        Legend1.Name = "Legend1"
+        Me.AgeChart.Legends.Add(Legend1)
         Me.AgeChart.Location = New System.Drawing.Point(86, 48)
         Me.AgeChart.Name = "AgeChart"
-        Series5.ChartArea = "ChartArea1"
-        Series5.Legend = "Legend1"
-        Series5.Name = "Series1"
-        Me.AgeChart.Series.Add(Series5)
+        Series1.ChartArea = "ChartArea1"
+        Series1.Legend = "Legend1"
+        Series1.Name = "Series1"
+        Me.AgeChart.Series.Add(Series1)
         Me.AgeChart.Size = New System.Drawing.Size(480, 320)
         Me.AgeChart.TabIndex = 0
         Me.AgeChart.Text = "Chart1"
@@ -314,16 +326,16 @@ Partial Class Dashboard1_Form
         '
         'SexChart
         '
-        ChartArea6.Name = "ChartArea1"
-        Me.SexChart.ChartAreas.Add(ChartArea6)
-        Legend6.Name = "Legend1"
-        Me.SexChart.Legends.Add(Legend6)
+        ChartArea2.Name = "ChartArea1"
+        Me.SexChart.ChartAreas.Add(ChartArea2)
+        Legend2.Name = "Legend1"
+        Me.SexChart.Legends.Add(Legend2)
         Me.SexChart.Location = New System.Drawing.Point(86, 48)
         Me.SexChart.Name = "SexChart"
-        Series6.ChartArea = "ChartArea1"
-        Series6.Legend = "Legend1"
-        Series6.Name = "Series1"
-        Me.SexChart.Series.Add(Series6)
+        Series2.ChartArea = "ChartArea1"
+        Series2.Legend = "Legend1"
+        Series2.Name = "Series1"
+        Me.SexChart.Series.Add(Series2)
         Me.SexChart.Size = New System.Drawing.Size(480, 320)
         Me.SexChart.TabIndex = 1
         Me.SexChart.Text = "Chart1"
@@ -399,4 +411,5 @@ Partial Class Dashboard1_Form
     Friend WithEvents PwdPnl As Panel
     Friend WithEvents TotalPwdLbl As Label
     Friend WithEvents LblPWD As Label
+    Friend WithEvents SummaryDTP As DateTimePicker
 End Class

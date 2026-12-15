@@ -1,4 +1,4 @@
-﻿Imports MySql.Data.MySqlClient
+Imports MySql.Data.MySqlClient
 Imports System.Data
 
 ''' <summary>
@@ -36,18 +36,6 @@ Public Class AyudaEditRecordingLogic
         Public Property ResidentAidId As Integer
         Public Property AidId As Integer
         Public Property ProgramTitle As String = ""
-        Public Property Quantity As Integer
-        Public Property AidDate As Date
-        Public Property Description As String = ""
-    End Class
-
-    ''' <summary>
-    ''' Carries only the fields the user is allowed to edit.
-    ''' Passed from the form to UpdateAyudaRecord().
-    ''' </summary>
-    Public Class AyudaUpdateData
-        Public Property ResidentAidId As Integer
-        Public Property AidId As Integer
         Public Property Quantity As Integer
         Public Property AidDate As Date
         Public Property Description As String = ""
@@ -160,123 +148,16 @@ Public Class AyudaEditRecordingLogic
         Return Nothing
     End Function
 
-    ' ════════════════════════════════════════════════════════════════
-    '  UPDATE — Save edited Ayuda parameters
-    ' ════════════════════════════════════════════════════════════════
 
-    ''' <summary>
-    ''' Updates only the editable Ayuda distribution columns.
-    ''' Resident identity columns are NOT in this UPDATE statement by design.
-    ''' Wrapped in a transaction for atomicity. Logs to GlobalAuditLogger on success.
-    ''' </summary>
-    Public Function UpdateAyudaRecord(data As AyudaUpdateData) As EditResult
-        Dim result As New EditResult()
-        Dim connection As MySqlConnection = Nothing
-        Dim transaction As MySqlTransaction = Nothing
-
-        Try
-            ' ── Input guard ───────────────────────────────────────────
-            If data Is Nothing OrElse data.ResidentAidId <= 0 Then
-                result.Message = "Invalid record identifier."
-                result.ErrorCode = 1
-                Return result
-            End If
-
-            If data.Quantity <= 0 Then
-                result.Message = "Quantity must be greater than zero."
-                result.ErrorCode = 1
-                Return result
-            End If
-
-            ' ── Open connection and begin transaction ─────────────────
-            connection = ConnectDB_Module.GetDatabaseConnection()
-            If connection Is Nothing Then
-                result.Message = "Unable to connect to the database."
-                result.ErrorCode = 3
-                Return result
-            End If
-
-            transaction = connection.BeginTransaction()
-
-            Try
-                ' ── Resolve ResidentId for the audit log ──────────────
-                Dim targetResidentId As Integer = GetResidentIdForAudit(
-                    data.ResidentAidId, connection, transaction)
-
-                ' ── Parameterized UPDATE ──────────────────────────────
-                Dim updateQuery As String =
-                    "UPDATE residentaid SET " &
-                    "  AidId       = @AidId,  " &
-                    "  Quantity    = @Quantity, " &
-                    "  AidDate     = @AidDate, " &
-                    "  Description = @Description " &
-                    "WHERE ResidentAidId = @ResidentAidId"
-
-                Using cmd As New MySqlCommand(updateQuery, connection, transaction)
-                    cmd.Parameters.AddWithValue("@AidId", data.AidId)
-                    cmd.Parameters.AddWithValue("@Quantity", data.Quantity)
-                    cmd.Parameters.AddWithValue("@AidDate", data.AidDate)
-                    cmd.Parameters.AddWithValue("@Description",
-                        If(String.IsNullOrWhiteSpace(data.Description),
-                           CObj(DBNull.Value), CObj(data.Description)))
-                    cmd.Parameters.AddWithValue("@ResidentAidId", data.ResidentAidId)
-
-                    Dim rowsAffected As Integer = cmd.ExecuteNonQuery()
-
-                    If rowsAffected = 0 Then
-                        transaction.Rollback()
-                        result.Message = "No record was updated. It may have been deleted."
-                        result.ErrorCode = 2
-                        Return result
-                    End If
-                End Using
-
-                ' ── Activity Tracking ─────────────────────────────────
-                GlobalAuditLogger.Log(
-                    "ayudaeditrecording_form",
-                    "UPDATE AYUDA RECORD",
-                    LogInForm.CurrentUsername &
-                    " modified the Ayuda record details for Resident ID: " &
-                    targetResidentId,
-                    connection, transaction)
-
-                transaction.Commit()
-
-                result.IsSuccess = True
-                result.Message = "Ayuda record updated successfully."
-                result.ErrorCode = 0
-
-            Catch ex As Exception
-                If transaction IsNot Nothing Then transaction.Rollback()
-                Throw   ' Re-throw to outer Catch for full logging
-            End Try
-
-        Catch ex As MySqlException
-            result.Message = "Database error while saving: " & ex.Message
-            result.ErrorCode = 3
-            Debug.WriteLine("AyudaEditRecordingLogic.UpdateAyudaRecord MySQL Error: " & ex.Message)
-
-        Catch ex As Exception
-            result.Message = "Unexpected error while saving: " & ex.Message
-            result.ErrorCode = 3
-            Debug.WriteLine("AyudaEditRecordingLogic.UpdateAyudaRecord Error: " & ex.Message)
-
-        Finally
-            If connection IsNot Nothing AndAlso
-               connection.State = ConnectionState.Open Then
-                connection.Close()
-            End If
-        End Try
-
-        Return result
-    End Function
 
     ' ════════════════════════════════════════════════════════════════
-    '  SUPPORTING — Get all active Ayuda programs for the ComboBox
+    '  SUPPORTING — Get Ayuda programs for the ComboBox
     ' ════════════════════════════════════════════════════════════════
 
     ''' <summary>
-    ''' Returns all active ayuda programs for binding to cbAyuda.
+    ''' Returns ALL ayuda programs (active AND inactive) for binding to cbAyuda.
+    ''' Returning all ensures that a recipient's existing program—even if since
+    ''' deactivated—still loads correctly when viewing the record.
     ''' DisplayMember = "DisplayText", ValueMember = "AidId"
     ''' </summary>
     Public Function GetAllAyudaPrograms() As DataTable
@@ -292,7 +173,6 @@ Public Class AyudaEditRecordingLogic
                 "CONCAT(program_title, ' (', DATE_FORMAT(start_date, '%b %d %Y'), " &
                 "       ' - ', DATE_FORMAT(end_date, '%b %d %Y'), ')') AS DisplayText " &
                 "FROM barangayaid " &
-                "WHERE is_active = 1 " &
                 "ORDER BY start_date DESC"
 
             Using cmd As New MySqlCommand(query, connection)
@@ -313,34 +193,6 @@ Public Class AyudaEditRecordingLogic
         Return dataTable
     End Function
 
-    ' ════════════════════════════════════════════════════════════════
-    '  PRIVATE HELPERS
-    ' ════════════════════════════════════════════════════════════════
-
-    ''' <summary>
-    ''' Fetches the ResidentId from within an open transaction for audit logging.
-    ''' Returns -1 if not found.
-    ''' </summary>
-    Private Function GetResidentIdForAudit(residentAidId As Integer,
-                                            connection As MySqlConnection,
-                                            transaction As MySqlTransaction) As Integer
-        Try
-            Dim q As String =
-                "SELECT ResidentId FROM residentaid " &
-                "WHERE ResidentAidId = @ResidentAidId LIMIT 1"
-
-            Using cmd As New MySqlCommand(q, connection, transaction)
-                cmd.Parameters.AddWithValue("@ResidentAidId", residentAidId)
-                Dim res = cmd.ExecuteScalar()
-                If res IsNot Nothing AndAlso Not IsDBNull(res) Then
-                    Return CInt(res)
-                End If
-            End Using
-        Catch ex As Exception
-            Debug.WriteLine("GetResidentIdForAudit Error: " & ex.Message)
-        End Try
-        Return -1
-    End Function
 
     ''' <summary>Safe string reader — returns "" for DBNull.</summary>
     Private Function SafeStr(reader As MySqlDataReader, column As String) As String

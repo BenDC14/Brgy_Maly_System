@@ -1,4 +1,4 @@
-﻿<Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()>
+<Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()>
 Partial Class AyudaMain_Form
     Inherits System.Windows.Forms.Form
 
@@ -23,20 +23,35 @@ Partial Class AyudaMain_Form
     <System.Diagnostics.DebuggerStepThrough()>
     Private Sub InitializeComponent()
         Me.FillPanel = New System.Windows.Forms.Panel()
+        Me.pnlPagination = New System.Windows.Forms.Panel()
+        Me.lblShowingInfo = New System.Windows.Forms.Label()
+        Me.lblPageSize = New System.Windows.Forms.Label()
+        Me.cbPageSize = New System.Windows.Forms.ComboBox()
+        Me.btnFirstPage = New System.Windows.Forms.Button()
+        Me.btnPrevPage = New System.Windows.Forms.Button()
+        Me.lblPageInfo = New System.Windows.Forms.Label()
+        Me.btnNextPage = New System.Windows.Forms.Button()
+        Me.btnLastPage = New System.Windows.Forms.Button()
+        Me.btnArchivedTab = New System.Windows.Forms.Button()
+        Me.btnActiveTab = New System.Windows.Forms.Button()
+        Me.btnAudit = New System.Windows.Forms.Button()
         Me.dgvResidentAyudas = New System.Windows.Forms.DataGridView()
         Me.btnSearch = New System.Windows.Forms.Button()
         Me.txtSearch = New System.Windows.Forms.TextBox()
         Me.lblSearch = New System.Windows.Forms.Label()
         Me.btnRecordNewAyuda = New System.Windows.Forms.Button()
         Me.AyudaInfolbl = New System.Windows.Forms.Label()
-        Me.btnAudit = New System.Windows.Forms.Button()
         Me.FillPanel.SuspendLayout()
+        Me.pnlPagination.SuspendLayout()
         CType(Me.dgvResidentAyudas, System.ComponentModel.ISupportInitialize).BeginInit()
         Me.SuspendLayout()
         '
         'FillPanel
         '
         Me.FillPanel.BackColor = System.Drawing.Color.Transparent
+        Me.FillPanel.Controls.Add(Me.pnlPagination)
+        Me.FillPanel.Controls.Add(Me.btnArchivedTab)
+        Me.FillPanel.Controls.Add(Me.btnActiveTab)
         Me.FillPanel.Controls.Add(Me.btnAudit)
         Me.FillPanel.Controls.Add(Me.dgvResidentAyudas)
         Me.FillPanel.Controls.Add(Me.btnSearch)
@@ -50,13 +65,55 @@ Partial Class AyudaMain_Form
         Me.FillPanel.Size = New System.Drawing.Size(1700, 1004)
         Me.FillPanel.TabIndex = 0
         '
+        'btnAudit
+        '
+        Me.btnAudit.BackColor = System.Drawing.Color.FromArgb(CType(CType(159, Byte), Integer), CType(CType(190, Byte), Integer), CType(CType(168, Byte), Integer))
+        Me.btnAudit.FlatAppearance.BorderSize = 0
+        Me.btnAudit.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.btnAudit.Font = New System.Drawing.Font("Arial Narrow", 14.25!, CType((System.Drawing.FontStyle.Bold Or System.Drawing.FontStyle.Italic), System.Drawing.FontStyle), System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.btnAudit.Location = New System.Drawing.Point(254, 88)
+        Me.btnAudit.Name = "btnAudit"
+        Me.btnAudit.Size = New System.Drawing.Size(210, 45)
+        Me.btnAudit.TabIndex = 2
+        Me.btnAudit.Text = "Audit Ayuda"
+        Me.btnAudit.UseVisualStyleBackColor = False
+        '
+        'btnActiveTab
+        '
+        Me.btnActiveTab.BackColor = System.Drawing.Color.FromArgb(CType(CType(0, Byte), Integer), CType(CType(137, Byte), Integer), CType(CType(123, Byte), Integer))
+        Me.btnActiveTab.FlatAppearance.BorderSize = 0
+        Me.btnActiveTab.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.btnActiveTab.Font = New System.Drawing.Font("Arial", 10.5!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.btnActiveTab.ForeColor = System.Drawing.Color.White
+        Me.btnActiveTab.Location = New System.Drawing.Point(485, 91)
+        Me.btnActiveTab.Name = "btnActiveTab"
+        Me.btnActiveTab.Size = New System.Drawing.Size(210, 40)
+        Me.btnActiveTab.TabIndex = 6
+        Me.btnActiveTab.Text = "Active Ayuda (0)"
+        Me.btnActiveTab.UseVisualStyleBackColor = False
+        '
+        'btnArchivedTab
+        '
+        Me.btnArchivedTab.BackColor = System.Drawing.Color.White
+        Me.btnArchivedTab.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(CType(CType(209, Byte), Integer), CType(CType(213, Byte), Integer), CType(CType(219, Byte), Integer))
+        Me.btnArchivedTab.FlatAppearance.BorderSize = 1
+        Me.btnArchivedTab.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.btnArchivedTab.Font = New System.Drawing.Font("Arial", 10.5!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.btnArchivedTab.ForeColor = System.Drawing.Color.FromArgb(CType(CType(55, Byte), Integer), CType(CType(65, Byte), Integer), CType(CType(81, Byte), Integer))
+        Me.btnArchivedTab.Location = New System.Drawing.Point(707, 91)
+        Me.btnArchivedTab.Name = "btnArchivedTab"
+        Me.btnArchivedTab.Size = New System.Drawing.Size(200, 40)
+        Me.btnArchivedTab.TabIndex = 7
+        Me.btnArchivedTab.Text = "Archived (0)"
+        Me.btnArchivedTab.UseVisualStyleBackColor = False
+        '
         'dgvResidentAyudas
         '
         Me.dgvResidentAyudas.BackgroundColor = System.Drawing.Color.FromArgb(CType(CType(181, Byte), Integer), CType(CType(255, Byte), Integer), CType(CType(124, Byte), Integer))
         Me.dgvResidentAyudas.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize
         Me.dgvResidentAyudas.Location = New System.Drawing.Point(12, 139)
         Me.dgvResidentAyudas.Name = "dgvResidentAyudas"
-        Me.dgvResidentAyudas.Size = New System.Drawing.Size(1676, 830)
+        Me.dgvResidentAyudas.Size = New System.Drawing.Size(1676, 788)
         Me.dgvResidentAyudas.TabIndex = 5
         '
         'btnSearch
@@ -114,18 +171,116 @@ Partial Class AyudaMain_Form
         Me.AyudaInfolbl.TabIndex = 0
         Me.AyudaInfolbl.Text = "Ayuda Information"
         '
-        'btnAudit
+        'pnlPagination
         '
-        Me.btnAudit.BackColor = System.Drawing.Color.FromArgb(CType(CType(159, Byte), Integer), CType(CType(190, Byte), Integer), CType(CType(168, Byte), Integer))
-        Me.btnAudit.FlatAppearance.BorderSize = 0
-        Me.btnAudit.FlatStyle = System.Windows.Forms.FlatStyle.Flat
-        Me.btnAudit.Font = New System.Drawing.Font("Arial Narrow", 14.25!, CType((System.Drawing.FontStyle.Bold Or System.Drawing.FontStyle.Italic), System.Drawing.FontStyle), System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.btnAudit.Location = New System.Drawing.Point(279, 88)
-        Me.btnAudit.Name = "btnAudit"
-        Me.btnAudit.Size = New System.Drawing.Size(226, 45)
-        Me.btnAudit.TabIndex = 2
-        Me.btnAudit.Text = "Audit Ayuda"
-        Me.btnAudit.UseVisualStyleBackColor = False
+        Me.pnlPagination.BackColor = System.Drawing.Color.FromArgb(CType(CType(244, Byte), Integer), CType(CType(249, Byte), Integer), CType(CType(244, Byte), Integer))
+        Me.pnlPagination.Controls.Add(Me.lblShowingInfo)
+        Me.pnlPagination.Controls.Add(Me.lblPageSize)
+        Me.pnlPagination.Controls.Add(Me.cbPageSize)
+        Me.pnlPagination.Controls.Add(Me.btnFirstPage)
+        Me.pnlPagination.Controls.Add(Me.btnPrevPage)
+        Me.pnlPagination.Controls.Add(Me.lblPageInfo)
+        Me.pnlPagination.Controls.Add(Me.btnNextPage)
+        Me.pnlPagination.Controls.Add(Me.btnLastPage)
+        Me.pnlPagination.Location = New System.Drawing.Point(12, 936)
+        Me.pnlPagination.Name = "pnlPagination"
+        Me.pnlPagination.Size = New System.Drawing.Size(1676, 46)
+        Me.pnlPagination.TabIndex = 8
+        '
+        'lblShowingInfo
+        '
+        Me.lblShowingInfo.AutoSize = True
+        Me.lblShowingInfo.Font = New System.Drawing.Font("Arial", 10.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.lblShowingInfo.ForeColor = System.Drawing.Color.FromArgb(CType(CType(40, Byte), Integer), CType(CType(60, Byte), Integer), CType(CType(45, Byte), Integer))
+        Me.lblShowingInfo.Location = New System.Drawing.Point(8, 14)
+        Me.lblShowingInfo.Name = "lblShowingInfo"
+        Me.lblShowingInfo.Size = New System.Drawing.Size(156, 16)
+        Me.lblShowingInfo.TabIndex = 0
+        Me.lblShowingInfo.Text = "Showing 0 of 0 records"
+        '
+        'lblPageSize
+        '
+        Me.lblPageSize.AutoSize = True
+        Me.lblPageSize.Font = New System.Drawing.Font("Arial", 10.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.lblPageSize.ForeColor = System.Drawing.Color.FromArgb(CType(CType(40, Byte), Integer), CType(CType(60, Byte), Integer), CType(CType(45, Byte), Integer))
+        Me.lblPageSize.Location = New System.Drawing.Point(1040, 14)
+        Me.lblPageSize.Name = "lblPageSize"
+        Me.lblPageSize.Size = New System.Drawing.Size(48, 16)
+        Me.lblPageSize.TabIndex = 1
+        Me.lblPageSize.Text = "Rows:"
+        '
+        'cbPageSize
+        '
+        Me.cbPageSize.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
+        Me.cbPageSize.Font = New System.Drawing.Font("Arial", 10.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.cbPageSize.FormattingEnabled = True
+        Me.cbPageSize.Location = New System.Drawing.Point(1094, 11)
+        Me.cbPageSize.Name = "cbPageSize"
+        Me.cbPageSize.Size = New System.Drawing.Size(68, 24)
+        Me.cbPageSize.TabIndex = 2
+        '
+        'btnFirstPage
+        '
+        Me.btnFirstPage.BackColor = System.Drawing.Color.FromArgb(CType(CType(159, Byte), Integer), CType(CType(190, Byte), Integer), CType(CType(168, Byte), Integer))
+        Me.btnFirstPage.FlatAppearance.BorderSize = 0
+        Me.btnFirstPage.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.btnFirstPage.Font = New System.Drawing.Font("Arial", 9.5!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.btnFirstPage.Location = New System.Drawing.Point(1178, 7)
+        Me.btnFirstPage.Name = "btnFirstPage"
+        Me.btnFirstPage.Size = New System.Drawing.Size(78, 32)
+        Me.btnFirstPage.TabIndex = 3
+        Me.btnFirstPage.Text = "« First"
+        Me.btnFirstPage.UseVisualStyleBackColor = False
+        '
+        'btnPrevPage
+        '
+        Me.btnPrevPage.BackColor = System.Drawing.Color.FromArgb(CType(CType(159, Byte), Integer), CType(CType(190, Byte), Integer), CType(CType(168, Byte), Integer))
+        Me.btnPrevPage.FlatAppearance.BorderSize = 0
+        Me.btnPrevPage.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.btnPrevPage.Font = New System.Drawing.Font("Arial", 9.5!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.btnPrevPage.Location = New System.Drawing.Point(1262, 7)
+        Me.btnPrevPage.Name = "btnPrevPage"
+        Me.btnPrevPage.Size = New System.Drawing.Size(78, 32)
+        Me.btnPrevPage.TabIndex = 4
+        Me.btnPrevPage.Text = "‹ Prev"
+        Me.btnPrevPage.UseVisualStyleBackColor = False
+        '
+        'lblPageInfo
+        '
+        Me.lblPageInfo.Font = New System.Drawing.Font("Arial", 10.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.lblPageInfo.ForeColor = System.Drawing.Color.FromArgb(CType(CType(40, Byte), Integer), CType(CType(60, Byte), Integer), CType(CType(45, Byte), Integer))
+        Me.lblPageInfo.Location = New System.Drawing.Point(1346, 7)
+        Me.lblPageInfo.Name = "lblPageInfo"
+        Me.lblPageInfo.Size = New System.Drawing.Size(115, 32)
+        Me.lblPageInfo.TabIndex = 5
+        Me.lblPageInfo.Text = "Page 1 of 1"
+        Me.lblPageInfo.TextAlign = System.Drawing.ContentAlignment.MiddleCenter
+        '
+        'btnNextPage
+        '
+        Me.btnNextPage.BackColor = System.Drawing.Color.FromArgb(CType(CType(159, Byte), Integer), CType(CType(190, Byte), Integer), CType(CType(168, Byte), Integer))
+        Me.btnNextPage.FlatAppearance.BorderSize = 0
+        Me.btnNextPage.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.btnNextPage.Font = New System.Drawing.Font("Arial", 9.5!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.btnNextPage.Location = New System.Drawing.Point(1467, 7)
+        Me.btnNextPage.Name = "btnNextPage"
+        Me.btnNextPage.Size = New System.Drawing.Size(78, 32)
+        Me.btnNextPage.TabIndex = 6
+        Me.btnNextPage.Text = "Next ›"
+        Me.btnNextPage.UseVisualStyleBackColor = False
+        '
+        'btnLastPage
+        '
+        Me.btnLastPage.BackColor = System.Drawing.Color.FromArgb(CType(CType(159, Byte), Integer), CType(CType(190, Byte), Integer), CType(CType(168, Byte), Integer))
+        Me.btnLastPage.FlatAppearance.BorderSize = 0
+        Me.btnLastPage.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.btnLastPage.Font = New System.Drawing.Font("Arial", 9.5!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.btnLastPage.Location = New System.Drawing.Point(1551, 7)
+        Me.btnLastPage.Name = "btnLastPage"
+        Me.btnLastPage.Size = New System.Drawing.Size(78, 32)
+        Me.btnLastPage.TabIndex = 7
+        Me.btnLastPage.Text = "Last »"
+        Me.btnLastPage.UseVisualStyleBackColor = False
         '
         'AyudaMain_Form
         '
@@ -141,12 +296,23 @@ Partial Class AyudaMain_Form
         Me.Text = "AyudaMain_Form"
         Me.FillPanel.ResumeLayout(False)
         Me.FillPanel.PerformLayout()
+        Me.pnlPagination.ResumeLayout(False)
+        Me.pnlPagination.PerformLayout()
         CType(Me.dgvResidentAyudas, System.ComponentModel.ISupportInitialize).EndInit()
         Me.ResumeLayout(False)
 
     End Sub
 
     Friend WithEvents FillPanel As Panel
+    Friend WithEvents pnlPagination As Panel
+    Friend WithEvents lblShowingInfo As Label
+    Friend WithEvents lblPageSize As Label
+    Friend WithEvents cbPageSize As ComboBox
+    Friend WithEvents btnFirstPage As Button
+    Friend WithEvents btnPrevPage As Button
+    Friend WithEvents lblPageInfo As Label
+    Friend WithEvents btnNextPage As Button
+    Friend WithEvents btnLastPage As Button
     Friend WithEvents AyudaInfolbl As Label
     Friend WithEvents btnRecordNewAyuda As Button
     Friend WithEvents btnSearch As Button
@@ -154,4 +320,6 @@ Partial Class AyudaMain_Form
     Friend WithEvents lblSearch As Label
     Friend WithEvents dgvResidentAyudas As DataGridView
     Friend WithEvents btnAudit As Button
+    Friend WithEvents btnActiveTab As Button
+    Friend WithEvents btnArchivedTab As Button
 End Class

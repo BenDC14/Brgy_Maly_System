@@ -1,4 +1,4 @@
-﻿    <Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()>
+    <Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()>
     Partial Class Dashboard_Layout
         Inherits System.Windows.Forms.Form
 
@@ -24,11 +24,12 @@
         Private Sub InitializeComponent()
         Dim resources As System.ComponentModel.ComponentResourceManager = New System.ComponentModel.ComponentResourceManager(GetType(Dashboard_Layout))
         Me.MenuPanel = New System.Windows.Forms.Panel()
-        Me.LeftPanel = New System.Windows.Forms.Panel()
-        Me.LogoTextPanel = New System.Windows.Forms.Panel()
-        Me.BrgyMalySystemLbl = New System.Windows.Forms.Label()
-        Me.TopPanel = New System.Windows.Forms.Panel()
-        Me.CenterPanel = New System.Windows.Forms.Panel()
+        Me.btnNewStreetName = New System.Windows.Forms.Button()
+        Me.grpAdminBtn = New System.Windows.Forms.Button()
+        Me.grpAyudaBtn = New System.Windows.Forms.Button()
+        Me.grpHouseholdsBtn = New System.Windows.Forms.Button()
+        Me.grpResidentsBtn = New System.Windows.Forms.Button()
+        Me.btnAyudaAuthPin = New System.Windows.Forms.Button()
         Me.btnNewRelationshipType = New System.Windows.Forms.Button()
         Me.btnNewCategoryAdding = New System.Windows.Forms.Button()
         Me.btnHouseholdAdding = New System.Windows.Forms.Button()
@@ -43,90 +44,146 @@
         Me.BtnEditBarangayInfo = New System.Windows.Forms.Button()
         Me.BtnAudit = New System.Windows.Forms.Button()
         Me.ResidentBtn = New System.Windows.Forms.Button()
+        Me.LeftPanel = New System.Windows.Forms.Panel()
+        Me.LogoTextPanel = New System.Windows.Forms.Panel()
         Me.LogoPic = New System.Windows.Forms.PictureBox()
+        Me.BrgyMalySystemLbl = New System.Windows.Forms.Label()
+        Me.TopPanel = New System.Windows.Forms.Panel()
         Me.UserAccountBtn = New System.Windows.Forms.Button()
+        Me.CenterPanel = New System.Windows.Forms.Panel()
         Me.MenuPanel.SuspendLayout()
         Me.LeftPanel.SuspendLayout()
         Me.LogoTextPanel.SuspendLayout()
-        Me.TopPanel.SuspendLayout()
         CType(Me.LogoPic, System.ComponentModel.ISupportInitialize).BeginInit()
+        Me.TopPanel.SuspendLayout()
         Me.SuspendLayout()
         '
         'MenuPanel
         '
+        Me.MenuPanel.AutoScroll = True
+        Me.MenuPanel.Controls.Add(Me.grpAdminBtn)
+        Me.MenuPanel.Controls.Add(Me.BtnAccounts)
+        Me.MenuPanel.Controls.Add(Me.BtnDatabaseBackup)
+        Me.MenuPanel.Controls.Add(Me.BtnAudit)
+        Me.MenuPanel.Controls.Add(Me.BtnEditBarangayInfo)
+        Me.MenuPanel.Controls.Add(Me.BtnReports)
+        Me.MenuPanel.Controls.Add(Me.grpAyudaBtn)
+        Me.MenuPanel.Controls.Add(Me.btnAyudaAuthPin)
+        Me.MenuPanel.Controls.Add(Me.btnAyudaAdding)
+        Me.MenuPanel.Controls.Add(Me.BtnAyudaProgram)
+        Me.MenuPanel.Controls.Add(Me.grpHouseholdsBtn)
+        Me.MenuPanel.Controls.Add(Me.btnNewStreetName)
+        Me.MenuPanel.Controls.Add(Me.btnHouseholdAdding)
+        Me.MenuPanel.Controls.Add(Me.BtnHousehold)
+        Me.MenuPanel.Controls.Add(Me.grpResidentsBtn)
         Me.MenuPanel.Controls.Add(Me.btnNewRelationshipType)
         Me.MenuPanel.Controls.Add(Me.btnNewCategoryAdding)
-        Me.MenuPanel.Controls.Add(Me.btnHouseholdAdding)
-        Me.MenuPanel.Controls.Add(Me.btnAyudaAdding)
-        Me.MenuPanel.Controls.Add(Me.BtnLogOut)
-        Me.MenuPanel.Controls.Add(Me.BtnAccounts)
-        Me.MenuPanel.Controls.Add(Me.BtnHousehold)
-        Me.MenuPanel.Controls.Add(Me.BtnReports)
-        Me.MenuPanel.Controls.Add(Me.BtnDatabaseBackup)
-        Me.MenuPanel.Controls.Add(Me.BtnAyudaProgram)
-        Me.MenuPanel.Controls.Add(Me.DashboardBtn)
-        Me.MenuPanel.Controls.Add(Me.BtnEditBarangayInfo)
-        Me.MenuPanel.Controls.Add(Me.BtnAudit)
         Me.MenuPanel.Controls.Add(Me.ResidentBtn)
+        Me.MenuPanel.Controls.Add(Me.DashboardBtn)
         Me.MenuPanel.Dock = System.Windows.Forms.DockStyle.Fill
         Me.MenuPanel.Location = New System.Drawing.Point(0, 0)
         Me.MenuPanel.Margin = New System.Windows.Forms.Padding(10, 15, 10, 10)
         Me.MenuPanel.Name = "MenuPanel"
-        Me.MenuPanel.Size = New System.Drawing.Size(255, 985)
+        Me.MenuPanel.Size = New System.Drawing.Size(255, 934)
         Me.MenuPanel.TabIndex = 0
         '
-        'LeftPanel
+        'grpResidentsBtn
         '
-        Me.LeftPanel.BackColor = System.Drawing.Color.FromArgb(CType(CType(60, Byte), Integer), CType(CType(137, Byte), Integer), CType(CType(66, Byte), Integer))
-        Me.LeftPanel.Controls.Add(Me.MenuPanel)
-        Me.LeftPanel.Dock = System.Windows.Forms.DockStyle.Left
-        Me.LeftPanel.Location = New System.Drawing.Point(0, 76)
-        Me.LeftPanel.Name = "LeftPanel"
-        Me.LeftPanel.Size = New System.Drawing.Size(255, 985)
-        Me.LeftPanel.TabIndex = 1
+        Me.grpResidentsBtn.BackColor = System.Drawing.Color.FromArgb(CType(CType(48, Byte), Integer), CType(CType(120, Byte), Integer), CType(CType(54, Byte), Integer))
+        Me.grpResidentsBtn.FlatAppearance.BorderSize = 0
+        Me.grpResidentsBtn.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.grpResidentsBtn.Font = New System.Drawing.Font("Arial", 12.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.grpResidentsBtn.ForeColor = System.Drawing.Color.White
+        Me.grpResidentsBtn.Location = New System.Drawing.Point(8, 86)
+        Me.grpResidentsBtn.Name = "grpResidentsBtn"
+        Me.grpResidentsBtn.Padding = New System.Windows.Forms.Padding(12, 6, 12, 6)
+        Me.grpResidentsBtn.Size = New System.Drawing.Size(239, 44)
+        Me.grpResidentsBtn.TabIndex = 16
+        Me.grpResidentsBtn.Text = "▾  Residents"
+        Me.grpResidentsBtn.TextAlign = System.Drawing.ContentAlignment.MiddleLeft
+        Me.grpResidentsBtn.UseVisualStyleBackColor = False
         '
-        'LogoTextPanel
+        'grpHouseholdsBtn
         '
-        Me.LogoTextPanel.BackColor = System.Drawing.Color.Transparent
-        Me.LogoTextPanel.Controls.Add(Me.LogoPic)
-        Me.LogoTextPanel.Controls.Add(Me.BrgyMalySystemLbl)
-        Me.LogoTextPanel.Dock = System.Windows.Forms.DockStyle.Left
-        Me.LogoTextPanel.Location = New System.Drawing.Point(0, 0)
-        Me.LogoTextPanel.Name = "LogoTextPanel"
-        Me.LogoTextPanel.Size = New System.Drawing.Size(300, 76)
-        Me.LogoTextPanel.TabIndex = 6
+        Me.grpHouseholdsBtn.BackColor = System.Drawing.Color.FromArgb(CType(CType(48, Byte), Integer), CType(CType(120, Byte), Integer), CType(CType(54, Byte), Integer))
+        Me.grpHouseholdsBtn.FlatAppearance.BorderSize = 0
+        Me.grpHouseholdsBtn.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.grpHouseholdsBtn.Font = New System.Drawing.Font("Arial", 12.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.grpHouseholdsBtn.ForeColor = System.Drawing.Color.White
+        Me.grpHouseholdsBtn.Location = New System.Drawing.Point(8, 274)
+        Me.grpHouseholdsBtn.Name = "grpHouseholdsBtn"
+        Me.grpHouseholdsBtn.Padding = New System.Windows.Forms.Padding(12, 6, 12, 6)
+        Me.grpHouseholdsBtn.Size = New System.Drawing.Size(239, 44)
+        Me.grpHouseholdsBtn.TabIndex = 17
+        Me.grpHouseholdsBtn.Text = "▸  Households"
+        Me.grpHouseholdsBtn.TextAlign = System.Drawing.ContentAlignment.MiddleLeft
+        Me.grpHouseholdsBtn.UseVisualStyleBackColor = False
         '
-        'BrgyMalySystemLbl
+        'grpAyudaBtn
         '
-        Me.BrgyMalySystemLbl.AutoSize = True
-        Me.BrgyMalySystemLbl.BackColor = System.Drawing.Color.Transparent
-        Me.BrgyMalySystemLbl.Font = New System.Drawing.Font("Arial Narrow", 20.25!, CType((System.Drawing.FontStyle.Bold Or System.Drawing.FontStyle.Italic), System.Drawing.FontStyle), System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.BrgyMalySystemLbl.Location = New System.Drawing.Point(98, 9)
-        Me.BrgyMalySystemLbl.Name = "BrgyMalySystemLbl"
-        Me.BrgyMalySystemLbl.Padding = New System.Windows.Forms.Padding(10)
-        Me.BrgyMalySystemLbl.Size = New System.Drawing.Size(195, 51)
-        Me.BrgyMalySystemLbl.TabIndex = 4
-        Me.BrgyMalySystemLbl.Text = "Barangay Maly "
+        Me.grpAyudaBtn.BackColor = System.Drawing.Color.FromArgb(CType(CType(48, Byte), Integer), CType(CType(120, Byte), Integer), CType(CType(54, Byte), Integer))
+        Me.grpAyudaBtn.FlatAppearance.BorderSize = 0
+        Me.grpAyudaBtn.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.grpAyudaBtn.Font = New System.Drawing.Font("Arial", 12.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.grpAyudaBtn.ForeColor = System.Drawing.Color.White
+        Me.grpAyudaBtn.Location = New System.Drawing.Point(8, 462)
+        Me.grpAyudaBtn.Name = "grpAyudaBtn"
+        Me.grpAyudaBtn.Padding = New System.Windows.Forms.Padding(12, 6, 12, 6)
+        Me.grpAyudaBtn.Size = New System.Drawing.Size(239, 44)
+        Me.grpAyudaBtn.TabIndex = 18
+        Me.grpAyudaBtn.Text = "▸  Ayuda"
+        Me.grpAyudaBtn.TextAlign = System.Drawing.ContentAlignment.MiddleLeft
+        Me.grpAyudaBtn.UseVisualStyleBackColor = False
         '
-        'TopPanel
+        'grpAdminBtn
         '
-        Me.TopPanel.BackColor = System.Drawing.Color.Transparent
-        Me.TopPanel.Controls.Add(Me.LogoTextPanel)
-        Me.TopPanel.Controls.Add(Me.UserAccountBtn)
-        Me.TopPanel.Dock = System.Windows.Forms.DockStyle.Top
-        Me.TopPanel.Location = New System.Drawing.Point(0, 0)
-        Me.TopPanel.Name = "TopPanel"
-        Me.TopPanel.Size = New System.Drawing.Size(1920, 76)
-        Me.TopPanel.TabIndex = 0
+        Me.grpAdminBtn.BackColor = System.Drawing.Color.FromArgb(CType(CType(48, Byte), Integer), CType(CType(120, Byte), Integer), CType(CType(54, Byte), Integer))
+        Me.grpAdminBtn.FlatAppearance.BorderSize = 0
+        Me.grpAdminBtn.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.grpAdminBtn.Font = New System.Drawing.Font("Arial", 12.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.grpAdminBtn.ForeColor = System.Drawing.Color.White
+        Me.grpAdminBtn.Location = New System.Drawing.Point(8, 698)
+        Me.grpAdminBtn.Name = "grpAdminBtn"
+        Me.grpAdminBtn.Padding = New System.Windows.Forms.Padding(12, 6, 12, 6)
+        Me.grpAdminBtn.Size = New System.Drawing.Size(239, 44)
+        Me.grpAdminBtn.TabIndex = 19
+        Me.grpAdminBtn.Text = "▸  Administration"
+        Me.grpAdminBtn.TextAlign = System.Drawing.ContentAlignment.MiddleLeft
+        Me.grpAdminBtn.UseVisualStyleBackColor = False
         '
-        'CenterPanel
+        'btnNewStreetName
         '
-        Me.CenterPanel.BackColor = System.Drawing.Color.WhiteSmoke
-        Me.CenterPanel.Dock = System.Windows.Forms.DockStyle.Fill
-        Me.CenterPanel.Location = New System.Drawing.Point(255, 76)
-        Me.CenterPanel.Name = "CenterPanel"
-        Me.CenterPanel.Size = New System.Drawing.Size(1665, 985)
-        Me.CenterPanel.TabIndex = 2
+        Me.btnNewStreetName.BackColor = System.Drawing.Color.Transparent
+        Me.btnNewStreetName.FlatAppearance.BorderSize = 0
+        Me.btnNewStreetName.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.btnNewStreetName.Font = New System.Drawing.Font("Arial", 11.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.btnNewStreetName.ForeColor = System.Drawing.Color.White
+        Me.btnNewStreetName.Location = New System.Drawing.Point(20, 412)
+        Me.btnNewStreetName.Name = "btnNewStreetName"
+        Me.btnNewStreetName.Padding = New System.Windows.Forms.Padding(18, 6, 8, 6)
+        Me.btnNewStreetName.Size = New System.Drawing.Size(224, 42)
+        Me.btnNewStreetName.TabIndex = 20
+        Me.btnNewStreetName.Text = "Street Names"
+        Me.btnNewStreetName.TextAlign = System.Drawing.ContentAlignment.MiddleLeft
+        Me.btnNewStreetName.UseVisualStyleBackColor = False
+        '
+        'btnAyudaAuthPin
+        '
+        Me.btnAyudaAuthPin.BackColor = System.Drawing.Color.Transparent
+        Me.btnAyudaAuthPin.FlatAppearance.BorderSize = 0
+        Me.btnAyudaAuthPin.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.btnAyudaAuthPin.Font = New System.Drawing.Font("Arial", 12.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.btnAyudaAuthPin.ForeColor = System.Drawing.Color.White
+        Me.btnAyudaAuthPin.Image = Global.Brgy_Maly_System.My.Resources.Resources.lock__1_
+        Me.btnAyudaAuthPin.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft
+        Me.btnAyudaAuthPin.Location = New System.Drawing.Point(19, 757)
+        Me.btnAyudaAuthPin.Name = "btnAyudaAuthPin"
+        Me.btnAyudaAuthPin.Padding = New System.Windows.Forms.Padding(10)
+        Me.btnAyudaAuthPin.Size = New System.Drawing.Size(206, 51)
+        Me.btnAyudaAuthPin.TabIndex = 15
+        Me.btnAyudaAuthPin.Text = "Ayuda Adding Pin"
+        Me.btnAyudaAuthPin.TextAlign = System.Drawing.ContentAlignment.MiddleRight
+        Me.btnAyudaAuthPin.UseVisualStyleBackColor = False
         '
         'btnNewRelationshipType
         '
@@ -210,10 +267,12 @@
         Me.BtnLogOut.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft
         Me.BtnLogOut.Location = New System.Drawing.Point(0, 934)
         Me.BtnLogOut.Name = "BtnLogOut"
-        Me.BtnLogOut.Padding = New System.Windows.Forms.Padding(10)
+        Me.BtnLogOut.Padding = New System.Windows.Forms.Padding(10, 0, 6, 0)
         Me.BtnLogOut.Size = New System.Drawing.Size(255, 51)
         Me.BtnLogOut.TabIndex = 10
         Me.BtnLogOut.Text = "Log-Out"
+        Me.BtnLogOut.TextAlign = System.Drawing.ContentAlignment.MiddleLeft
+        Me.BtnLogOut.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText
         Me.BtnLogOut.UseVisualStyleBackColor = False
         '
         'BtnAccounts
@@ -373,6 +432,28 @@
         Me.ResidentBtn.Text = "Residents"
         Me.ResidentBtn.UseVisualStyleBackColor = False
         '
+        'LeftPanel
+        '
+        Me.LeftPanel.BackColor = System.Drawing.Color.FromArgb(CType(CType(60, Byte), Integer), CType(CType(137, Byte), Integer), CType(CType(66, Byte), Integer))
+        Me.LeftPanel.Controls.Add(Me.MenuPanel)
+        Me.LeftPanel.Controls.Add(Me.BtnLogOut)
+        Me.LeftPanel.Dock = System.Windows.Forms.DockStyle.Left
+        Me.LeftPanel.Location = New System.Drawing.Point(0, 76)
+        Me.LeftPanel.Name = "LeftPanel"
+        Me.LeftPanel.Size = New System.Drawing.Size(255, 985)
+        Me.LeftPanel.TabIndex = 1
+        '
+        'LogoTextPanel
+        '
+        Me.LogoTextPanel.BackColor = System.Drawing.Color.Transparent
+        Me.LogoTextPanel.Controls.Add(Me.LogoPic)
+        Me.LogoTextPanel.Controls.Add(Me.BrgyMalySystemLbl)
+        Me.LogoTextPanel.Dock = System.Windows.Forms.DockStyle.Left
+        Me.LogoTextPanel.Location = New System.Drawing.Point(0, 0)
+        Me.LogoTextPanel.Name = "LogoTextPanel"
+        Me.LogoTextPanel.Size = New System.Drawing.Size(300, 76)
+        Me.LogoTextPanel.TabIndex = 6
+        '
         'LogoPic
         '
         Me.LogoPic.Image = Global.Brgy_Maly_System.My.Resources.Resources.LogoForMaly
@@ -382,6 +463,29 @@
         Me.LogoPic.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage
         Me.LogoPic.TabIndex = 3
         Me.LogoPic.TabStop = False
+        '
+        'BrgyMalySystemLbl
+        '
+        Me.BrgyMalySystemLbl.AutoSize = True
+        Me.BrgyMalySystemLbl.BackColor = System.Drawing.Color.Transparent
+        Me.BrgyMalySystemLbl.Font = New System.Drawing.Font("Arial Narrow", 20.25!, CType((System.Drawing.FontStyle.Bold Or System.Drawing.FontStyle.Italic), System.Drawing.FontStyle), System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.BrgyMalySystemLbl.Location = New System.Drawing.Point(98, 9)
+        Me.BrgyMalySystemLbl.Name = "BrgyMalySystemLbl"
+        Me.BrgyMalySystemLbl.Padding = New System.Windows.Forms.Padding(10)
+        Me.BrgyMalySystemLbl.Size = New System.Drawing.Size(195, 51)
+        Me.BrgyMalySystemLbl.TabIndex = 4
+        Me.BrgyMalySystemLbl.Text = "Barangay Maly "
+        '
+        'TopPanel
+        '
+        Me.TopPanel.BackColor = System.Drawing.Color.Transparent
+        Me.TopPanel.Controls.Add(Me.LogoTextPanel)
+        Me.TopPanel.Controls.Add(Me.UserAccountBtn)
+        Me.TopPanel.Dock = System.Windows.Forms.DockStyle.Top
+        Me.TopPanel.Location = New System.Drawing.Point(0, 0)
+        Me.TopPanel.Name = "TopPanel"
+        Me.TopPanel.Size = New System.Drawing.Size(1920, 76)
+        Me.TopPanel.TabIndex = 0
         '
         'UserAccountBtn
         '
@@ -399,6 +503,15 @@
         Me.UserAccountBtn.TabIndex = 10
         Me.UserAccountBtn.Text = "Username"
         Me.UserAccountBtn.UseVisualStyleBackColor = False
+        '
+        'CenterPanel
+        '
+        Me.CenterPanel.BackColor = System.Drawing.Color.WhiteSmoke
+        Me.CenterPanel.Dock = System.Windows.Forms.DockStyle.Fill
+        Me.CenterPanel.Location = New System.Drawing.Point(255, 76)
+        Me.CenterPanel.Name = "CenterPanel"
+        Me.CenterPanel.Size = New System.Drawing.Size(1665, 985)
+        Me.CenterPanel.TabIndex = 2
         '
         'Dashboard_Layout
         '
@@ -418,8 +531,8 @@
         Me.LeftPanel.ResumeLayout(False)
         Me.LogoTextPanel.ResumeLayout(False)
         Me.LogoTextPanel.PerformLayout()
-        Me.TopPanel.ResumeLayout(False)
         CType(Me.LogoPic, System.ComponentModel.ISupportInitialize).EndInit()
+        Me.TopPanel.ResumeLayout(False)
         Me.ResumeLayout(False)
 
     End Sub
@@ -446,4 +559,10 @@
     Public WithEvents btnHouseholdAdding As Button
     Public WithEvents btnNewRelationshipType As Button
     Public WithEvents btnNewCategoryAdding As Button
+    Public WithEvents btnAyudaAuthPin As Button
+    Public WithEvents grpResidentsBtn As Button
+    Public WithEvents grpHouseholdsBtn As Button
+    Public WithEvents grpAyudaBtn As Button
+    Public WithEvents grpAdminBtn As Button
+    Public WithEvents btnNewStreetName As Button
 End Class

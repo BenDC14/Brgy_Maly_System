@@ -1,27 +1,19 @@
-﻿Imports System.Data
+Imports System.Data
 Imports System.Drawing.Drawing2D
 
 Public Class HouseholdEdit_Form
 
-    ' === Service / Logic layer instance ===
-    Private householdEditLogic As New HouseholdEdit_Logic()
-
-    ' === Responsive layout manager ===
+    Private ReadOnly householdEditLogic As New HouseholdEdit_Logic()
+    Private ReadOnly streetLogic As New StreetNameLogic()
     Private responsiveManager As HouseholdEditResponsiveManager
-
-    ' === State ===
     Private editingHouseholdId As Integer = -1
-
     Private householdData As HouseholdEdit_Logic.HouseholdAddressData = Nothing
-
-    ' ─── Constructor ─────────────────────────────────────────────────────────────
+    Private Const OTHERS_SENTINEL As String = "Others"
 
     Public Sub New(Optional householdId As Integer = -1)
         InitializeComponent()
         editingHouseholdId = householdId
     End Sub
-
-    ' ─── Form Load ───────────────────────────────────────────────────────────────
 
     Private Sub HouseholdEdit_Form_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         Try
@@ -38,9 +30,12 @@ Public Class HouseholdEdit_Form
             ConfigureResidentGrid(FamilyHeadsDGV)
             ConfigureResidentGrid(ResidentInHouseholdDGV)
 
+            LoadStreetNamesComboBox()
             LoadHouseholdData()
             LoadFamilyHeads()
             LoadNonHeadResidents()
+
+            BtnEditHousehold.Visible = LogInForm.CanEdit("HouseholdMain_Form")
 
         Catch ex As Exception
             MsgBox("Error loading household edit form: " & ex.Message, MsgBoxStyle.Critical, "Error")
@@ -48,7 +43,30 @@ Public Class HouseholdEdit_Form
         End Try
     End Sub
 
-    ' ─── Address / household fields ──────────────────────────────────────────────
+    Private Sub LoadStreetNamesComboBox()
+        cbStreetName.Items.Clear()
+        For Each street As String In streetLogic.GetActiveStreetNames()
+            cbStreetName.Items.Add(street)
+        Next
+        cbStreetName.Items.Add(OTHERS_SENTINEL)
+        cbStreetName.SelectedIndex = -1
+        txtOtherStreetName.Clear()
+        txtOtherStreetName.Enabled = False
+        txtOtherStreetName.BackColor = Color.FromArgb(220, 220, 220)
+    End Sub
+
+    Private Sub cbStreetName_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cbStreetName.SelectedIndexChanged
+        Dim selected As String = If(cbStreetName.SelectedItem IsNot Nothing, cbStreetName.SelectedItem.ToString(), "")
+        If selected.Equals(OTHERS_SENTINEL, StringComparison.OrdinalIgnoreCase) Then
+            txtOtherStreetName.Enabled = True
+            txtOtherStreetName.BackColor = Color.FromArgb(237, 237, 237)
+            txtOtherStreetName.Focus()
+        Else
+            txtOtherStreetName.Enabled = False
+            txtOtherStreetName.BackColor = Color.FromArgb(220, 220, 220)
+            txtOtherStreetName.Clear()
+        End If
+    End Sub
 
     Private Sub LoadHouseholdData()
         Try
@@ -57,7 +75,6 @@ Public Class HouseholdEdit_Form
                 Return
             End If
 
-            ' Call through the INSTANCE variable, not the class name
             householdData = householdEditLogic.GetHouseholdById(editingHouseholdId)
 
             If householdData Is Nothing OrElse householdData.HouseholdID <= 0 Then
@@ -65,18 +82,31 @@ Public Class HouseholdEdit_Form
                 Return
             End If
 
-            txtHouseholdNumber.Text = householdData.HouseholdNumber
+            Dim currentStreet As String = If(householdData.StreetName, "").Trim()
+            Dim idx As Integer = -1
+            For i As Integer = 0 To cbStreetName.Items.Count - 1
+                If cbStreetName.Items(i).ToString().Equals(currentStreet, StringComparison.OrdinalIgnoreCase) Then
+                    idx = i
+                    Exit For
+                End If
+            Next
+
+            If idx >= 0 Then
+                cbStreetName.SelectedIndex = idx
+            ElseIf Not String.IsNullOrEmpty(currentStreet) Then
+                cbStreetName.SelectedItem = OTHERS_SENTINEL
+                txtOtherStreetName.Enabled = True
+                txtOtherStreetName.BackColor = Color.FromArgb(237, 237, 237)
+                txtOtherStreetName.Text = currentStreet
+            Else
+                cbStreetName.SelectedIndex = -1
+            End If
+
             txtHouseNumber.Text = householdData.HouseNumber
             txtBlockNumber.Text = householdData.BlockNumber
             txtLotNumber.Text = householdData.LotNumber
+            txtPhaseNumber.Text = householdData.PhaseNumber
             txtAreaNumber.Text = householdData.AreaNumber
-            txStreetName.Text = householdData.StreetName
-            txtVillage.Text = householdData.Village
-            txtSubdivision.Text = householdData.Subdivision
-            txtCompound.Text = householdData.Compound
-            txtBarangay.Text = householdData.Barangay
-            txtMunicipality.Text = householdData.Municipality
-            txtProvince.Text = householdData.Province
 
         Catch ex As Exception
             MsgBox("Error loading household data: " & ex.Message, MsgBoxStyle.Critical, "Error")
@@ -84,47 +114,29 @@ Public Class HouseholdEdit_Form
         End Try
     End Sub
 
-    ' ─── Family Heads DataGridView ────────────────────────────────────────────────
-
     Private Sub LoadFamilyHeads()
         Try
             If editingHouseholdId <= 0 Then Return
-
-            ' ✅ Use the instance variable "householdEditLogic", NOT the class name
             FamilyHeadsDGV.DataSource = householdEditLogic.GetFamilyHeadsByHousehold(
-    editingHouseholdId,
-    txtSearchFamilyHeads.Text.Trim()
-)
-
+                editingHouseholdId,
+                txtSearchFamilyHeads.Text.Trim())
             FormatResidentGridColumns(FamilyHeadsDGV)
-
         Catch ex As Exception
             MsgBox("Error loading family heads: " & ex.Message, MsgBoxStyle.Critical, "Error")
-            Debug.WriteLine("LoadFamilyHeads Error: " & ex.Message)
         End Try
     End Sub
-
-    ' ─── Non-Head Residents DataGridView ─────────────────────────────────────────
 
     Private Sub LoadNonHeadResidents()
         Try
             If editingHouseholdId <= 0 Then Return
-
-            ' ✅ Use the instance variable "householdEditLogic", NOT the class name
             ResidentInHouseholdDGV.DataSource = householdEditLogic.GetNonHeadResidentsByHousehold(
                 editingHouseholdId,
-                TxtSearchResidents.Text.Trim()
-            )
-
+                TxtSearchResidents.Text.Trim())
             FormatResidentGridColumns(ResidentInHouseholdDGV)
-
         Catch ex As Exception
             MsgBox("Error loading residents: " & ex.Message, MsgBoxStyle.Critical, "Error")
-            Debug.WriteLine("LoadNonHeadResidents Error: " & ex.Message)
         End Try
     End Sub
-
-    ' ─── DataGridView Configuration ──────────────────────────────────────────────
 
     Private Sub ConfigureResidentGrid(dgv As DataGridView)
         dgv.AutoGenerateColumns = True
@@ -132,8 +144,7 @@ Public Class HouseholdEdit_Form
         dgv.AllowUserToDeleteRows = False
         dgv.AllowUserToResizeRows = False
         dgv.RowHeadersVisible = False
-        dgv.ReadOnly = False
-        dgv.EditMode = DataGridViewEditMode.EditOnKeystrokeOrF2
+        dgv.ReadOnly = True
         dgv.SelectionMode = DataGridViewSelectionMode.FullRowSelect
         dgv.MultiSelect = False
         dgv.EnableHeadersVisualStyles = False
@@ -141,7 +152,6 @@ Public Class HouseholdEdit_Form
 
         dgv.BackgroundColor = Color.FromArgb(220, 220, 220)
         dgv.GridColor = Color.FromArgb(180, 180, 180)
-
         dgv.ColumnHeadersHeight = 35
         dgv.RowTemplate.Height = 30
 
@@ -165,7 +175,6 @@ Public Class HouseholdEdit_Form
         If dgv.Columns.Contains("ResidentId") Then
             dgv.Columns("ResidentId").Visible = False
         End If
-
         SetColumnHeader(dgv, "FullName", "Full Name", 180)
         SetColumnHeader(dgv, "FirstName", "First Name", 120)
         SetColumnHeader(dgv, "MiddleName", "Middle Name", 120)
@@ -173,18 +182,14 @@ Public Class HouseholdEdit_Form
         SetColumnHeader(dgv, "Sex", "Sex", 70)
         SetColumnHeader(dgv, "CivilStatus", "Civil Status", 100)
         SetColumnHeader(dgv, "ContactNumber", "Contact Number", 130)
-        SetColumnHeader(dgv, "HouseholdNumber", "Household Number", 140)
     End Sub
 
-    Private Sub SetColumnHeader(dgv As DataGridView, columnName As String,
-                                headerText As String, width As Integer)
+    Private Sub SetColumnHeader(dgv As DataGridView, columnName As String, headerText As String, width As Integer)
         If dgv.Columns.Contains(columnName) Then
             dgv.Columns(columnName).HeaderText = headerText
             dgv.Columns(columnName).Width = width
         End If
     End Sub
-
-    ' ─── Search event handlers ────────────────────────────────────────────────────
 
     Private Sub btnSearchHeads_Click(sender As Object, e As EventArgs) Handles btnSearchHeads.Click
         LoadFamilyHeads()
@@ -208,39 +213,54 @@ Public Class HouseholdEdit_Form
         End If
     End Sub
 
-    ' ─── Save (Edit Household) ────────────────────────────────────────────────────
+    Private Function GetSelectedStreetName() As String
+        If cbStreetName.SelectedItem Is Nothing Then Return ""
+        Dim selected As String = cbStreetName.SelectedItem.ToString().Trim()
+        If selected.Equals(OTHERS_SENTINEL, StringComparison.OrdinalIgnoreCase) Then
+            Return txtOtherStreetName.Text.Trim()
+        End If
+        Return selected
+    End Function
 
     Private Sub BtnEditHousehold_Click(sender As Object, e As EventArgs) Handles BtnEditHousehold.Click
         Try
+            If Not LogInForm.CanEdit("HouseholdMain_Form") Then
+                MsgBox("You do not have permission to edit households.", MsgBoxStyle.Exclamation, "Access Denied")
+                Return
+            End If
+
             If householdData Is Nothing OrElse householdData.AddressID <= 0 Then
                 MsgBox("No valid household address was loaded.", MsgBoxStyle.Exclamation, "Error")
+                Return
+            End If
+
+            Dim selectedCombo As String = If(cbStreetName.SelectedItem IsNot Nothing, cbStreetName.SelectedItem.ToString(), "")
+            If String.IsNullOrWhiteSpace(selectedCombo) Then
+                MsgBox("Please select a Street Name.", MsgBoxStyle.Exclamation, "Validation")
+                cbStreetName.Focus()
+                Return
+            End If
+            If selectedCombo.Equals(OTHERS_SENTINEL, StringComparison.OrdinalIgnoreCase) AndAlso String.IsNullOrWhiteSpace(txtOtherStreetName.Text) Then
+                MsgBox("Please specify the Street Name in the 'Others' text box.", MsgBoxStyle.Exclamation, "Validation")
+                txtOtherStreetName.Focus()
                 Return
             End If
 
             FamilyHeadsDGV.EndEdit()
             ResidentInHouseholdDGV.EndEdit()
 
-            ' ✅ Type qualifier uses the CLASS name "HouseholdEditLogic" (no underscore)
             Dim updatedData As New HouseholdEdit_Logic.HouseholdAddressData With {
                 .HouseholdID = editingHouseholdId,
-                .HouseholdNumber = txtHouseholdNumber.Text.Trim(),
                 .AddressID = householdData.AddressID,
+                .StreetName = GetSelectedStreetName(),
                 .HouseNumber = txtHouseNumber.Text.Trim(),
                 .BlockNumber = txtBlockNumber.Text.Trim(),
                 .LotNumber = txtLotNumber.Text.Trim(),
-                .AreaNumber = txtAreaNumber.Text.Trim(),
-                .StreetName = txStreetName.Text.Trim(),
-                .Village = txtVillage.Text.Trim(),
-                .Subdivision = txtSubdivision.Text.Trim(),
-                .Compound = txtCompound.Text.Trim(),
-                .Barangay = txtBarangay.Text.Trim(),
-                .Municipality = txtMunicipality.Text.Trim(),
-                .Province = txtProvince.Text.Trim()
+                .PhaseNumber = txtPhaseNumber.Text.Trim(),
+                .AreaNumber = txtAreaNumber.Text.Trim()
             }
 
-            ' ✅ Call through the INSTANCE variable; result type uses the CLASS name
-            Dim result As HouseholdEdit_Logic.HouseholdEditResult =
-    householdEditLogic.UpdateAddress(updatedData)
+            Dim result As HouseholdEdit_Logic.HouseholdEditResult = householdEditLogic.UpdateAddress(updatedData)
 
             If result.IsSuccess Then
                 MsgBox(result.Message, MsgBoxStyle.Information, "Success")
@@ -255,8 +275,6 @@ Public Class HouseholdEdit_Form
         End Try
     End Sub
 
-    ' ─── Navigation ──────────────────────────────────────────────────────────────
-
     Private Sub btnBack_Click(sender As Object, e As EventArgs) Handles btnBack.Click
         NavigateBackToHouseholdMain()
     End Sub
@@ -269,25 +287,20 @@ Public Class HouseholdEdit_Form
             End If
         Catch ex As Exception
             MsgBox("Error loading household main form: " & ex.Message, MsgBoxStyle.Critical, "Error")
-            Debug.WriteLine("NavigateBackToHouseholdMain Error: " & ex.Message)
         End Try
     End Sub
-
-    ' ─── Visual Helpers ──────────────────────────────────────────────────────────
 
     Private Sub ApplyGradient(pnl As Control, startColorHex As String, endColorHex As String)
         Try
             Dim startColor = ColorTranslator.FromHtml(startColorHex)
             Dim endColor = ColorTranslator.FromHtml(endColorHex)
-
             AddHandler pnl.Paint,
                 Sub(s, ev)
                     Using brush As New LinearGradientBrush(
-                        New Point(0, 0), New Point(pnl.Width, 0), startColor, endColor)
+                        New Point(0, 0), New Point(Math.Max(1, pnl.Width), 0), startColor, endColor)
                         ev.Graphics.FillRectangle(brush, pnl.ClientRectangle)
                     End Using
                 End Sub
-
         Catch ex As Exception
             Debug.WriteLine("ApplyGradient Error: " & ex.Message)
         End Try
@@ -306,9 +319,7 @@ Public Class HouseholdEdit_Form
     Private Sub ApplyButtonRoundedRegion(btn As Button, radius As Integer)
         Try
             If btn Is Nothing OrElse btn.Width <= 0 OrElse btn.Height <= 0 Then Return
-
             Dim safeRadius As Integer = Math.Min(radius, Math.Min(btn.Width, btn.Height))
-
             Using p As New GraphicsPath()
                 p.AddArc(0, 0, safeRadius, safeRadius, 180, 90)
                 p.AddArc(btn.Width - safeRadius, 0, safeRadius, safeRadius, 270, 90)
@@ -317,13 +328,10 @@ Public Class HouseholdEdit_Form
                 p.CloseFigure()
                 btn.Region = New Region(p)
             End Using
-
         Catch ex As Exception
             Debug.WriteLine("ApplyButtonRoundedRegion Error: " & ex.Message)
         End Try
     End Sub
-
-    ' ─── Cleanup ─────────────────────────────────────────────────────────────────
 
     Protected Overrides Sub OnFormClosing(e As FormClosingEventArgs)
         Try

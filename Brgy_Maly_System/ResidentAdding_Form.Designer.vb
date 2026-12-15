@@ -1,4 +1,4 @@
-﻿<Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()> _
+<Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()> _
 Partial Class ResidentAdding_Form
     Inherits System.Windows.Forms.Form
 
@@ -24,6 +24,11 @@ Partial Class ResidentAdding_Form
     Private Sub InitializeComponent()
         Me.fillpanel = New System.Windows.Forms.Panel()
         Me.Panel1 = New System.Windows.Forms.Panel()
+        Me.cbStatus = New System.Windows.Forms.ComboBox()
+        Me.Statuslbl = New System.Windows.Forms.Label()
+        Me.txtNewHousehold = New System.Windows.Forms.TextBox()
+        Me.NewHouseholdlbl = New System.Windows.Forms.Label()
+        Me.btnNewHouseholdDetails = New System.Windows.Forms.Button()
         Me.CategoriesCLB = New System.Windows.Forms.CheckedListBox()
         Me.cbHouseholdNum = New System.Windows.Forms.ComboBox()
         Me.Suffixlbl = New System.Windows.Forms.Label()
@@ -36,8 +41,6 @@ Partial Class ResidentAdding_Form
         Me.btnSearch = New System.Windows.Forms.Button()
         Me.txtSearch = New System.Windows.Forms.TextBox()
         Me.lblSearch = New System.Windows.Forms.Label()
-        Me.txtAddressInfo = New System.Windows.Forms.TextBox()
-        Me.AddressInfolbl = New System.Windows.Forms.Label()
         Me.HouseholdNumlbl = New System.Windows.Forms.Label()
         Me.HouseholdInfolbl = New System.Windows.Forms.Label()
         Me.CbEducationalStatus = New System.Windows.Forms.ComboBox()
@@ -89,6 +92,11 @@ Partial Class ResidentAdding_Form
         '
         Me.fillpanel.BackColor = System.Drawing.Color.Transparent
         Me.fillpanel.Controls.Add(Me.Panel1)
+        Me.fillpanel.Controls.Add(Me.cbStatus)
+        Me.fillpanel.Controls.Add(Me.Statuslbl)
+        Me.fillpanel.Controls.Add(Me.txtNewHousehold)
+        Me.fillpanel.Controls.Add(Me.NewHouseholdlbl)
+        Me.fillpanel.Controls.Add(Me.btnNewHouseholdDetails)
         Me.fillpanel.Controls.Add(Me.CategoriesCLB)
         Me.fillpanel.Controls.Add(Me.cbHouseholdNum)
         Me.fillpanel.Controls.Add(Me.Suffixlbl)
@@ -101,8 +109,6 @@ Partial Class ResidentAdding_Form
         Me.fillpanel.Controls.Add(Me.btnSearch)
         Me.fillpanel.Controls.Add(Me.txtSearch)
         Me.fillpanel.Controls.Add(Me.lblSearch)
-        Me.fillpanel.Controls.Add(Me.txtAddressInfo)
-        Me.fillpanel.Controls.Add(Me.AddressInfolbl)
         Me.fillpanel.Controls.Add(Me.HouseholdNumlbl)
         Me.fillpanel.Controls.Add(Me.HouseholdInfolbl)
         Me.fillpanel.Controls.Add(Me.CbEducationalStatus)
@@ -170,9 +176,67 @@ Partial Class ResidentAdding_Form
         Me.CategoriesCLB.Size = New System.Drawing.Size(824, 184)
         Me.CategoriesCLB.TabIndex = 22
         '
+        '
+        'Statuslbl
+        '
+        Me.Statuslbl.AutoSize = True
+        Me.Statuslbl.Font = New System.Drawing.Font("Arial", 12.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.Statuslbl.Location = New System.Drawing.Point(1250, 236)
+        Me.Statuslbl.Name = "Statuslbl"
+        Me.Statuslbl.Size = New System.Drawing.Size(58, 19)
+        Me.Statuslbl.TabIndex = 0
+        Me.Statuslbl.Text = "Status"
+        '
+        'cbStatus
+        '
+        Me.cbStatus.BackColor = System.Drawing.Color.FromArgb(CType(CType(237, Byte), Integer), CType(CType(237, Byte), Integer), CType(CType(237, Byte), Integer))
+        Me.cbStatus.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
+        Me.cbStatus.Font = New System.Drawing.Font("Arial", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.cbStatus.FormattingEnabled = True
+        Me.cbStatus.Items.AddRange(New Object() {"Active", "Inactive", "Deceased"})
+        Me.cbStatus.Location = New System.Drawing.Point(1254, 259)
+        Me.cbStatus.Name = "cbStatus"
+        Me.cbStatus.Size = New System.Drawing.Size(319, 26)
+        Me.cbStatus.TabIndex = 8
+        '
+        'NewHouseholdlbl
+        '
+        Me.NewHouseholdlbl.AutoSize = True
+        Me.NewHouseholdlbl.Font = New System.Drawing.Font("Arial", 11.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.NewHouseholdlbl.Location = New System.Drawing.Point(42, 792)
+        Me.NewHouseholdlbl.Name = "NewHouseholdlbl"
+        Me.NewHouseholdlbl.Size = New System.Drawing.Size(320, 18)
+        Me.NewHouseholdlbl.TabIndex = 0
+        Me.NewHouseholdlbl.Text = "New Household Address (when Others selected):"
+        '
+        'txtNewHousehold
+        '
+        Me.txtNewHousehold.BackColor = System.Drawing.Color.FromArgb(CType(CType(220, Byte), Integer), CType(CType(220, Byte), Integer), CType(CType(220, Byte), Integer))
+        Me.txtNewHousehold.Enabled = False
+        Me.txtNewHousehold.Font = New System.Drawing.Font("Arial", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.txtNewHousehold.Location = New System.Drawing.Point(46, 814)
+        Me.txtNewHousehold.Name = "txtNewHousehold"
+        Me.txtNewHousehold.Size = New System.Drawing.Size(564, 26)
+        Me.txtNewHousehold.TabIndex = 43
+        '
+        'btnNewHouseholdDetails
+        '
+        Me.btnNewHouseholdDetails.BackColor = System.Drawing.Color.FromArgb(CType(CType(159, Byte), Integer), CType(CType(190, Byte), Integer), CType(CType(168, Byte), Integer))
+        Me.btnNewHouseholdDetails.FlatAppearance.BorderSize = 0
+        Me.btnNewHouseholdDetails.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.btnNewHouseholdDetails.Font = New System.Drawing.Font("Arial Narrow", 11.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.btnNewHouseholdDetails.Location = New System.Drawing.Point(630, 814)
+        Me.btnNewHouseholdDetails.Name = "btnNewHouseholdDetails"
+        Me.btnNewHouseholdDetails.Size = New System.Drawing.Size(119, 26)
+        Me.btnNewHouseholdDetails.TabIndex = 44
+        Me.btnNewHouseholdDetails.Text = "+ Full Form"
+        Me.btnNewHouseholdDetails.UseVisualStyleBackColor = False
+        '
         'cbHouseholdNum
         '
         Me.cbHouseholdNum.BackColor = System.Drawing.Color.FromArgb(CType(CType(237, Byte), Integer), CType(CType(237, Byte), Integer), CType(CType(237, Byte), Integer))
+        Me.cbHouseholdNum.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
+        Me.cbHouseholdNum.DropDownWidth = 750
         Me.cbHouseholdNum.Font = New System.Drawing.Font("Arial", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.cbHouseholdNum.FormattingEnabled = True
         Me.cbHouseholdNum.Location = New System.Drawing.Point(46, 753)
@@ -285,25 +349,6 @@ Partial Class ResidentAdding_Form
         Me.lblSearch.TabIndex = 0
         Me.lblSearch.Text = "Search:"
         '
-        'txtAddressInfo
-        '
-        Me.txtAddressInfo.BackColor = System.Drawing.Color.FromArgb(CType(CType(237, Byte), Integer), CType(CType(237, Byte), Integer), CType(CType(237, Byte), Integer))
-        Me.txtAddressInfo.Font = New System.Drawing.Font("Arial", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.txtAddressInfo.Location = New System.Drawing.Point(46, 831)
-        Me.txtAddressInfo.Name = "txtAddressInfo"
-        Me.txtAddressInfo.Size = New System.Drawing.Size(705, 26)
-        Me.txtAddressInfo.TabIndex = 21
-        '
-        'AddressInfolbl
-        '
-        Me.AddressInfolbl.AutoSize = True
-        Me.AddressInfolbl.Font = New System.Drawing.Font("Arial", 12.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.AddressInfolbl.Location = New System.Drawing.Point(42, 798)
-        Me.AddressInfolbl.Name = "AddressInfolbl"
-        Me.AddressInfolbl.Size = New System.Drawing.Size(164, 19)
-        Me.AddressInfolbl.TabIndex = 0
-        Me.AddressInfolbl.Text = "Address Information"
-        '
         'HouseholdNumlbl
         '
         Me.HouseholdNumlbl.AutoSize = True
@@ -312,7 +357,7 @@ Partial Class ResidentAdding_Form
         Me.HouseholdNumlbl.Name = "HouseholdNumlbl"
         Me.HouseholdNumlbl.Size = New System.Drawing.Size(158, 19)
         Me.HouseholdNumlbl.TabIndex = 0
-        Me.HouseholdNumlbl.Text = "Household Number"
+        Me.HouseholdNumlbl.Text = "Household Address"
         '
         'HouseholdInfolbl
         '
@@ -584,7 +629,7 @@ Partial Class ResidentAdding_Form
         Me.cbSex.Items.AddRange(New Object() {"Male", "Female"})
         Me.cbSex.Location = New System.Drawing.Point(912, 259)
         Me.cbSex.Name = "cbSex"
-        Me.cbSex.Size = New System.Drawing.Size(661, 26)
+        Me.cbSex.Size = New System.Drawing.Size(320, 26)
         Me.cbSex.TabIndex = 7
         '
         'DTPDateofBirth
@@ -792,8 +837,6 @@ Partial Class ResidentAdding_Form
     Friend WithEvents LinePnl3 As Panel
     Friend WithEvents LinePnl2 As Panel
     Friend WithEvents LinePnl As Panel
-    Friend WithEvents txtAddressInfo As TextBox
-    Friend WithEvents AddressInfolbl As Label
     Friend WithEvents HouseholdNumlbl As Label
     Friend WithEvents btnSearch As Button
     Friend WithEvents txtSearch As TextBox
@@ -806,6 +849,11 @@ Partial Class ResidentAdding_Form
     Friend WithEvents BtnAddResident As Button
     Friend WithEvents Suffixlbl As Label
     Friend WithEvents cbHouseholdNum As ComboBox
+    Friend WithEvents cbStatus As ComboBox
+    Friend WithEvents Statuslbl As Label
+    Friend WithEvents txtNewHousehold As TextBox
+    Friend WithEvents NewHouseholdlbl As Label
+    Friend WithEvents btnNewHouseholdDetails As Button
     Friend WithEvents CategoriesCLB As CheckedListBox
     Friend WithEvents Panel1 As Panel
 End Class

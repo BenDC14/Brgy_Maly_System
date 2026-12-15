@@ -1,4 +1,4 @@
-﻿Imports System.Drawing.Drawing2D
+Imports System.Drawing.Drawing2D
 Imports Microsoft.Win32
 
 ''' <summary>
@@ -169,12 +169,20 @@ Public Class ResidentAddingResponsiveManager
         _form.txtPlaceofBirth.Size = New Size(rfw, fh)
         _form.txtPlaceofBirth.Font = New Font("Arial", 12.0F * sf, FontStyle.Regular)
 
-        ' Sex – Designer label(908,236) / field(912,259)
+        ' Sex + Status on the same row – Sex takes left half, Status takes right half
+        Dim halfRfw As Integer = CInt((rfw - CInt(pw * 0.01)) / 2)
         _form.Sexlbl.Location = New Point(rm, CInt(ph * 0.235))
         _form.Sexlbl.Font = New Font("Arial", 12.0F * sf, FontStyle.Bold)
         _form.cbSex.Location = New Point(rm, CInt(ph * 0.258))
-        _form.cbSex.Size = New Size(rfw, fh)
+        _form.cbSex.Size = New Size(halfRfw, fh)
         _form.cbSex.Font = New Font("Arial", 12.0F * sf, FontStyle.Regular)
+
+        Dim stX As Integer = rm + halfRfw + CInt(pw * 0.01)
+        _form.Statuslbl.Location = New Point(stX, CInt(ph * 0.235))
+        _form.Statuslbl.Font = New Font("Arial", 12.0F * sf, FontStyle.Bold)
+        _form.cbStatus.Location = New Point(stX, CInt(ph * 0.258))
+        _form.cbStatus.Size = New Size(rfw - halfRfw - CInt(pw * 0.01), fh)
+        _form.cbStatus.Font = New Font("Arial", 12.0F * sf, FontStyle.Regular)
 
         ' Full-width horizontal divider – Designer: (0,309,1700×2)
         _form.LinePnl2.Location = New Point(0, CInt(ph * 0.308))
@@ -323,19 +331,42 @@ Public Class ResidentAddingResponsiveManager
         _form.btnSearch.Font = New Font("Arial Narrow", 12.0F * sf, FontStyle.Bold Or FontStyle.Italic)
         _form.btnSearch.Cursor = Cursors.Hand
 
-        ' Household Number ComboBox – label(42,731) / field(46,753,705×26)
+        ' Household Address ComboBox – label(42,731) / field(46,753,705×26)
         _form.HouseholdNumlbl.Location = New Point(lm, CInt(ph * 0.728))
         _form.HouseholdNumlbl.Font = New Font("Arial", 12.0F * sf, FontStyle.Bold)
         _form.cbHouseholdNum.Location = New Point(lm, CInt(ph * 0.749))
         _form.cbHouseholdNum.Size = New Size(CInt(pw * 0.415), fh)
         _form.cbHouseholdNum.Font = New Font("Arial", 12.0F * sf, FontStyle.Regular)
 
-        ' Address Information – label(42,798) / field(46,831,705×26)
-        _form.AddressInfolbl.Location = New Point(lm, CInt(ph * 0.795))
-        _form.AddressInfolbl.Font = New Font("Arial", 12.0F * sf, FontStyle.Bold)
-        _form.txtAddressInfo.Location = New Point(lm, CInt(ph * 0.827))
-        _form.txtAddressInfo.Size = New Size(CInt(pw * 0.415), fh)
-        _form.txtAddressInfo.Font = New Font("Arial", 12.0F * sf, FontStyle.Regular)
+        ' Quick New Household below ComboBox (when "Others" selected)
+        _form.NewHouseholdlbl.Location = New Point(lm, CInt(ph * 0.789))
+        _form.NewHouseholdlbl.Font = New Font("Arial", Math.Max(8.5F, 11.0F * sf), FontStyle.Bold)
+        _form.txtNewHousehold.Location = New Point(lm, CInt(ph * 0.811))
+        _form.txtNewHousehold.Size = New Size(CInt(pw * 0.332), fh)
+        _form.txtNewHousehold.Font = New Font("Arial", 12.0F * sf, FontStyle.Regular)
+        _form.btnNewHouseholdDetails.Location = New Point(CInt(pw * 0.371), CInt(ph * 0.811))
+        _form.btnNewHouseholdDetails.Size = New Size(CInt(pw * 0.07), fh)
+        _form.btnNewHouseholdDetails.Font = New Font("Arial Narrow", Math.Max(8.5F, 11.25F * sf), FontStyle.Bold)
+        _form.btnNewHouseholdDetails.Cursor = Cursors.Hand
+
+        ' Residency Start Date & live Duration (occupies clean strip below New Household, above LinePnl7)
+        If _form.lblResidencyStart IsNot Nothing AndAlso _form.dtpResidencyStart IsNot Nothing AndAlso _form.lblResidencyDuration IsNot Nothing Then
+            Dim totalW As Integer = CInt(pw * 0.415)
+            Dim dtpW As Integer = CInt(totalW * 0.52)
+            Dim gap As Integer = CInt(pw * 0.01)
+            Dim durW As Integer = Math.Max(100, totalW - dtpW - gap)
+
+            _form.lblResidencyStart.Location = New Point(lm, CInt(ph * 0.843))
+            _form.lblResidencyStart.Font = New Font("Arial", Math.Max(8.5F, 11.5F * sf), FontStyle.Bold)
+
+            _form.dtpResidencyStart.Location = New Point(lm, CInt(ph * 0.865))
+            _form.dtpResidencyStart.Size = New Size(dtpW, fh)
+            _form.dtpResidencyStart.Font = New Font("Arial", Math.Max(9.0F, 11.5F * sf), FontStyle.Regular)
+
+            _form.lblResidencyDuration.Location = New Point(lm + dtpW + gap, CInt(ph * 0.865))
+            _form.lblResidencyDuration.Size = New Size(durW, Math.Max(fh, CInt(ph * 0.028)))
+            _form.lblResidencyDuration.Font = New Font("Arial", Math.Max(9.0F, 11.5F * sf), FontStyle.Bold)
+        End If
     End Sub
 
     ''' <summary>

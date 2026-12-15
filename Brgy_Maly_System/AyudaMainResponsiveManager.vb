@@ -1,4 +1,4 @@
-﻿Imports Microsoft.Win32
+Imports Microsoft.Win32
 
 ''' <summary>
 ''' Responsive UI Manager specifically for AyudaMain_Form
@@ -106,8 +106,7 @@ Public Class AyudaMainResponsiveManager
         PositionSearchSection(panelWidth, panelHeight, scaleFactor)
 
         ' === DATA GRID VIEW ===
-        PositionDataGridView(panelWidth, panelHeight)
-
+        PositionDataGridView(panelWidth, panelHeight, scaleFactor)
 
     End Sub
 
@@ -128,25 +127,46 @@ Public Class AyudaMainResponsiveManager
     ''' </summary>
     Private Sub PositionTopActionButtons(panelWidth As Integer, panelHeight As Integer, scaleFactor As Single)
         Try
-            ' Record New Ayuda Button - Designer: Location(12, 88), Size(226, 45)
+            ' Record New Ayuda Button
             If _form.btnRecordNewAyuda IsNot Nothing Then
                 _form.btnRecordNewAyuda.Location = New Point(CInt(panelWidth * 0.007), CInt(panelHeight * 0.088))
-                _form.btnRecordNewAyuda.Size = New Size(CInt(panelWidth * 0.133), CInt(panelHeight * 0.045))
+                _form.btnRecordNewAyuda.Size = New Size(CInt(panelWidth * 0.125), CInt(panelHeight * 0.045))
                 _form.btnRecordNewAyuda.Anchor = AnchorStyles.Top Or AnchorStyles.Left
-                _form.btnRecordNewAyuda.Font = New Font("Arial Narrow", 14.25F * scaleFactor, FontStyle.Bold Or FontStyle.Italic)
+                _form.btnRecordNewAyuda.Font = New Font("Arial Narrow", 13.0F * scaleFactor, FontStyle.Bold Or FontStyle.Italic)
                 _form.btnRecordNewAyuda.Cursor = Cursors.Hand
             End If
 
-            ' Audit Ayuda Button - Designer: Location(279, 88), Size(226, 45)
+            ' Audit Ayuda Button
             If _form.btnAudit IsNot Nothing Then
-                _form.btnAudit.Location = New Point(CInt(panelWidth * 0.164), CInt(panelHeight * 0.088))
-                _form.btnAudit.Size = New Size(CInt(panelWidth * 0.133), CInt(panelHeight * 0.045))
+                _form.btnAudit.Location = New Point(CInt(panelWidth * 0.14), CInt(panelHeight * 0.088))
+                _form.btnAudit.Size = New Size(CInt(panelWidth * 0.115), CInt(panelHeight * 0.045))
                 _form.btnAudit.Anchor = AnchorStyles.Top Or AnchorStyles.Left
-                _form.btnAudit.Font = New Font("Arial Narrow", 14.25F * scaleFactor, FontStyle.Bold Or FontStyle.Italic)
+                _form.btnAudit.Font = New Font("Arial Narrow", 13.0F * scaleFactor, FontStyle.Bold Or FontStyle.Italic)
                 _form.btnAudit.Cursor = Cursors.Hand
                 _form.btnAudit.BackColor = Color.FromArgb(159, 190, 168)
                 _form.btnAudit.FlatStyle = FlatStyle.Flat
                 _form.btnAudit.FlatAppearance.BorderSize = 0
+            End If
+
+            ' Pill Tabs (Active / Archived)
+            Dim tabY As Integer = CInt(panelHeight * 0.091)
+            Dim tabH As Integer = Math.Max(34, CInt(panelHeight * 0.04))
+            Dim tabFont As New Font("Arial", Math.Max(9.0F, 10.5F * scaleFactor), FontStyle.Bold)
+
+            If _form.btnActiveTab IsNot Nothing Then
+                _form.btnActiveTab.Location = New Point(CInt(panelWidth * 0.27), tabY)
+                _form.btnActiveTab.Size = New Size(Math.Max(155, CInt(panelWidth * 0.125)), tabH)
+                _form.btnActiveTab.Anchor = AnchorStyles.Top Or AnchorStyles.Left
+                _form.btnActiveTab.Font = tabFont
+                _form.btnActiveTab.Cursor = Cursors.Hand
+            End If
+
+            If _form.btnArchivedTab IsNot Nothing Then
+                _form.btnArchivedTab.Location = New Point(_form.btnActiveTab.Right + 10, tabY)
+                _form.btnArchivedTab.Size = New Size(Math.Max(135, CInt(panelWidth * 0.115)), tabH)
+                _form.btnArchivedTab.Anchor = AnchorStyles.Top Or AnchorStyles.Left
+                _form.btnArchivedTab.Font = tabFont
+                _form.btnArchivedTab.Cursor = Cursors.Hand
             End If
 
         Catch ex As Exception
@@ -198,13 +218,21 @@ Public Class AyudaMainResponsiveManager
     End Sub
 
     ''' <summary>
-    ''' Position DataGridView
-    ''' Designer: Location(12, 139), Size(1676, 830)
+    ''' Position DataGridView and pagination bar
     ''' </summary>
-    Private Sub PositionDataGridView(panelWidth As Integer, panelHeight As Integer)
-        _form.dgvResidentAyudas.Location = New Point(CInt(panelWidth * 0.007), CInt(panelHeight * 0.138))
-        _form.dgvResidentAyudas.Size = New Size(CInt(panelWidth * 0.986), CInt(panelHeight * 0.826))
+    Private Sub PositionDataGridView(panelWidth As Integer, panelHeight As Integer, scaleFactor As Single)
+        Dim dgvTop As Integer = CInt(panelHeight * 0.138)
+        Dim pagH As Integer = Math.Max(40, CInt(panelHeight * 0.044))
+        Dim dgvHeight As Integer = Math.Max(180, panelHeight - dgvTop - pagH - 20)
+
+        _form.dgvResidentAyudas.Location = New Point(CInt(panelWidth * 0.007), dgvTop)
+        _form.dgvResidentAyudas.Size = New Size(CInt(panelWidth * 0.986), dgvHeight)
         _form.dgvResidentAyudas.Anchor = AnchorStyles.Top Or AnchorStyles.Bottom Or AnchorStyles.Left Or AnchorStyles.Right
+
+        DataGridViewHelper.LayoutPaginationBar(
+            _form.pnlPagination, _form.lblShowingInfo, _form.lblPageSize, _form.cbPageSize,
+            _form.btnFirstPage, _form.btnPrevPage, _form.lblPageInfo, _form.btnNextPage, _form.btnLastPage,
+            _form.dgvResidentAyudas, panelHeight, scaleFactor)
     End Sub
 
 

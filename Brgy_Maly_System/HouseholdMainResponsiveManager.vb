@@ -1,4 +1,4 @@
-﻿Imports System.Drawing.Drawing2D
+Imports System.Drawing.Drawing2D
 Imports Microsoft.Win32
 
 ''' <summary>
@@ -111,14 +111,55 @@ Public Class HouseholdMainResponsiveManager
         _form.btnSearch.Font = New Font("Arial Narrow", 11.0F * scaleFactor, FontStyle.Bold Or FontStyle.Italic)
         _form.btnSearch.Anchor = AnchorStyles.Top Or AnchorStyles.Right
 
-        ' === DATAGRIDVIEW - Designer: Location(12, 162), Size(1676, 766) ===
-        ' Positioned below search section with proper spacing
-        Dim dgvTop As Integer = CInt(panelHeight * 0.13)
-        Dim dgvHeight As Integer = panelHeight - dgvTop - CInt(panelHeight * 0.05)
+        ' === IMPORT HOUSEHOLD BUTTON ===
+        PositionImportHouseholdButton(panelWidth, panelHeight, scaleFactor)
+
+        ' === PILL TABS (ACTIVE / ARCHIVED) ===
+        PositionPillTabs(panelWidth, panelHeight, scaleFactor)
+
+        ' === DATAGRIDVIEW + PAGINATION BAR ===
+        Dim dgvTop As Integer = CInt(panelHeight * 0.17)
+        Dim pagH As Integer = Math.Max(40, CInt(panelHeight * 0.044))
+        Dim dgvHeight As Integer = Math.Max(180, panelHeight - dgvTop - pagH - 20)
 
         _form.dgvHouseholdInfo.Location = New Point(CInt(panelWidth * 0.01), dgvTop)
         _form.dgvHouseholdInfo.Size = New Size(CInt(panelWidth * 0.98), dgvHeight)
         _form.dgvHouseholdInfo.Anchor = AnchorStyles.Top Or AnchorStyles.Bottom Or AnchorStyles.Left Or AnchorStyles.Right
+
+        DataGridViewHelper.LayoutPaginationBar(
+            _form.pnlPagination, _form.lblShowingInfo, _form.lblPageSize, _form.cbPageSize,
+            _form.btnFirstPage, _form.btnPrevPage, _form.lblPageInfo, _form.btnNextPage, _form.btnLastPage,
+            _form.dgvHouseholdInfo, panelHeight, scaleFactor)
+    End Sub
+
+    ''' <summary>
+    ''' Position "Import Household" button
+    ''' Designer: Location(26, 113), Size(199, 44) on 1700x1004
+    ''' </summary>
+    Private Sub PositionImportHouseholdButton(panelWidth As Integer, panelHeight As Integer, scaleFactor As Single)
+        _form.BtnImportHousehold.Location = New Point(CInt(panelWidth * 0.0153), CInt(panelHeight * 0.1125))
+        _form.BtnImportHousehold.Size = New Size(CInt(panelWidth * 0.1171), CInt(panelHeight * 0.0438))
+        _form.BtnImportHousehold.Anchor = AnchorStyles.Top Or AnchorStyles.Left
+        _form.BtnImportHousehold.Font = New Font("Arial Narrow", 11.25F * scaleFactor, FontStyle.Bold)
+        _form.BtnImportHousehold.Cursor = Cursors.Hand
+    End Sub
+
+    Private Sub PositionPillTabs(panelWidth As Integer, panelHeight As Integer, scaleFactor As Single)
+        Dim tabY As Integer = CInt(panelHeight * 0.115)
+        Dim tabH As Integer = Math.Max(34, CInt(panelHeight * 0.04))
+        Dim tabFont As New Font("Arial", Math.Max(9.0F, 10.5F * scaleFactor), FontStyle.Bold)
+
+        _form.btnActiveTab.Location = New Point(CInt(panelWidth * 0.15), tabY)
+        _form.btnActiveTab.Size = New Size(Math.Max(170, CInt(panelWidth * 0.135)), tabH)
+        _form.btnActiveTab.Anchor = AnchorStyles.Top Or AnchorStyles.Left
+        _form.btnActiveTab.Font = tabFont
+        _form.btnActiveTab.Cursor = Cursors.Hand
+
+        _form.btnArchivedTab.Location = New Point(_form.btnActiveTab.Right + 10, tabY)
+        _form.btnArchivedTab.Size = New Size(Math.Max(140, CInt(panelWidth * 0.115)), tabH)
+        _form.btnArchivedTab.Anchor = AnchorStyles.Top Or AnchorStyles.Left
+        _form.btnArchivedTab.Font = tabFont
+        _form.btnArchivedTab.Cursor = Cursors.Hand
     End Sub
 
     ''' <summary>

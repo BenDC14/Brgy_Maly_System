@@ -39,8 +39,8 @@ Partial Class BrgyOfficials_Form
         Me.BtnRemove = New System.Windows.Forms.Button()
         Me.BrgyOfficialLbl = New System.Windows.Forms.Label()
         Me.BtnUpload = New System.Windows.Forms.Button()
-        Me.BrgyLogoLbl = New System.Windows.Forms.Label()
         Me.BrgyLogoPic = New System.Windows.Forms.PictureBox()
+        Me.BrgyLogoLbl = New System.Windows.Forms.Label()
         Me.FillPanel.SuspendLayout()
         CType(Me.BrgyLogoPic, System.ComponentModel.ISupportInitialize).BeginInit()
         Me.SuspendLayout()
@@ -245,16 +245,6 @@ Partial Class BrgyOfficials_Form
         Me.BtnUpload.Text = "Upload"
         Me.BtnUpload.UseVisualStyleBackColor = False
         '
-        'BrgyLogoLbl
-        '
-        Me.BrgyLogoLbl.AutoSize = True
-        Me.BrgyLogoLbl.Font = New System.Drawing.Font("Arial", 14.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.BrgyLogoLbl.Location = New System.Drawing.Point(47, 129)
-        Me.BrgyLogoLbl.Name = "BrgyLogoLbl"
-        Me.BrgyLogoLbl.Size = New System.Drawing.Size(141, 22)
-        Me.BrgyLogoLbl.TabIndex = 0
-        Me.BrgyLogoLbl.Text = "Official Photo:"
-        '
         'BrgyLogoPic
         '
         Me.BrgyLogoPic.Image = Global.Brgy_Maly_System.My.Resources.Resources.userICON
@@ -264,6 +254,16 @@ Partial Class BrgyOfficials_Form
         Me.BrgyLogoPic.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage
         Me.BrgyLogoPic.TabIndex = 8
         Me.BrgyLogoPic.TabStop = False
+        '
+        'BrgyLogoLbl
+        '
+        Me.BrgyLogoLbl.AutoSize = True
+        Me.BrgyLogoLbl.Font = New System.Drawing.Font("Arial", 14.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.BrgyLogoLbl.Location = New System.Drawing.Point(47, 129)
+        Me.BrgyLogoLbl.Name = "BrgyLogoLbl"
+        Me.BrgyLogoLbl.Size = New System.Drawing.Size(141, 22)
+        Me.BrgyLogoLbl.TabIndex = 0
+        Me.BrgyLogoLbl.Text = "Official Photo:"
         '
         'BrgyOfficials_Form
         '

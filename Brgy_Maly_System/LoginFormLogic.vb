@@ -1,4 +1,4 @@
-﻿Imports MySql.Data.MySqlClient
+Imports MySql.Data.MySqlClient
 Imports System.Security.Cryptography
 Imports System.Text
 
@@ -32,7 +32,7 @@ Public Class LoginFormLogic
             Role = ""
             ErrorMessage = ""
             AccessibleForms = New List(Of String)()
-            Permissions = New Dictionary(Of String, UserPermissionData)()
+            Permissions = New Dictionary(Of String, UserPermissionData)(StringComparer.OrdinalIgnoreCase)
         End Sub
     End Class
 
@@ -171,22 +171,30 @@ Public Class LoginFormLogic
         End Try
     End Function
 
-    Private Function VerifyPassword(inputPassword As String, storedPassword As String) As Boolean
+    Public Shared Function VerifyPasswordHash(inputPassword As String, storedPassword As String) As Boolean
+        If inputPassword Is Nothing OrElse storedPassword Is Nothing Then
+            Return False
+        End If
+
         If inputPassword = storedPassword Then
             Return True
         End If
 
-        Dim md5Hash As String = GetMD5Hash(inputPassword)
+        Dim md5Hash As String = ComputeMD5Hex(inputPassword)
         If md5Hash.Equals(storedPassword, StringComparison.OrdinalIgnoreCase) Then
             Return True
         End If
 
-        Dim sha1Hash As String = GetSHA1Hash(inputPassword)
+        Dim sha1Hash As String = ComputeSHA1Hex(inputPassword)
         If sha1Hash.Equals(storedPassword, StringComparison.OrdinalIgnoreCase) Then
             Return True
         End If
 
         Return False
+    End Function
+
+    Private Function VerifyPassword(inputPassword As String, storedPassword As String) As Boolean
+        Return VerifyPasswordHash(inputPassword, storedPassword)
     End Function
 
     Private Function LoadUserPermissions(userId As Integer, userRole As String) As List(Of String)
@@ -242,7 +250,7 @@ Public Class LoginFormLogic
     End Function
 
     Private Function LoadUserPermissionDetails(userId As Integer, userRole As String) As Dictionary(Of String, UserPermissionData)
-        Dim permissions As New Dictionary(Of String, UserPermissionData)()
+        Dim permissions As New Dictionary(Of String, UserPermissionData)(StringComparer.OrdinalIgnoreCase)
         Dim connection As MySqlConnection = Nothing
 
         Try
@@ -308,7 +316,7 @@ Public Class LoginFormLogic
         Return permissions
     End Function
 
-    Private Function GetMD5Hash(input As String) As String
+    Private Shared Function ComputeMD5Hex(input As String) As String
         Using md5 As New MD5CryptoServiceProvider()
             Dim inputBytes As Byte() = Encoding.UTF8.GetBytes(input)
             Dim hashBytes As Byte() = md5.ComputeHash(inputBytes)
@@ -322,7 +330,7 @@ Public Class LoginFormLogic
         End Using
     End Function
 
-    Private Function GetSHA1Hash(input As String) As String
+    Private Shared Function ComputeSHA1Hex(input As String) As String
         Using sha1 As New SHA1CryptoServiceProvider()
             Dim inputBytes As Byte() = Encoding.UTF8.GetBytes(input)
             Dim hashBytes As Byte() = sha1.ComputeHash(inputBytes)
@@ -334,6 +342,14 @@ Public Class LoginFormLogic
 
             Return hashString.ToString()
         End Using
+    End Function
+
+    Private Function GetMD5Hash(input As String) As String
+        Return ComputeMD5Hex(input)
+    End Function
+
+    Private Function GetSHA1Hash(input As String) As String
+        Return ComputeSHA1Hex(input)
     End Function
 
     ' ── LogSuccessfulLogin and LogFailedLogin private wrapper Subs have

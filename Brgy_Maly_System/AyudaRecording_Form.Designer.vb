@@ -112,7 +112,7 @@ Partial Class AyudaRecording_Form
         Me.AyudaDateDTP.Name = "AyudaDateDTP"
         Me.AyudaDateDTP.Size = New System.Drawing.Size(618, 29)
         Me.AyudaDateDTP.TabIndex = 6
-        Me.AyudaDateDTP.Value = New Date(2026, 1, 24, 16, 53, 38, 0)
+        Me.AyudaDateDTP.Value = New Date(2026, 9, 14, 0, 0, 0, 0)
         '
         'cbAyuda
         '
@@ -254,7 +254,7 @@ Partial Class AyudaRecording_Form
         Me.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None
         Me.Name = "AyudaRecording_Form"
         Me.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen
-        Me.Text = "AyudaRecording_Form"
+        Me.Text = "_"
         Me.FillPanel.ResumeLayout(False)
         Me.FillPanel.PerformLayout()
         CType(Me.dgvResidents, System.ComponentModel.ISupportInitialize).EndInit()

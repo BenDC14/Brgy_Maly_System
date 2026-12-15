@@ -1,4 +1,4 @@
-﻿<Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()> _
+<Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()> _
 Partial Class HouseholdFamilyResidents_Form
     Inherits System.Windows.Forms.Form
 
@@ -28,6 +28,13 @@ Partial Class HouseholdFamilyResidents_Form
         Me.txtAdditionalInfo = New System.Windows.Forms.TextBox()
         Me.AdditionalInforlbl = New System.Windows.Forms.Label()
         Me.txtHouseholdNumber = New System.Windows.Forms.TextBox()
+        Me.cbHouseholdNum = New System.Windows.Forms.ComboBox()
+        Me.txtSearchHousehold = New System.Windows.Forms.TextBox()
+        Me.btnSearchHousehold = New System.Windows.Forms.Button()
+        Me.lblSearchHousehold = New System.Windows.Forms.Label()
+        Me.txtNewHousehold = New System.Windows.Forms.TextBox()
+        Me.cbStatus = New System.Windows.Forms.ComboBox()
+        Me.Statuslbl = New System.Windows.Forms.Label()
         Me.Householdbl = New System.Windows.Forms.Label()
         Me.txtEmailAddress = New System.Windows.Forms.TextBox()
         Me.txtContactNum = New System.Windows.Forms.TextBox()
@@ -73,6 +80,13 @@ Partial Class HouseholdFamilyResidents_Form
         Me.FillPanel.Controls.Add(Me.txtAdditionalInfo)
         Me.FillPanel.Controls.Add(Me.AdditionalInforlbl)
         Me.FillPanel.Controls.Add(Me.txtHouseholdNumber)
+        Me.FillPanel.Controls.Add(Me.cbHouseholdNum)
+        Me.FillPanel.Controls.Add(Me.txtSearchHousehold)
+        Me.FillPanel.Controls.Add(Me.btnSearchHousehold)
+        Me.FillPanel.Controls.Add(Me.lblSearchHousehold)
+        Me.FillPanel.Controls.Add(Me.txtNewHousehold)
+        Me.FillPanel.Controls.Add(Me.cbStatus)
+        Me.FillPanel.Controls.Add(Me.Statuslbl)
         Me.FillPanel.Controls.Add(Me.Householdbl)
         Me.FillPanel.Controls.Add(Me.txtEmailAddress)
         Me.FillPanel.Controls.Add(Me.txtContactNum)
@@ -154,7 +168,7 @@ Partial Class HouseholdFamilyResidents_Form
         Me.AdditionalInforlbl.TabIndex = 0
         Me.AdditionalInforlbl.Text = "Additional Information"
         '
-        'txtHouseholdNumber
+        'txtHouseholdNumber (kept hidden for backward compatibility; superseded by cbHouseholdNum)
         '
         Me.txtHouseholdNumber.BackColor = System.Drawing.Color.FromArgb(CType(CType(237, Byte), Integer), CType(CType(237, Byte), Integer), CType(CType(237, Byte), Integer))
         Me.txtHouseholdNumber.Font = New System.Drawing.Font("Arial", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
@@ -162,6 +176,83 @@ Partial Class HouseholdFamilyResidents_Form
         Me.txtHouseholdNumber.Name = "txtHouseholdNumber"
         Me.txtHouseholdNumber.Size = New System.Drawing.Size(773, 26)
         Me.txtHouseholdNumber.TabIndex = 10
+        Me.txtHouseholdNumber.Visible = False
+        '
+        'lblSearchHousehold
+        '
+        Me.lblSearchHousehold.AutoSize = True
+        Me.lblSearchHousehold.Font = New System.Drawing.Font("Arial", 11.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.lblSearchHousehold.Location = New System.Drawing.Point(867, 588)
+        Me.lblSearchHousehold.Name = "lblSearchHousehold"
+        Me.lblSearchHousehold.Size = New System.Drawing.Size(140, 18)
+        Me.lblSearchHousehold.TabIndex = 0
+        Me.lblSearchHousehold.Text = "Search Household:"
+        '
+        'txtSearchHousehold
+        '
+        Me.txtSearchHousehold.BackColor = System.Drawing.Color.FromArgb(CType(CType(237, Byte), Integer), CType(CType(237, Byte), Integer), CType(CType(237, Byte), Integer))
+        Me.txtSearchHousehold.Font = New System.Drawing.Font("Arial", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.txtSearchHousehold.Location = New System.Drawing.Point(871, 610)
+        Me.txtSearchHousehold.Name = "txtSearchHousehold"
+        Me.txtSearchHousehold.Size = New System.Drawing.Size(640, 26)
+        Me.txtSearchHousehold.TabIndex = 11
+        '
+        'btnSearchHousehold
+        '
+        Me.btnSearchHousehold.BackColor = System.Drawing.Color.FromArgb(CType(CType(159, Byte), Integer), CType(CType(190, Byte), Integer), CType(CType(168, Byte), Integer))
+        Me.btnSearchHousehold.FlatAppearance.BorderSize = 0
+        Me.btnSearchHousehold.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.btnSearchHousehold.Font = New System.Drawing.Font("Arial Narrow", 11.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.btnSearchHousehold.Location = New System.Drawing.Point(1520, 610)
+        Me.btnSearchHousehold.Name = "btnSearchHousehold"
+        Me.btnSearchHousehold.Size = New System.Drawing.Size(124, 26)
+        Me.btnSearchHousehold.TabIndex = 12
+        Me.btnSearchHousehold.Text = "Search"
+        Me.btnSearchHousehold.UseVisualStyleBackColor = False
+        '
+        'cbHouseholdNum
+        '
+        Me.cbHouseholdNum.BackColor = System.Drawing.Color.FromArgb(CType(CType(237, Byte), Integer), CType(CType(237, Byte), Integer), CType(CType(237, Byte), Integer))
+        Me.cbHouseholdNum.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
+        Me.cbHouseholdNum.DropDownWidth = 780
+        Me.cbHouseholdNum.Font = New System.Drawing.Font("Arial", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.cbHouseholdNum.FormattingEnabled = True
+        Me.cbHouseholdNum.Location = New System.Drawing.Point(871, 660)
+        Me.cbHouseholdNum.Name = "cbHouseholdNum"
+        Me.cbHouseholdNum.Size = New System.Drawing.Size(773, 26)
+        Me.cbHouseholdNum.TabIndex = 13
+        '
+        'txtNewHousehold
+        '
+        Me.txtNewHousehold.BackColor = System.Drawing.Color.FromArgb(CType(CType(220, Byte), Integer), CType(CType(220, Byte), Integer), CType(CType(220, Byte), Integer))
+        Me.txtNewHousehold.Enabled = False
+        Me.txtNewHousehold.Font = New System.Drawing.Font("Arial", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.txtNewHousehold.Location = New System.Drawing.Point(871, 694)
+        Me.txtNewHousehold.Name = "txtNewHousehold"
+        Me.txtNewHousehold.Size = New System.Drawing.Size(773, 26)
+        Me.txtNewHousehold.TabIndex = 14
+        '
+        'Statuslbl
+        '
+        Me.Statuslbl.AutoSize = True
+        Me.Statuslbl.Font = New System.Drawing.Font("Arial", 12.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.Statuslbl.Location = New System.Drawing.Point(40, 668)
+        Me.Statuslbl.Name = "Statuslbl"
+        Me.Statuslbl.Size = New System.Drawing.Size(58, 19)
+        Me.Statuslbl.TabIndex = 0
+        Me.Statuslbl.Text = "Status"
+        '
+        'cbStatus
+        '
+        Me.cbStatus.BackColor = System.Drawing.Color.FromArgb(CType(CType(237, Byte), Integer), CType(CType(237, Byte), Integer), CType(CType(237, Byte), Integer))
+        Me.cbStatus.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
+        Me.cbStatus.Font = New System.Drawing.Font("Arial", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.cbStatus.FormattingEnabled = True
+        Me.cbStatus.Items.AddRange(New Object() {"Active", "Inactive", "Deceased"})
+        Me.cbStatus.Location = New System.Drawing.Point(44, 690)
+        Me.cbStatus.Name = "cbStatus"
+        Me.cbStatus.Size = New System.Drawing.Size(769, 26)
+        Me.cbStatus.TabIndex = 8
         '
         'Householdbl
         '
@@ -518,6 +609,13 @@ Partial Class HouseholdFamilyResidents_Form
     Friend WithEvents EmailAddresslbl As Label
     Friend WithEvents ContactNumberlbl As Label
     Friend WithEvents txtHouseholdNumber As TextBox
+    Friend WithEvents cbHouseholdNum As ComboBox
+    Friend WithEvents txtSearchHousehold As TextBox
+    Friend WithEvents btnSearchHousehold As Button
+    Friend WithEvents lblSearchHousehold As Label
+    Friend WithEvents txtNewHousehold As TextBox
+    Friend WithEvents cbStatus As ComboBox
+    Friend WithEvents Statuslbl As Label
     Friend WithEvents Householdbl As Label
     Friend WithEvents txtAdditionalInfo As TextBox
     Friend WithEvents AdditionalInforlbl As Label

@@ -1,4 +1,4 @@
-﻿' ================================================================================
+' ================================================================================
 ' FILE: HouseholdEditFamilyResponsiveManager.vb
 ' LAYER: Universal Responsive Scaling Layer
 ' PURPOSE: Translates the Designer's fixed 1700×1004 pixel layout into
@@ -130,23 +130,19 @@ Public Class HouseholdEditFamilyResponsiveManager
         Dim fldH As Integer = CInt(h * 0.026)
         Dim fldW As Integer = CInt(w * 0.226)
 
-        ' Row 1 — labels
+        ' Row 1 — Household Address spanning prominently (Family ID removed per request)
         Dim lbY1 As Integer = CInt(h * 0.118)
-        SetLabel(_form.FamilyIDlbl, CInt(w * 0.238), lbY1, lbFont)
-        SetLabel(_form.Householdlbl, CInt(w * 0.549), lbY1, lbFont)
+        SetLabel(_form.Householdlbl, CInt(w * 0.092), lbY1, lbFont)
 
-        ' Row 1 — textboxes
         Dim txY1 As Integer = CInt(h * 0.141)
-        SetTextBox(_form.txtFamilyID, CInt(w * 0.238), txY1, fldW, fldH, txFont)
-        SetTextBox(_form.txtHousehold, CInt(w * 0.549), txY1, fldW, fldH, txFont)
+        SetTextBox(_form.txtHousehold, CInt(w * 0.092), txY1, CInt(w * 0.809), fldH, txFont)
 
-        ' Row 2 — labels
+        ' Row 2 — FamilyName, FamilyHead, TotalMembers
         Dim lbY2 As Integer = CInt(h * 0.19)
         SetLabel(_form.FamilyNamelbl, CInt(w * 0.092), lbY2, lbFont)
         SetLabel(_form.FamilyHeadlbl, CInt(w * 0.383), lbY2, lbFont)
         SetLabel(_form.TotalFamilyMemberslbl, CInt(w * 0.675), lbY2, lbFont)
 
-        ' Row 2 — textboxes
         Dim txY2 As Integer = CInt(h * 0.213)
         SetTextBox(_form.txtFamilyName, CInt(w * 0.092), txY2, fldW, fldH, txFont)
         SetTextBox(_form.txtFamilyHead, CInt(w * 0.383), txY2, fldW, fldH, txFont)
@@ -170,13 +166,25 @@ Public Class HouseholdEditFamilyResponsiveManager
     ' ============================================================================
     Private Sub PositionMembersSection(w As Integer, h As Integer, scale As Single)
         Dim lm As Integer = CInt(w * 0.021)
+        Dim gridW As Integer = CInt(w * 0.961)
+        Dim hdrY As Integer = CInt(h * 0.324)
 
-        _form.Memberslbl.Location = New Point(lm, CInt(h * 0.328))
+        _form.Memberslbl.Location = New Point(lm, hdrY)
         _form.Memberslbl.Font = New Font("Arial", Math.Max(9, 20.25F * scale), FontStyle.Bold)
         _form.Memberslbl.Anchor = AnchorStyles.Top Or AnchorStyles.Left
 
+        Dim hdrBtnH As Integer = Math.Max(30, CInt(h * 0.036))
+        Dim hdrBtnFont As Single = Math.Max(8.0F, 10.0F * scale)
+        Dim transferW As Integer = Math.Max(140, CInt(w * 0.118))
+        Dim movedW As Integer = Math.Max(220, CInt(w * 0.175))
+
+        SetButton(_form.btnTransferHead, lm + gridW - transferW, hdrY, transferW, hdrBtnH, hdrBtnFont,
+                  AnchorStyles.Top Or AnchorStyles.Right)
+        SetButton(_form.btnShowMovedOut, _form.btnTransferHead.Left - movedW - 10, hdrY, movedW, hdrBtnH, hdrBtnFont,
+                  AnchorStyles.Top Or AnchorStyles.Right)
+
         _form.FamilyMembersDGV.Location = New Point(lm, CInt(h * 0.373))
-        _form.FamilyMembersDGV.Size = New Size(CInt(w * 0.961), CInt(h * 0.325))
+        _form.FamilyMembersDGV.Size = New Size(gridW, CInt(h * 0.325))
         _form.FamilyMembersDGV.Anchor = AnchorStyles.Top Or AnchorStyles.Left Or AnchorStyles.Right
 
         _form.FamilyMembersDGV.ColumnHeadersHeight = Math.Max(24, CInt(35 * scale))

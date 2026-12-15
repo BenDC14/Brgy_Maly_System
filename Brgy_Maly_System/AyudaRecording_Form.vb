@@ -1,4 +1,4 @@
-﻿Imports System.Data
+Imports System.Data
 Imports System.Drawing.Drawing2D
 
 ''' <summary>
@@ -53,12 +53,22 @@ Public Class AyudaRecording_Form
             txtQuantity.Clear()
             DescriptionRtxt.Clear()
 
+            ' Ensure AyudaDateDTP is strictly initialized to today's date
+            AyudaDateDTP.Value = DateTime.Today
+
             isInitializing = False
 
         Catch ex As Exception
             MsgBox("Error initializing form: " & ex.Message, MsgBoxStyle.Critical, "Initialization Error")
             Debug.WriteLine("AyudaRecording_Form_Load Error: " & ex.Message)
         End Try
+    End Sub
+
+    Private Sub AyudaDateDTP_ValueChanged(sender As Object, e As EventArgs) Handles AyudaDateDTP.ValueChanged
+        If AyudaDateDTP.Value.Date <> DateTime.Today Then
+            MsgBox("Ayuda claim date must be today's date (" & DateTime.Today.ToString("yyyy-MM-dd") & ").", MsgBoxStyle.Information, "Date Enforced")
+            AyudaDateDTP.Value = DateTime.Today
+        End If
     End Sub
 
     ''' <summary>
@@ -339,6 +349,18 @@ Public Class AyudaRecording_Form
             If e.RowIndex < 0 Then Return
             If dgvResidents.Columns("Action") Is Nothing Then Return
             If e.ColumnIndex <> dgvResidents.Columns("Action").Index Then Return
+
+            ' Block if admin does not have CanAdd permission on Ayuda Distribution
+            If Not LogInForm.CanAdd("AyudaMain_Form") Then
+                MsgBox("You do not have permission to record Ayuda claims.", MsgBoxStyle.Exclamation, "Access Denied")
+                Return
+            End If
+
+            ' Block claim if AyudaDateDTP is not today's date
+            If AyudaDateDTP.Value.Date <> DateTime.Today Then
+                MsgBox("Ayuda claim date must be today's date (" & DateTime.Today.ToString("yyyy-MM-dd") & "). You cannot claim ayuda for residents on a different date.", MsgBoxStyle.Exclamation, "Invalid Claim Date")
+                Return
+            End If
 
             ' MODIFIED: Block click and show message if full.
             If currentAyudaIsFull Then

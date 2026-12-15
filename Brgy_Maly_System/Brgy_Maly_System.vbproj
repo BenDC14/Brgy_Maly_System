@@ -53,6 +53,15 @@
     <Reference Include="BouncyCastle.Cryptography, Version=2.0.0.0, Culture=neutral, PublicKeyToken=072edcf4a5328938, processorArchitecture=MSIL">
       <HintPath>..\packages\BouncyCastle.Cryptography.2.6.2\lib\net461\BouncyCastle.Cryptography.dll</HintPath>
     </Reference>
+    <Reference Include="EPPlus, Version=5.8.14.0, Culture=neutral, PublicKeyToken=ea159fdaa78159a1, processorArchitecture=MSIL">
+      <HintPath>..\packages\EPPlus.5.8.14\lib\net45\EPPlus.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.IO.RecyclableMemoryStream, Version=1.4.1.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.IO.RecyclableMemoryStream.1.4.1\lib\net46\Microsoft.IO.RecyclableMemoryStream.dll</HintPath>
+    </Reference>
+    <Reference Include="System.ComponentModel.Annotations, Version=4.2.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.ComponentModel.Annotations.4.7.0\lib\net461\System.ComponentModel.Annotations.dll</HintPath>
+    </Reference>
     <Reference Include="Google.Protobuf, Version=3.32.0.0, Culture=neutral, PublicKeyToken=a7d26565bac4d604, processorArchitecture=MSIL">
       <HintPath>..\packages\Google.Protobuf.3.32.0\lib\net45\Google.Protobuf.dll</HintPath>
     </Reference>
@@ -141,6 +150,13 @@
     <Compile Include="AddNewRelationshipType_Form.vb">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="AddNewStreetNameResponsiveManager.vb" />
+    <Compile Include="AddNewStreetName_Form.Designer.vb">
+      <DependentUpon>AddNewStreetName_Form.vb</DependentUpon>
+    </Compile>
+    <Compile Include="AddNewStreetName_Form.vb">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="AuditResponsiveManager.vb" />
     <Compile Include="Audit_Form.Designer.vb">
       <DependentUpon>Audit_Form.vb</DependentUpon>
@@ -163,6 +179,14 @@
       <DependentUpon>AyudaAudit_Form.vb</DependentUpon>
     </Compile>
     <Compile Include="AyudaAudit_Form.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="AyudaAuthPinLogic.vb" />
+    <Compile Include="AyudaAuthPinResponsiveManager.vb" />
+    <Compile Include="AyudaAuthPin_Form.Designer.vb">
+      <DependentUpon>AyudaAuthPin_Form.vb</DependentUpon>
+    </Compile>
+    <Compile Include="AyudaAuthPin_Form.vb">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="AyudaEditRecordingLogic.vb" />
@@ -277,6 +301,7 @@
     <Compile Include="DatabaseView_Form.vb">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="DbConfigManager.vb" />
     <Compile Include="DataGridViewHelper.vb" />
     <Compile Include="ForgetPass.Designer.vb">
       <DependentUpon>ForgetPass.vb</DependentUpon>
@@ -329,6 +354,14 @@
     <Compile Include="HouseholdFamilyResidents_Form.vb">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="HouseholdImportLogic.vb" />
+    <Compile Include="HouseholdImportResponsiveManager.vb" />
+    <Compile Include="HouseholdImport_Form.Designer.vb">
+      <DependentUpon>HouseholdImport_Form.vb</DependentUpon>
+    </Compile>
+    <Compile Include="HouseholdImport_Form.vb">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="HouseholdMainLogic.vb" />
     <Compile Include="HouseholdMainResponsiveManager.vb" />
     <Compile Include="HouseholdMain_Form.Designer.vb">
@@ -370,6 +403,7 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="My Project\AssemblyInfo.vb" />
+    <Compile Include="My Project\ApplicationEvents.vb" />
     <Compile Include="My Project\Application.Designer.vb">
       <AutoGen>True</AutoGen>
       <DependentUpon>Application.myapp</DependentUpon>
@@ -393,6 +427,7 @@
     <Compile Include="NewReportType_Form.vb">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="NetworkTestingHub.vb" />
     <Compile Include="PasswordEncryption.vb" />
     <Compile Include="ReportsMainLogic.vb" />
     <Compile Include="ReportsMainResponsiveManager.vb" />
@@ -410,6 +445,14 @@
     <Compile Include="ResidentAdding_Form.vb">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="ResidentImportLogic.vb" />
+    <Compile Include="ResidentImportResponsiveManager.vb" />
+    <Compile Include="ResidentImport_Form.Designer.vb">
+      <DependentUpon>ResidentImport_Form.vb</DependentUpon>
+    </Compile>
+    <Compile Include="ResidentImport_Form.vb">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="ResidentMainLogic.vb" />
     <Compile Include="ResidentMainResponsiveManager.vb" />
     <Compile Include="ResidentMain_Form.Designer.vb">
@@ -419,6 +462,11 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="ResponsiveUIManager.vb" />
+    <Compile Include="ServerConfig_Form.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="AyudaBeneficiaryExportHelper.vb" />
+    <Compile Include="StreetNameLogic.vb" />
     <Compile Include="UIUtilities.vb" />
     <Compile Include="ViewGeneratedReportsLogic.vb" />
     <Compile Include="ViewGeneratedReportsResponsiveManager.vb" />
@@ -444,6 +492,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="AyudaAudit_Form.resx">
       <DependentUpon>AyudaAudit_Form.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="AyudaAuthPin_Form.resx">
+      <DependentUpon>AyudaAuthPin_Form.vb</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="AyudaEditRecording_Form.resx">
       <DependentUpon>AyudaEditRecording_Form.vb</DependentUpon>
@@ -505,6 +556,9 @@
     <EmbeddedResource Include="HouseholdFamilyResidents_Form.resx">
       <DependentUpon>HouseholdFamilyResidents_Form.vb</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="HouseholdImport_Form.resx">
+      <DependentUpon>HouseholdImport_Form.vb</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="HouseholdMain_Form.resx">
       <DependentUpon>HouseholdMain_Form.vb</DependentUpon>
     </EmbeddedResource>
@@ -534,6 +588,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="ResidentAdding_Form.resx">
       <DependentUpon>ResidentAdding_Form.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ResidentImport_Form.resx">
+      <DependentUpon>ResidentImport_Form.vb</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="ResidentMain_Form.resx">
       <DependentUpon>ResidentMain_Form.vb</DependentUpon>
@@ -650,6 +707,24 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Resources\demographic.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\gen.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\generate.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\generate security.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\security generate.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\lock.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\lock %281%29.png" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.VisualBasic.targets" />
 </Project>

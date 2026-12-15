@@ -1,0 +1,3 @@
+﻿LastName,FirstName,MiddleName,Suffix,DateOfBirth,PlaceOfBirth,Sex,CivilStatus,Religion,Citizenship,Occupation,Voter,ContactNumber,EmailAddress,EducationLevel,EducationStatus,Categories,CategoryAdditionalInfo
+Dela Cruz,Juan,Santos,Jr.,1980-05-15,"San Mateo, Rizal",Male,Married,Catholic,Filipino,Driver,Yes,09123456789,juan.delacruz@example.com,College,Graduated,Solo Parent,
+Dela Cruz,Maria,Gomez,,1983-08-20,"San Mateo, Rizal",Female,Married,Catholic,Filipino,Teacher,Yes,09987654321,maria.delacruz@example.com,College,Graduated,,

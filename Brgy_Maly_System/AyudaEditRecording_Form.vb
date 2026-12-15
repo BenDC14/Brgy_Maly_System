@@ -1,4 +1,4 @@
-﻿Imports System.Drawing.Drawing2D
+Imports System.Drawing.Drawing2D
 
 ''' <summary>
 ''' UI Event Layer for AyudaEditRecording_Form.
@@ -20,6 +20,13 @@ Public Class AyudaEditRecording_Form
     ''' Set by AyudaMain_Form before LoadContentPanel() is called.
     ''' </summary>
     Public Property TargetResidentAidId As Integer = -1
+
+    ''' <summary>
+    ''' When True the form opens in view-only mode:
+    ''' all editable controls are disabled and btnSaveChanges is hidden.
+    ''' Set by the caller (AyudaMain_Form) before LoadContentPanel() is called.
+    ''' </summary>
+    Public Property IsReadOnly As Boolean = False
 
     ' ════════════════════════════════════════════════════════════════
     '  FORM LOAD
@@ -51,10 +58,47 @@ Public Class AyudaEditRecording_Form
             ' ── Fetch and populate all form fields ───────────────────
             PopulateFormFields()
 
+            ' ── Apply read-only mode AFTER population so values show ──
+            If IsReadOnly Then
+                EnforceReadOnlyMode()
+            End If
+
         Catch ex As Exception
             MsgBox("Error initializing form: " & ex.Message, MsgBoxStyle.Critical, "Load Error")
             Debug.WriteLine("AyudaEditRecording_Form_Load Error: " & ex.Message)
         End Try
+    End Sub
+
+    ' ════════════════════════════════════════════════════════════════
+    '  READ-ONLY MODE — disable every editable control, hide Save btn
+    ' ════════════════════════════════════════════════════════════════
+    Private Sub EnforceReadOnlyMode()
+        ' ── Disable editable Ayuda fields ────────────────────────────
+        cbAyuda.Enabled = False
+        txtQuantity.ReadOnly = True
+        txtQuantity.BackColor = Color.FromArgb(220, 220, 220)
+        txtQuantity.ForeColor = Color.FromArgb(90, 90, 90)
+        AyudaDateDTP.Enabled = False
+        DescriptionRtxt.ReadOnly = True
+        DescriptionRtxt.BackColor = Color.FromArgb(220, 220, 220)
+        DescriptionRtxt.ForeColor = Color.FromArgb(90, 90, 90)
+
+        ' ── Hide the Save button so no edits can be submitted ────────
+        btnSaveChanges.Visible = False
+
+        ' ── Optional: update the form title to signal read-only ──────
+        Dim lbl As Label = Nothing
+        For Each ctrl As Control In Me.Controls
+            If TypeOf ctrl Is Label AndAlso ctrl.Name.ToLower().Contains("title") Then
+                lbl = CType(ctrl, Label)
+                Exit For
+            End If
+        Next
+        If lbl IsNot Nothing Then
+            If Not lbl.Text.Contains("(View Only)") Then
+                lbl.Text &= "  (View Only)"
+            End If
+        End If
     End Sub
 
     ' ════════════════════════════════════════════════════════════════
@@ -135,62 +179,8 @@ Public Class AyudaEditRecording_Form
     End Sub
 
 
-    ' ════════════════════════════════════════════════════════════════
-    '  SAVE CHANGES
-    ' ════════════════════════════════════════════════════════════════
-    Private Sub btnSaveChanges_Click(sender As Object, e As EventArgs) Handles btnSaveChanges.Click
-        Try
-            ' ── Validate quantity is numeric ──────────────────────────
-            Dim quantity As Integer
-            If Not Integer.TryParse(txtQuantity.Text.Trim(), quantity) OrElse quantity <= 0 Then
-                MsgBox("Please enter a valid numeric quantity greater than zero.",
-                       MsgBoxStyle.Exclamation, "Invalid Quantity")
-                txtQuantity.Focus()
-                Return
-            End If
 
-            ' ── Validate an Ayuda program is selected ─────────────────
-            If cbAyuda.SelectedValue Is Nothing OrElse cbAyuda.SelectedIndex < 0 Then
-                MsgBox("Please select an Ayuda program.",
-                       MsgBoxStyle.Exclamation, "No Program Selected")
-                cbAyuda.Focus()
-                Return
-            End If
 
-            ' ── Confirm before saving ─────────────────────────────────
-            Dim confirm As MsgBoxResult = MsgBox(
-                "Are you sure you want to save these changes to the Ayuda record?",
-                MsgBoxStyle.Question Or MsgBoxStyle.YesNo, "Confirm Save")
-            If confirm = MsgBoxResult.No Then Return
-
-            ' ── Package updated values and call Logic layer ───────────
-            Dim updatedData As New AyudaEditRecordingLogic.AyudaUpdateData With {
-                .ResidentAidId = TargetResidentAidId,
-                .AidId = CInt(cbAyuda.SelectedValue),
-                .quantity = quantity,
-                .AidDate = AyudaDateDTP.Value,
-                .Description = DescriptionRtxt.Text.Trim()
-            }
-
-            Dim result As AyudaEditRecordingLogic.EditResult = _logic.UpdateAyudaRecord(updatedData)
-
-            If result.IsSuccess Then
-                MsgBox(result.Message, MsgBoxStyle.Information, "Saved Successfully")
-
-                ' ── Navigate back to AyudaMain and refresh ────────────
-                If Dashboard_Layout.CurrentInstance IsNot Nothing Then
-                    Dim mainForm As New AyudaMain_Form()
-                    Dashboard_Layout.CurrentInstance.LoadContentPanel(mainForm)
-                End If
-            Else
-                MsgBox(result.Message, MsgBoxStyle.Exclamation, "Save Failed")
-            End If
-
-        Catch ex As Exception
-            MsgBox("An unexpected error occurred: " & ex.Message, MsgBoxStyle.Critical, "Error")
-            Debug.WriteLine("btnSaveChanges_Click Error: " & ex.Message)
-        End Try
-    End Sub
 
     ' ════════════════════════════════════════════════════════════════
     '  BACK TO MAIN PAGE

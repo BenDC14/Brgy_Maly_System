@@ -1,6 +1,7 @@
 # Brgy_Maly_System Database Schema
 # Database: barangay_maly
-# Last Updated: April 20, 2026
+# Last Updated: August 19, 2026
+# Source: INFORMATION_SCHEMA.COLUMNS live query
 
 ## ADDRESS TABLE
 - AddressID (INT, PK, auto_increment)
@@ -12,9 +13,10 @@
 - Village (VARCHAR(100), nullable)
 - Subdivision (VARCHAR(100), nullable)
 - Compound (VARCHAR(100), nullable)
-- Barangay (VARCHAR(50))
+- Barangay (VARCHAR(50), default 'Maly')
 - Municipality (VARCHAR(50))
 - Province (VARCHAR(50))
+NOTE: No Purok column exists in this table.
 
 ## AUDITTRAIL TABLE
 - AuditId (INT, PK, auto_increment)
@@ -24,6 +26,14 @@
 - Action (VARCHAR(20))
 - Description (VARCHAR(255))
 - Timestamp (DATETIME)
+
+## AYUDARECORDINGS TABLE
+- RecordingId (INT, PK, auto_increment)
+- AidId (INT, FK -> barangayaid.AidId)
+- ResidentID (INT, FK -> residents.ResidentId)
+- Status (VARCHAR(20), default 'Enlisted')
+- ProcessedBy (INT, nullable, FK -> useraccounts.UserId)
+- ProcessedDate (DATETIME, nullable)
 
 ## BACKUPLOGS TABLE
 - BackupId (INT, PK, auto_increment)
@@ -44,7 +54,8 @@
 - max_slots (INT)
 - start_date (DATE)
 - end_date (DATE)
-- is_active (TINYINT)
+- is_active (TINYINT(1))
+- CategoryId (INT, nullable, FK -> categories.CategoryId)
 
 ## BARANGAYINFORMATION TABLE
 - BarangayInfoID (INT, PK, auto_increment)
@@ -63,8 +74,8 @@
 - Position (VARCHAR(50))
 - TermStart (DATETIME)
 - TermEnd (DATETIME)
-- IsActive (TINYINT)
-- UpdatedAt (TIMESTAMP, auto-update)
+- IsActive (TINYINT(1), default 1)
+- UpdatedAt (TIMESTAMP, auto-update on current_timestamp)
 
 ## CATEGORIES TABLE
 - CategoryId (INT, PK, auto_increment)
@@ -75,25 +86,28 @@
 - ResidentID (INT, FK -> residents.ResidentId)
 - EducationLevel (VARCHAR(50))
 - EducationStatus (VARCHAR(50))
+- DateRegistered (DATETIME, nullable, default current_timestamp)
 
 ## FAMILYHEAD TABLE
 - FamilyId (INT, PK, auto_increment)
 - ResidentId (INT, FK -> residents.ResidentId)
 - FamilyName (VARCHAR(50))
+- DateRegistered (DATETIME, nullable, default current_timestamp)
 
 ## FAMILYMEMBERS TABLE
 - FamilyMemberId (INT, PK, auto_increment)
 - FamilyId (INT, FK -> familyhead.FamilyId)
 - ResidentId (INT, FK -> residents.ResidentId)
 - RelationshipType (VARCHAR(50))
+- DateRegistered (DATETIME, nullable, default current_timestamp)
 
 ## FORMS TABLE
 - FormID (INT, PK, auto_increment)
 - FormName (VARCHAR(255), UNIQUE)
 - FormDescription (VARCHAR(500), nullable)
 - FormClass (VARCHAR(255))
-- IsActive (TINYINT)
-- CreatedAt (DATETIME, nullable)
+- IsActive (TINYINT(1), default 1)
+- CreatedAt (DATETIME, nullable, default current_timestamp)
 
 ## GENERATEDREPORTS TABLE
 - GeneratedReportsId (INT, PK, auto_increment)
@@ -109,6 +123,12 @@
 - HouseholdID (INT, PK, auto_increment)
 - HouseholdNumber (VARCHAR(50))
 - AddressID (INT, FK -> address.AddressID)
+- DateRegistered (DATETIME, NOT NULL, default current_timestamp)
+
+## RELATIONSHIP TABLE
+- relationshipId (INT, PK, auto_increment)
+- relationship (VARCHAR(50))
+- DateRegistered (DATETIME, nullable, default current_timestamp)
 
 ## REPORTSUBTYPE TABLE
 - ReportSubTypeId (INT, PK, auto_increment)
@@ -126,6 +146,14 @@
 - AidDate (DATETIME)
 - Quantity (INT)
 - Description (VARCHAR(255), nullable)
+- ProcessedBy (INT, nullable, FK -> useraccounts.UserId)
+
+## RESIDENTCATEGORY TABLE
+- ResidentCategoryId (INT, PK, auto_increment)
+- ResidentId (INT, FK -> residents.ResidentId)
+- CategoryId (INT, FK -> categories.CategoryId)
+- AdditionalInfo (VARCHAR(255), nullable)
+- DateRegistered (DATETIME, nullable, default current_timestamp)
 
 ## RESIDENTS TABLE
 - ResidentId (INT, PK, auto_increment)
@@ -140,17 +168,13 @@
 - Religion (VARCHAR(30), nullable)
 - Citizenship (VARCHAR(30), nullable)
 - Occupation (VARCHAR(50), nullable)
-- Voter (TINYINT, nullable)
+- Voter (TINYINT(1), nullable, default 0)
 - ContactNumber (VARCHAR(20), nullable)
 - EmailAddress (VARCHAR(100), nullable)
-- Is_Archived (TINYINT, nullable)
+- addressinfo (VARCHAR(255), nullable)
+- Is_Archived (TINYINT(1), nullable, default 0)
 - HouseholdId (INT, FK -> household.HouseholdID)
-
-## RESIDENTCATEGORY TABLE
-- ResidentCategoryId (INT, PK, auto_increment)
-- ResidentId (INT, FK -> residents.ResidentId)
-- CategoryId (INT, FK -> categories.CategoryId)
-- AdditionalInfo (VARCHAR(255), nullable)
+- DateRegistered (DATETIME, NOT NULL, default current_timestamp)
 
 ## RESTORELOGS TABLE
 - RestoreId (INT, PK, auto_increment)
@@ -168,8 +192,9 @@
 - LastName (VARCHAR(255))
 - Username (VARCHAR(255), UNIQUE)
 - Password (VARCHAR(255))
+- SecurityKey (VARCHAR(100), nullable)
 - Role (VARCHAR(255))
-- IsActive (TINYINT)
+- IsActive (TINYINT(1), default 0)
 - CreatedAt (DATETIME)
 - UpdatedAt (DATETIME, nullable)
 
@@ -177,41 +202,47 @@
 - PermissionID (INT, PK, auto_increment)
 - UserId (INT, FK -> useraccounts.UserId)
 - FormID (INT, FK -> forms.FormID)
-- CanView (TINYINT)
-- CanAdd (TINYINT)
-- CanEdit (TINYINT)
-- CanDelete (TINYINT)
+- CanView (TINYINT(1), default 1)
+- CanAdd (TINYINT(1), default 0)
+- CanEdit (TINYINT(1), default 0)
+- CanDelete (TINYINT(1), default 0)
 - AssignedBy (INT, nullable, FK -> useraccounts.UserId)
-- AssignedAt (DATETIME, nullable)
-- UpdatedAt (DATETIME, nullable, auto-update)
+- AssignedAt (DATETIME, nullable, default current_timestamp)
+- UpdatedAt (DATETIME, nullable, auto-update on current_timestamp)
 
 ## KEY RELATIONSHIPS
-- residents.HouseholdId ? household.HouseholdID
-- household.AddressID ? address.AddressID
-- familyhead.ResidentId ? residents.ResidentId
-- familymembers.FamilyId ? familyhead.FamilyId
-- familymembers.ResidentId ? residents.ResidentId
-- education.ResidentID ? residents.ResidentId
-- residentcategory.ResidentId ? residents.ResidentId
-- residentcategory.CategoryId ? categories.CategoryId
-- residentaid.ResidentId ? residents.ResidentId
-- residentaid.AidId ? barangayaid.AidId
-- audittrail.UserId ? useraccounts.UserId
-- backuplogs.BackupBy ? useraccounts.UserId
-- restorelogs.BackupId ? backuplogs.BackupId
-- restorelogs.RestoredBy ? useraccounts.UserId
-- barangayinformation.LastUpdatedBy ? useraccounts.UserId
-- generatedreports.ReportTypeId ? reporttype.ReportTypeId
-- generatedreports.ReportsSubTypeId ? reportsubtype.ReportSubTypeId
-- generatedreports.GeneratedBy ? useraccounts.UserId
-- reportsubtype.ReportTypeId ? reporttype.ReportTypeId
-- userpermissions.UserId ? useraccounts.UserId
-- userpermissions.FormID ? forms.FormID
-- userpermissions.AssignedBy ? useraccounts.UserId
+- audittrail.UserId -> useraccounts.UserId
+- ayudarecordings.AidId -> barangayaid.AidId
+- ayudarecordings.ResidentID -> residents.ResidentId
+- ayudarecordings.ProcessedBy -> useraccounts.UserId
+- backuplogs.BackupBy -> useraccounts.UserId
+- barangayaid.CategoryId -> categories.CategoryId
+- barangayinformation.LastUpdatedBy -> useraccounts.UserId
+- education.ResidentID -> residents.ResidentId
+- familyhead.ResidentId -> residents.ResidentId
+- familymembers.FamilyId -> familyhead.FamilyId
+- familymembers.ResidentId -> residents.ResidentId
+- generatedreports.ReportTypeId -> reporttype.ReportTypeId
+- generatedreports.ReportsSubTypeId -> reportsubtype.ReportSubTypeId
+- generatedreports.GeneratedBy -> useraccounts.UserId
+- household.AddressID -> address.AddressID
+- reportsubtype.ReportTypeId -> reporttype.ReportTypeId
+- residentaid.ResidentId -> residents.ResidentId
+- residentaid.AidId -> barangayaid.AidId
+- residentaid.ProcessedBy -> useraccounts.UserId
+- residentcategory.ResidentId -> residents.ResidentId
+- residentcategory.CategoryId -> categories.CategoryId
+- residents.HouseholdId -> household.HouseholdID
+- restorelogs.BackupId -> backuplogs.BackupId
+- restorelogs.RestoredBy -> useraccounts.UserId
+- userpermissions.UserId -> useraccounts.UserId
+- userpermissions.FormID -> forms.FormID
+- userpermissions.AssignedBy -> useraccounts.UserId
 
-## TOTAL TABLES: 21
+## TOTAL TABLES: 23
 - address
 - audittrail
+- ayudarecordings
 - backuplogs
 - barangayaid
 - barangayinformation
@@ -223,15 +254,12 @@
 - forms
 - generatedreports
 - household
+- relationship
 - reportsubtype
 - reporttype
 - residentaid
-- residents
 - residentcategory
+- residents
 - restorelogs
 - useraccounts
 - userpermissions
-
-## KEY CHANGES FROM PREVIOUS VERSION
-- **barangayaid table** - Updated with new columns: source_agency, program_title, assistance_type, provision_details, max_slots, start_date, end_date, is_active
-- All other tables remain consistent with previous schema

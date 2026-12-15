@@ -1,4 +1,4 @@
-﻿<Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()> _
+<Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()> _
 Partial Class HouseholdEditFamily_Form
     Inherits System.Windows.Forms.Form
 
@@ -37,6 +37,8 @@ Partial Class HouseholdEditFamily_Form
         Me.FamilyMembersDGV = New System.Windows.Forms.DataGridView()
         Me.Memberslbl = New System.Windows.Forms.Label()
         Me.LinePnl = New System.Windows.Forms.Panel()
+        Me.btnShowMovedOut = New System.Windows.Forms.Button()
+        Me.btnTransferHead = New System.Windows.Forms.Button()
         Me.txtFamilyHead = New System.Windows.Forms.TextBox()
         Me.FamilyHeadlbl = New System.Windows.Forms.Label()
         Me.txtTotalFamilyMembers = New System.Windows.Forms.TextBox()
@@ -45,8 +47,6 @@ Partial Class HouseholdEditFamily_Form
         Me.Householdlbl = New System.Windows.Forms.Label()
         Me.txtFamilyName = New System.Windows.Forms.TextBox()
         Me.FamilyNamelbl = New System.Windows.Forms.Label()
-        Me.txtFamilyID = New System.Windows.Forms.TextBox()
-        Me.FamilyIDlbl = New System.Windows.Forms.Label()
         Me.FillPanel.SuspendLayout()
         CType(Me.FamilyMembersDGV, System.ComponentModel.ISupportInitialize).BeginInit()
         Me.SuspendLayout()
@@ -68,6 +68,8 @@ Partial Class HouseholdEditFamily_Form
         Me.FillPanel.Controls.Add(Me.FamilyMembersDGV)
         Me.FillPanel.Controls.Add(Me.Memberslbl)
         Me.FillPanel.Controls.Add(Me.LinePnl)
+        Me.FillPanel.Controls.Add(Me.btnShowMovedOut)
+        Me.FillPanel.Controls.Add(Me.btnTransferHead)
         Me.FillPanel.Controls.Add(Me.txtFamilyHead)
         Me.FillPanel.Controls.Add(Me.FamilyHeadlbl)
         Me.FillPanel.Controls.Add(Me.txtTotalFamilyMembers)
@@ -76,8 +78,6 @@ Partial Class HouseholdEditFamily_Form
         Me.FillPanel.Controls.Add(Me.Householdlbl)
         Me.FillPanel.Controls.Add(Me.txtFamilyName)
         Me.FillPanel.Controls.Add(Me.FamilyNamelbl)
-        Me.FillPanel.Controls.Add(Me.txtFamilyID)
-        Me.FillPanel.Controls.Add(Me.FamilyIDlbl)
         Me.FillPanel.Dock = System.Windows.Forms.DockStyle.Fill
         Me.FillPanel.Location = New System.Drawing.Point(0, 0)
         Me.FillPanel.Name = "FillPanel"
@@ -214,6 +214,36 @@ Partial Class HouseholdEditFamily_Form
         Me.FamilyMembersDGV.Size = New System.Drawing.Size(1633, 326)
         Me.FamilyMembersDGV.TabIndex = 6
         '
+        '
+        'btnShowMovedOut
+        '
+        Me.btnShowMovedOut.BackColor = System.Drawing.Color.White
+        Me.btnShowMovedOut.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(CType(CType(209, Byte), Integer), CType(CType(213, Byte), Integer), CType(CType(219, Byte), Integer))
+        Me.btnShowMovedOut.FlatAppearance.BorderSize = 1
+        Me.btnShowMovedOut.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.btnShowMovedOut.Font = New System.Drawing.Font("Arial", 10.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.btnShowMovedOut.ForeColor = System.Drawing.Color.FromArgb(CType(CType(55, Byte), Integer), CType(CType(65, Byte), Integer), CType(CType(81, Byte), Integer))
+        Me.btnShowMovedOut.Location = New System.Drawing.Point(1165, 326)
+        Me.btnShowMovedOut.Name = "btnShowMovedOut"
+        Me.btnShowMovedOut.Size = New System.Drawing.Size(290, 36)
+        Me.btnShowMovedOut.TabIndex = 12
+        Me.btnShowMovedOut.Text = "Show Moved-Out Relatives (0)"
+        Me.btnShowMovedOut.UseVisualStyleBackColor = False
+        '
+        'btnTransferHead
+        '
+        Me.btnTransferHead.BackColor = System.Drawing.Color.FromArgb(CType(CType(217, Byte), Integer), CType(CType(119, Byte), Integer), CType(CType(6, Byte), Integer))
+        Me.btnTransferHead.FlatAppearance.BorderSize = 0
+        Me.btnTransferHead.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.btnTransferHead.Font = New System.Drawing.Font("Arial", 10.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.btnTransferHead.ForeColor = System.Drawing.Color.White
+        Me.btnTransferHead.Location = New System.Drawing.Point(1468, 326)
+        Me.btnTransferHead.Name = "btnTransferHead"
+        Me.btnTransferHead.Size = New System.Drawing.Size(201, 36)
+        Me.btnTransferHead.TabIndex = 13
+        Me.btnTransferHead.Text = "Transfer Head"
+        Me.btnTransferHead.UseVisualStyleBackColor = False
+        '
         'Memberslbl
         '
         Me.Memberslbl.AutoSize = True
@@ -308,25 +338,6 @@ Partial Class HouseholdEditFamily_Form
         Me.FamilyNamelbl.TabIndex = 0
         Me.FamilyNamelbl.Text = "Family Name"
         '
-        'txtFamilyID
-        '
-        Me.txtFamilyID.BackColor = System.Drawing.Color.FromArgb(CType(CType(237, Byte), Integer), CType(CType(237, Byte), Integer), CType(CType(237, Byte), Integer))
-        Me.txtFamilyID.Font = New System.Drawing.Font("Arial", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.txtFamilyID.Location = New System.Drawing.Point(409, 141)
-        Me.txtFamilyID.Name = "txtFamilyID"
-        Me.txtFamilyID.Size = New System.Drawing.Size(384, 26)
-        Me.txtFamilyID.TabIndex = 1
-        '
-        'FamilyIDlbl
-        '
-        Me.FamilyIDlbl.AutoSize = True
-        Me.FamilyIDlbl.Font = New System.Drawing.Font("Arial", 12.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.FamilyIDlbl.Location = New System.Drawing.Point(405, 118)
-        Me.FamilyIDlbl.Name = "FamilyIDlbl"
-        Me.FamilyIDlbl.Size = New System.Drawing.Size(79, 19)
-        Me.FamilyIDlbl.TabIndex = 0
-        Me.FamilyIDlbl.Text = "Family ID"
-        '
         'HouseholdEditFamily_Form
         '
         Me.AutoScaleDimensions = New System.Drawing.SizeF(6.0!, 14.0!)
@@ -355,8 +366,8 @@ Partial Class HouseholdEditFamily_Form
     Friend WithEvents Householdlbl As Label
     Friend WithEvents txtFamilyName As TextBox
     Friend WithEvents FamilyNamelbl As Label
-    Friend WithEvents txtFamilyID As TextBox
-    Friend WithEvents FamilyIDlbl As Label
+    Friend WithEvents btnShowMovedOut As Button
+    Friend WithEvents btnTransferHead As Button
     Friend WithEvents Memberslbl As Label
     Friend WithEvents LinePnl As Panel
     Friend WithEvents AddNewMemberslbl As Label

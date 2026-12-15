@@ -1,14 +1,9 @@
-﻿Imports MySql.Data.MySqlClient
+Imports MySql.Data.MySqlClient
+Imports System.Data
 
 ''' <summary>
 ''' Business Logic and parameterised ADO.NET data layer for the Report Type feature.
 ''' All SQL lives here. The UI layer must contain no database code.
-'''
-''' Tables used:
-'''   reporttype      — columns: ReportTypeId (INT AUTO_INCREMENT PK), ReportTypeName (VARCHAR)
-'''   reportsubtype   — columns: ReportsSubTypeId (INT AUTO_INCREMENT PK),
-'''                              ReportTypeId (INT FK → reporttype),
-'''                              ReportSubTypeName (VARCHAR)
 ''' </summary>
 Public Class NewReportTypeLogic
 
@@ -16,11 +11,6 @@ Public Class NewReportTypeLogic
     ' READ — Report Types (parent table)
     ' ─────────────────────────────────────────────────────────────────────────────
 
-    ''' <summary>
-    ''' Returns all rows from <c>reporttype</c> ordered alphabetically.
-    ''' Columns: ReportTypeId (Integer), ReportTypeName (String).
-    ''' The sentinel "[Add New Type]" is NOT injected here; the form prepends it.
-    ''' </summary>
     Public Function GetReportTypes() As DataTable
         Dim dt As New DataTable()
         Dim connection As MySqlConnection = Nothing
@@ -32,10 +22,11 @@ Public Class NewReportTypeLogic
             connection = ConnectDB_Module.GetDatabaseConnection()
             If connection Is Nothing Then Return dt
 
+            ' Using ReportName as ReportTypeName so the form doesn't break
             Dim query As String =
-                "SELECT ReportTypeId, ReportTypeName " &
+                "SELECT ReportTypeId, ReportName AS ReportTypeName " &
                 "FROM   reporttype " &
-                "ORDER BY ReportTypeName ASC"
+                "ORDER BY ReportName ASC"
 
             Using cmd As New MySqlCommand(query, connection)
                 Using adapter As New MySqlDataAdapter(cmd)
@@ -54,11 +45,6 @@ Public Class NewReportTypeLogic
         Return dt
     End Function
 
-    ''' <summary>
-    ''' Returns the <c>ReportTypeId</c> for an exact name match, or -1 if not found.
-    ''' Used by the form to resolve a display name back to its PK without keeping
-    ''' the full DataTable alive.
-    ''' </summary>
     Public Function GetReportTypeIdByName(reportTypeName As String) As Integer
         Dim connection As MySqlConnection = Nothing
 
@@ -70,7 +56,7 @@ Public Class NewReportTypeLogic
 
             Using cmd As New MySqlCommand(
                     "SELECT ReportTypeId FROM reporttype " &
-                    "WHERE  ReportTypeName = @ReportTypeName LIMIT 1",
+                    "WHERE  ReportName = @ReportTypeName LIMIT 1",
                     connection)
                 cmd.Parameters.AddWithValue("@ReportTypeName", reportTypeName.Trim())
                 Dim result As Object = cmd.ExecuteScalar()
@@ -91,13 +77,6 @@ Public Class NewReportTypeLogic
     ' READ — Report Sub-Types (child table, filtered by parent)
     ' ─────────────────────────────────────────────────────────────────────────────
 
-    ''' <summary>
-    ''' Returns all sub-types that belong to <paramref name="reportTypeId"/>,
-    ''' ordered alphabetically.
-    ''' Columns: ReportsSubTypeId (Integer), ReportTypeId (Integer),
-    '''          ReportSubTypeName (String).
-    ''' The sentinel "[Add New Sub-Type]" is NOT injected here; the form prepends it.
-    ''' </summary>
     Public Function GetReportSubTypes(reportTypeId As Integer) As DataTable
         Dim dt As New DataTable()
         Dim connection As MySqlConnection = Nothing
@@ -112,8 +91,9 @@ Public Class NewReportTypeLogic
             connection = ConnectDB_Module.GetDatabaseConnection()
             If connection Is Nothing Then Return dt
 
+            ' Using ReportSubTypeId AS ReportsSubTypeId so the form doesn't break
             Dim query As String =
-                "SELECT ReportsSubTypeId, ReportTypeId, ReportSubTypeName " &
+                "SELECT ReportSubTypeId AS ReportsSubTypeId, ReportTypeId, ReportSubTypeName " &
                 "FROM   reportsubtype " &
                 "WHERE  ReportTypeId = @ReportTypeId " &
                 "ORDER BY ReportSubTypeName ASC"
@@ -136,9 +116,6 @@ Public Class NewReportTypeLogic
         Return dt
     End Function
 
-    ''' <summary>
-    ''' Returns the <c>ReportsSubTypeId</c> for an exact name + parent match, or -1.
-    ''' </summary>
     Public Function GetSubTypeIdByName(reportTypeId As Integer,
                                        subTypeName As String) As Integer
         Dim connection As MySqlConnection = Nothing
@@ -150,7 +127,7 @@ Public Class NewReportTypeLogic
             If connection Is Nothing Then Return -1
 
             Using cmd As New MySqlCommand(
-                    "SELECT ReportsSubTypeId FROM reportsubtype " &
+                    "SELECT ReportSubTypeId FROM reportsubtype " &
                     "WHERE  ReportTypeId = @ReportTypeId " &
                     "AND    ReportSubTypeName = @ReportSubTypeName " &
                     "LIMIT  1",
@@ -175,14 +152,7 @@ Public Class NewReportTypeLogic
     ' INSERT — Add a new Report Type
     ' ─────────────────────────────────────────────────────────────────────────────
 
-    ''' <summary>
-    ''' Inserts a new row into <c>reporttype</c>.
-    ''' The auto-increment <c>ReportTypeId</c> column is intentionally omitted
-    ''' from the INSERT so the database assigns the PK.
-    '''
-    ''' Returns the new (or existing duplicate) ReportTypeId on success, -1 on error.
-    ''' </summary>
-    Public Function ExecuteNonQuery(reportTypeName As String) As Integer
+    Public Function AddReportType(reportTypeName As String) As Integer
         Dim connection As MySqlConnection = Nothing
 
         Try
@@ -193,32 +163,37 @@ Public Class NewReportTypeLogic
             connection = ConnectDB_Module.GetDatabaseConnection()
             If connection Is Nothing Then Return -1
 
-            ' ── Duplicate guard ────────────────────────────────────────────────
             Using checkCmd As New MySqlCommand(
                     "SELECT ReportTypeId FROM reporttype " &
-                    "WHERE  ReportTypeName = @ReportTypeName LIMIT 1",
+                    "WHERE  ReportName = @ReportTypeName LIMIT 1",
                     connection)
                 checkCmd.Parameters.AddWithValue("@ReportTypeName", trimmed)
                 Dim existing As Object = checkCmd.ExecuteScalar()
-                If existing IsNot Nothing Then Return CInt(existing)
+                If existing IsNot Nothing AndAlso Not IsDBNull(existing) Then
+                    Return CInt(existing)
+                End If
             End Using
 
-            ' ── Parameterised INSERT (PK column omitted — AUTO_INCREMENT) ──────
             Using cmd As New MySqlCommand(
-                    "INSERT INTO reporttype (ReportTypeName) " &
-                    "VALUES (@ReportTypeName); " &
-                    "SELECT LAST_INSERT_ID();",
+                    "INSERT INTO reporttype (ReportName) VALUES (@ReportTypeName)",
                     connection)
                 cmd.Parameters.AddWithValue("@ReportTypeName", trimmed)
-                Dim result As Object = cmd.ExecuteScalar()
-                ' === LOG AUDIT TRAIL ===
-                GlobalAuditLogger.Log("NewReportType_Form", "ADD REPORT TYPE",
-                LogInForm.CurrentUsername & " added new report type: " & reportTypeName)
+                cmd.ExecuteNonQuery()
 
-                If result IsNot Nothing Then Return CInt(result)
+                Dim newId As Long = cmd.LastInsertedId
+
+                If newId = 0 Then
+                    Throw New Exception("Table 'reporttype' is missing AUTO_INCREMENT on its Primary Key.")
+                End If
+
+                GlobalAuditLogger.Log("NewReportType_Form", "ADD REPORT TYPE",
+                    LogInForm.CurrentUsername & " added new report type: " & trimmed)
+
+                Return CInt(newId)
             End Using
 
         Catch ex As Exception
+            MsgBox("System Error in AddReportType: " & vbCrLf & ex.Message, MsgBoxStyle.Critical, "SQL Error")
             Debug.WriteLine("AddReportType Error: " & ex.Message)
         Finally
             If connection IsNot Nothing AndAlso
@@ -232,12 +207,6 @@ Public Class NewReportTypeLogic
     ' INSERT — Add a new Report Sub-Type
     ' ─────────────────────────────────────────────────────────────────────────────
 
-    ''' <summary>
-    ''' Inserts a new row into <c>reportsubtype</c> linked to the given parent.
-    ''' The auto-increment PK is omitted from the INSERT.
-    '''
-    ''' Returns the new (or existing duplicate) ReportsSubTypeId on success, -1 on error.
-    ''' </summary>
     Public Function AddReportSubType(reportTypeId As Integer,
                                      reportSubTypeName As String) As Integer
         Dim connection As MySqlConnection = Nothing
@@ -251,9 +220,8 @@ Public Class NewReportTypeLogic
             connection = ConnectDB_Module.GetDatabaseConnection()
             If connection Is Nothing Then Return -1
 
-            ' ── Duplicate guard (scoped to the same parent) ────────────────────
             Using checkCmd As New MySqlCommand(
-                    "SELECT ReportsSubTypeId FROM reportsubtype " &
+                    "SELECT ReportSubTypeId FROM reportsubtype " &
                     "WHERE  ReportTypeId = @ReportTypeId " &
                     "AND    ReportSubTypeName = @ReportSubTypeName " &
                     "LIMIT  1",
@@ -261,26 +229,33 @@ Public Class NewReportTypeLogic
                 checkCmd.Parameters.AddWithValue("@ReportTypeId", reportTypeId)
                 checkCmd.Parameters.AddWithValue("@ReportSubTypeName", trimmed)
                 Dim existing As Object = checkCmd.ExecuteScalar()
-                If existing IsNot Nothing Then Return CInt(existing)
+                If existing IsNot Nothing AndAlso Not IsDBNull(existing) Then
+                    Return CInt(existing)
+                End If
             End Using
 
-            ' ── Parameterised INSERT (PK column omitted — AUTO_INCREMENT) ──────
             Using cmd As New MySqlCommand(
                     "INSERT INTO reportsubtype (ReportTypeId, ReportSubTypeName) " &
-                    "VALUES (@ReportTypeId, @ReportSubTypeName); " &
-                    "SELECT LAST_INSERT_ID();",
+                    "VALUES (@ReportTypeId, @ReportSubTypeName)",
                     connection)
                 cmd.Parameters.AddWithValue("@ReportTypeId", reportTypeId)
                 cmd.Parameters.AddWithValue("@ReportSubTypeName", trimmed)
-                Dim result As Object = cmd.ExecuteScalar()
-                ' === LOG AUDIT TRAIL ===
-                GlobalAuditLogger.Log("NewReportType_Form", "ADD REPORT SUBTYPE",
-                LogInForm.CurrentUsername & " added new report sub-type under Report Type ID: " & reportTypeId)
+                cmd.ExecuteNonQuery()
 
-                If result IsNot Nothing Then Return CInt(result)
+                Dim newId As Long = cmd.LastInsertedId
+
+                If newId = 0 Then
+                    Throw New Exception("Table 'reportsubtype' is missing AUTO_INCREMENT on its Primary Key.")
+                End If
+
+                GlobalAuditLogger.Log("NewReportType_Form", "ADD REPORT SUBTYPE",
+                    LogInForm.CurrentUsername & " added new report sub-type under Report Type ID: " & reportTypeId)
+
+                Return CInt(newId)
             End Using
 
         Catch ex As Exception
+            MsgBox("System Error in AddReportSubType: " & vbCrLf & ex.Message, MsgBoxStyle.Critical, "SQL Error")
             Debug.WriteLine("AddReportSubType Error: " & ex.Message)
         Finally
             If connection IsNot Nothing AndAlso
@@ -294,10 +269,6 @@ Public Class NewReportTypeLogic
     ' UPDATE — Rename a Report Type
     ' ─────────────────────────────────────────────────────────────────────────────
 
-    ''' <summary>
-    ''' Updates <c>ReportTypeName</c> for the given PK.
-    ''' Returns True on success, False on validation failure or DB error.
-    ''' </summary>
     Public Function UpdateReportType(reportTypeId As Integer,
                                      newTypeName As String) As Boolean
         Dim connection As MySqlConnection = Nothing
@@ -312,15 +283,15 @@ Public Class NewReportTypeLogic
 
             Using cmd As New MySqlCommand(
                     "UPDATE reporttype " &
-                    "SET    ReportTypeName = @ReportTypeName " &
-                    "WHERE  ReportTypeId   = @ReportTypeId",
+                    "SET    ReportName   = @ReportTypeName " &
+                    "WHERE  ReportTypeId = @ReportTypeId",
                     connection)
                 cmd.Parameters.AddWithValue("@ReportTypeName", newTypeName.Trim())
                 cmd.Parameters.AddWithValue("@ReportTypeId", reportTypeId)
                 cmd.ExecuteNonQuery()
-                ' === LOG AUDIT TRAIL ===
+
                 GlobalAuditLogger.Log("NewReportType_Form", "UPDATE REPORT TYPE",
-                LogInForm.CurrentUsername & " updated report type (ID: " & reportTypeId & ")")
+                    LogInForm.CurrentUsername & " updated report type (ID: " & reportTypeId & ")")
 
                 Return True
             End Using
@@ -338,10 +309,6 @@ Public Class NewReportTypeLogic
     ' UPDATE — Rename a Report Sub-Type
     ' ─────────────────────────────────────────────────────────────────────────────
 
-    ''' <summary>
-    ''' Updates <c>ReportSubTypeName</c> for the given PK.
-    ''' Returns True on success, False on validation failure or DB error.
-    ''' </summary>
     Public Function UpdateReportSubType(reportsSubTypeId As Integer,
                                         newSubTypeName As String) As Boolean
         Dim connection As MySqlConnection = Nothing
@@ -357,14 +324,14 @@ Public Class NewReportTypeLogic
             Using cmd As New MySqlCommand(
                     "UPDATE reportsubtype " &
                     "SET    ReportSubTypeName = @ReportSubTypeName " &
-                    "WHERE  ReportsSubTypeId  = @ReportsSubTypeId",
+                    "WHERE  ReportSubTypeId   = @ReportsSubTypeId",
                     connection)
                 cmd.Parameters.AddWithValue("@ReportSubTypeName", newSubTypeName.Trim())
                 cmd.Parameters.AddWithValue("@ReportsSubTypeId", reportsSubTypeId)
                 cmd.ExecuteNonQuery()
-                ' === LOG AUDIT TRAIL ===
+
                 GlobalAuditLogger.Log("NewReportType_Form", "UPDATE REPORT SUBTYPE",
-                LogInForm.CurrentUsername & " updated report sub-type (ID: " & reportsSubTypeId & ")")
+                    LogInForm.CurrentUsername & " updated report sub-type (ID: " & reportsSubTypeId & ")")
 
                 Return True
             End Using

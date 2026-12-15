@@ -1,4 +1,4 @@
-﻿Imports System.Drawing.Drawing2D
+Imports System.Drawing.Drawing2D
 
 Public Class DatabaseRestore_Form
     Private responsiveManager As DatabaseRestoreResponsiveManager
@@ -31,8 +31,8 @@ Public Class DatabaseRestore_Form
     Private Sub btnBrowse_Click(sender As Object, e As EventArgs) Handles btnBrowse.Click
         Try
             Using openDialog As New OpenFileDialog()
-                openDialog.Title = "Select SQL Backup File"
-                openDialog.Filter = "SQL Backup Files (*.sql)|*.sql"
+                openDialog.Title = "Select Encrypted Backup File"
+                openDialog.Filter = "Barangay Backup Files (*.brgy)|*.brgy"
                 openDialog.Multiselect = False
 
                 If openDialog.ShowDialog() = DialogResult.OK Then
@@ -41,7 +41,7 @@ Public Class DatabaseRestore_Form
                     Dim validationError As String = restoreLogic.ValidateSqlFile(selectedSqlFilePath)
 
                     If Not String.IsNullOrWhiteSpace(validationError) Then
-                        MsgBox(validationError, MsgBoxStyle.Exclamation, "Invalid SQL File")
+                        MsgBox(validationError, MsgBoxStyle.Exclamation, "Invalid Backup File")
                         ClearSelectedFile()
                         Return
                     End If
@@ -65,7 +65,7 @@ Public Class DatabaseRestore_Form
     Private Sub btnRestoreNow_Click(sender As Object, e As EventArgs) Handles btnRestoreNow.Click
         Try
             If String.IsNullOrWhiteSpace(selectedSqlFilePath) Then
-                MsgBox("Please select a SQL backup file first.", MsgBoxStyle.Information, "Selection Required")
+                MsgBox("Please select a backup file first.", MsgBoxStyle.Information, "Selection Required")
                 Return
             End If
 

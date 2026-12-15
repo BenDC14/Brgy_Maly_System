@@ -1,4 +1,4 @@
-﻿Imports System.Drawing.Drawing2D
+Imports System.Drawing.Drawing2D
 
 Public Class DatabaseDownloadLogs_Form
     Private responsiveManager As DatabaseDownloadLogsResponsiveManager
@@ -143,6 +143,11 @@ Public Class DatabaseDownloadLogs_Form
             p.CloseFigure()
             btn.Region = New Region(p)
         End Using
+    End Sub
+
+    Protected Overrides Sub OnFormClosing(e As FormClosingEventArgs)
+        responsiveManager?.Cleanup()
+        MyBase.OnFormClosing(e)
     End Sub
 
 End Class

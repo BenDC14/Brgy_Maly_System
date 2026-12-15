@@ -1,4 +1,6 @@
-﻿''' <summary>
+Imports Microsoft.Win32
+
+''' <summary>
 ''' Universal Responsive Layout Manager for NewReportType_Form.
 '''
 ''' Resolution-agnostic design principle
@@ -133,7 +135,22 @@ Public Class NewReportTypeResponsiveManager
         _descriptors.Add(New ControlDescriptor(_form.btnAddNewReportSubType, 30, 357, 229, 47, 14.25F, "Arial Narrow", fsBoldItal, False))
         _descriptors.Add(New ControlDescriptor(_form.btnEditReportSubType, 265, 357, 193, 47, 14.25F, "Arial Narrow", fsBoldItal, False))
 
-        ' ── 3. Calculate target form size from the screen's working area ──────────
+        ' ── 3–7. Calculate size, center, and apply layout ──────────────────────
+        ApplyScaleAndCenter()
+        AddHandler _form.Resize, AddressOf OnFormResize
+        AddHandler SystemEvents.DisplaySettingsChanged, AddressOf OnDisplaySettingsChanged
+    End Sub
+
+    Private Sub OnDisplaySettingsChanged(sender As Object, e As EventArgs)
+        If _form Is Nothing OrElse _form.IsDisposed OrElse Not _form.IsHandleCreated Then Return
+        If _form.InvokeRequired Then
+            _form.BeginInvoke(New MethodInvoker(AddressOf ApplyScaleAndCenter))
+        Else
+            ApplyScaleAndCenter()
+        End If
+    End Sub
+
+    Public Sub ApplyScaleAndCenter()
         Dim screen As Screen = Screen.FromControl(_form)
         Dim workW As Integer = screen.WorkingArea.Width
         Dim workH As Integer = screen.WorkingArea.Height
@@ -144,23 +161,18 @@ Public Class NewReportTypeResponsiveManager
         targetW = Math.Max(ORIG_W, Math.Min(targetW, workW - 40))
         targetH = Math.Max(ORIG_H, Math.Min(targetH, workH - 40))
 
-        ' ── 4. Apply form and FillPanel size ─────────────────────────────────────
         _form.ClientSize = New Size(targetW, targetH)
         _form.FillPanel.Size = New Size(targetW, targetH)
         _form.FillPanel.Location = New Point(0, 0)
 
-        ' ── 5. Centre on working area ─────────────────────────────────────────────
         _form.StartPosition = FormStartPosition.Manual
         _form.Location = New Point(screen.WorkingArea.Left + (workW - targetW) \ 2,
                                screen.WorkingArea.Top + (workH - targetH) \ 2)
 
-        ' ── 6. Derive scale factors (form-relative, not screen-relative) ──────────
         _scaleX = CSng(targetW) / CSng(ORIG_W)
         _scaleY = CSng(targetH) / CSng(ORIG_H)
 
-        ' ── 7. Apply layout and hook Resize ───────────────────────────────────────
         ApplyControlLayout()
-        AddHandler _form.Resize, AddressOf OnFormResize
     End Sub
 
 
@@ -257,6 +269,7 @@ Public Class NewReportTypeResponsiveManager
     ''' </summary>
     Public Sub Cleanup()
         RemoveHandler _form.Resize, AddressOf OnFormResize
+        RemoveHandler SystemEvents.DisplaySettingsChanged, AddressOf OnDisplaySettingsChanged
     End Sub
 
 End Class

@@ -1,10 +1,10 @@
-﻿Imports MySql.Data.MySqlClient
+Imports MySql.Data.MySqlClient
 Imports System.Data
 
 ''' <summary>
 ''' Business logic for AyudaRecording_Form.
 ''' Handles loading categories, loading ayudas by category,
-''' loading qualified residents, and recording ayuda claims.
+''' loading eligible residents from ayudarecordings, and recording claims.
 ''' </summary>
 Public Class AyudaRecordingLogic
 
@@ -32,8 +32,7 @@ Public Class AyudaRecordingLogic
     End Class
 
     ''' <summary>
-    ''' Loads all resident categories.
-    ''' These are shown in cbResidentType.
+    ''' Loads all resident categories for cbResidentType.
     ''' </summary>
     Public Function GetAllCategories() As DataTable
         Dim dataTable As New DataTable()
@@ -64,7 +63,6 @@ Public Class AyudaRecordingLogic
 
     ''' <summary>
     ''' Gets the category name using CategoryId.
-    ''' Used to display the selected resident type in txtResidentType.
     ''' </summary>
     Public Function GetCategoryNameById(categoryId As Integer) As String
         Dim connection As MySqlConnection = Nothing
@@ -96,13 +94,8 @@ Public Class AyudaRecordingLogic
     End Function
 
     ''' <summary>
-    ''' Loads only available ayuda programs for the selected resident category.
-    ''' This reduces cbAyuda choices after the resident type is selected.
-    ''' Rules:
-    ''' - CategoryId must match selected resident type.
-    ''' - Ayuda must be active.
-    ''' - Ayuda must not be expired.
-    ''' - UPDATED: Removed max_slots > 0 so user can see missing residents even if full.
+    ''' Loads active ayuda programs for the selected category.
+    ''' Checks if the Ayuda's Category matches OR if any enlisted resident belongs to the category.
     ''' </summary>
     Public Function GetAyudaProgramsByCategory(categoryId As Integer) As DataTable
         Dim dataTable As New DataTable()
@@ -112,16 +105,18 @@ Public Class AyudaRecordingLogic
             connection = ConnectDB_Module.GetDatabaseConnection()
             If connection Is Nothing Then Return dataTable
 
-            ' MODIFIED: Removed "AND max_slots > 0"
             Dim query As String =
-                "SELECT AidId, program_title, source_agency, assistance_type, " &
-                "provision_details, start_date, end_date, max_slots, CategoryId, " &
-                "CONCAT(program_title, ' (Slots: ', max_slots, ')') AS DisplayText " &
-                "FROM barangayaid " &
-                "WHERE CategoryId = @CategoryId " &
-                "AND is_active = 1 " &
-                "AND end_date >= CURDATE() " &
-                "ORDER BY start_date DESC"
+                "SELECT ba.AidId, ba.program_title, ba.source_agency, ba.assistance_type, " &
+                "ba.provision_details, ba.start_date, ba.end_date, ba.max_slots, ba.CategoryId, " &
+                "GREATEST(0, ba.max_slots - IFNULL(c.claimed_cnt, 0)) AS remaining_slots, " &
+                "CONCAT(ba.program_title, ' (Remaining: ', GREATEST(0, ba.max_slots - IFNULL(c.claimed_cnt, 0)), ' / ', ba.max_slots, ')') AS DisplayText " &
+                "FROM barangayaid ba " &
+                "LEFT JOIN (SELECT AidId, COUNT(*) AS claimed_cnt FROM ayudarecordings WHERE LOWER(Status) IN ('claimed', 'received') GROUP BY AidId) c ON ba.AidId = c.AidId " &
+                "WHERE (ba.CategoryId = @CategoryId OR ba.CategoryId IS NULL) " &
+                "AND ba.is_active = 1 " &
+                "AND ba.end_date >= CURDATE() " &
+                "HAVING remaining_slots > 0 " &
+                "ORDER BY ba.start_date DESC"
 
             Using cmd As New MySqlCommand(query, connection)
                 cmd.Parameters.AddWithValue("@CategoryId", categoryId)
@@ -143,8 +138,9 @@ Public Class AyudaRecordingLogic
     End Function
 
     ''' <summary>
-    ''' Loads residents under the selected category who have not claimed the selected ayuda.
-    ''' This is called only after resident type and ayuda are both selected.
+    ''' Triggered when selecting an Ayuda in cbAyuda.
+    ''' Queries the ayudarecordings table for the selected AidId to load only
+    ''' the eligible residents who were enlisted and have not yet claimed.
     ''' </summary>
     Public Function GetResidentsByCategory(categoryId As Integer, aidId As Integer) As DataTable
         Dim dataTable As New DataTable()
@@ -154,32 +150,35 @@ Public Class AyudaRecordingLogic
             connection = ConnectDB_Module.GetDatabaseConnection()
             If connection Is Nothing Then Return dataTable
 
+            ' 1. Primary Query: Load eligible residents exclusively from ayudarecordings table
             Dim query As String =
                 "SELECT DISTINCT " &
                 "r.ResidentId, " &
-                "CONCAT(r.FirstName, ' ', r.LastName) AS FullName, " &
-                "r.ContactNumber, " &
-                "c.Category " &
-                "FROM residents r " &
-                "INNER JOIN residentcategory rc ON r.ResidentId = rc.ResidentId " &
-                "INNER JOIN categories c ON rc.CategoryId = c.CategoryId " &
-                "WHERE rc.CategoryId = @CategoryId " &
+                StreetNameLogic.SQL_RESIDENT_LN_FN_MN & " AS FullName, " &
+                "IFNULL(r.ContactNumber, 'N/A') AS ContactNumber, " &
+                "IFNULL(c.Category, 'N/A') AS Category " &
+                "FROM ayudarecordings ar " &
+                "INNER JOIN residents r ON ar.ResidentID = r.ResidentId " &
+                "LEFT JOIN residentcategory rc ON r.ResidentId = rc.ResidentId " &
+                "LEFT JOIN categories c ON rc.CategoryId = c.CategoryId " &
+                "WHERE ar.AidId = @AidId " &
+                "AND ar.Status = 'Enlisted' " & ' Strictly only eligible/enlisted residents
+                "AND (rc.CategoryId = @CategoryId OR @CategoryId <= 0) " & ' Ensure it matches the selected resident type
                 "AND IFNULL(r.Is_Archived, 0) = 0 " &
-                "AND NOT EXISTS ( " &
-                "    SELECT 1 FROM residentaid ra " &
-                "    WHERE ra.ResidentId = r.ResidentId " &
-                "    AND ra.AidId = @AidId " &
-                ") " &
-                "ORDER BY r.FirstName, r.LastName"
+                "AND IFNULL(r.ResidentStatus, 'Active') = 'Active' " &
+                "ORDER BY r.LastName, r.FirstName, r.MiddleName"
 
             Using cmd As New MySqlCommand(query, connection)
-                cmd.Parameters.AddWithValue("@CategoryId", categoryId)
                 cmd.Parameters.AddWithValue("@AidId", aidId)
+                cmd.Parameters.AddWithValue("@CategoryId", categoryId)
 
                 Using adapter As New MySqlDataAdapter(cmd)
                     adapter.Fill(dataTable)
                 End Using
             End Using
+
+            ' The fallback query for legacy ayudas was removed as per user request to only
+            ' load residents specifically enlisted for this Ayuda in the ayudarecordings table.
 
         Catch ex As Exception
             Debug.WriteLine("GetResidentsByCategory Error: " & ex.Message)
@@ -194,7 +193,6 @@ Public Class AyudaRecordingLogic
 
     ''' <summary>
     ''' Gets provision details from the selected ayuda.
-    ''' This is shown in txtQuantity.
     ''' </summary>
     Public Function GetAyudaProvisionDetails(aidId As Integer) As String
         Dim connection As MySqlConnection = Nothing
@@ -227,12 +225,6 @@ Public Class AyudaRecordingLogic
 
     ''' <summary>
     ''' Extracts a numeric quantity from provision details.
-    ''' Handles comma-formatted values like "5,000 pesos" correctly.
-    ''' Examples:
-    ''' "5,000 pesos" = 5000
-    ''' "5000 pesos" = 5000
-    ''' "10kg Rice" = 10
-    ''' "Food Pack" = 1
     ''' </summary>
     Public Function ExtractQuantityFromProvisionDetails(provisionDetails As String) As Integer
         Try
@@ -263,9 +255,8 @@ Public Class AyudaRecordingLogic
         End Try
     End Function
 
-
     ''' <summary>
-    ''' Checks if resident already claimed the selected ayuda.
+    ''' Checks if resident already claimed the selected ayuda in residentaid.
     ''' </summary>
     Public Function HasResidentClaimedAyuda(residentId As Integer, aidId As Integer) As Boolean
         Dim connection As MySqlConnection = Nothing
@@ -291,17 +282,19 @@ Public Class AyudaRecordingLogic
                 connection.Close()
             End If
         End Try
-
     End Function
 
     ''' <summary>
     ''' Records a resident's ayuda claim.
-    ''' Uses a secure transaction to update slots and record the claim simultaneously.
+    ''' Inserts into residentaid (with ProcessedBy), updates ayudarecordings status to 'Claimed',
+    ''' and decrements remaining slots.
     ''' </summary>
     Public Function RecordResidentAidClaim(data As ResidentRecordingData) As RecordingResult
         Dim result As New RecordingResult()
         Dim connection As MySqlConnection = Nothing
         Dim transaction As MySqlTransaction = Nothing
+        Dim lockName As String = "brgy_ayuda_claim_" & data.AidId
+        Dim lockAcquired As Boolean = False
 
         Try
             If data.ResidentId <= 0 Then
@@ -323,48 +316,77 @@ Public Class AyudaRecordingLogic
                 Return result
             End If
 
+            lockAcquired = ConnectDB_Module.AcquireNamedLock(connection, lockName, 10)
+            If Not lockAcquired Then
+                result.Message = "Server is busy processing another claim for this ayuda. Please try again."
+                result.ErrorCode = 3
+                Return result
+            End If
+
             transaction = connection.BeginTransaction()
+
+            ' Lock the barangayaid row and verify remaining slots without mutating max_slots
+            Dim totalSlots As Integer = 0
+            Dim isAidActive As Boolean = False
+            Dim aidEndDate As Date = Date.MinValue
+            Using aidCmd As New MySqlCommand(
+                    "SELECT max_slots, is_active, end_date FROM barangayaid WHERE AidId = @AidId FOR UPDATE",
+                    connection, transaction)
+                aidCmd.Parameters.AddWithValue("@AidId", data.AidId)
+                Using rdr = aidCmd.ExecuteReader()
+                    If rdr.Read() Then
+                        totalSlots = If(IsDBNull(rdr("max_slots")), 0, Convert.ToInt32(rdr("max_slots")))
+                        isAidActive = (Not IsDBNull(rdr("is_active")) AndAlso Convert.ToBoolean(rdr("is_active")))
+                        aidEndDate = If(IsDBNull(rdr("end_date")), Date.MinValue, Convert.ToDateTime(rdr("end_date")).Date)
+                    End If
+                End Using
+            End Using
+
+            Dim claimedCount As Integer = 0
+            Using cntCmd As New MySqlCommand(
+                    "SELECT COUNT(*) FROM ayudarecordings WHERE AidId = @AidId AND LOWER(Status) IN ('claimed', 'received') FOR UPDATE",
+                    connection, transaction)
+                cntCmd.Parameters.AddWithValue("@AidId", data.AidId)
+                claimedCount = Convert.ToInt32(cntCmd.ExecuteScalar())
+            End Using
+
+            If Not isAidActive OrElse aidEndDate < DateTime.Today OrElse totalSlots <= 0 OrElse claimedCount >= totalSlots Then
+                transaction.Rollback()
+                result.Message = "This ayuda is no longer available. All slots may have already been claimed or the program expired."
+                result.ErrorCode = 4
+                Return result
+            End If
 
             If HasResidentClaimedAyudaInTransaction(data.ResidentId, data.AidId, connection, transaction) Then
                 transaction.Rollback()
-                result.Message = "This resident has already claimed this ayuda."
+                result.Message = "This resident has already claimed this ayuda (possibly recorded on another PC)."
                 result.ErrorCode = 2
                 Return result
             End If
 
-            If Not IsResidentQualifiedForAyuda(data.ResidentId, data.AidId, connection, transaction) Then
+            ' Lock and transition the resident's Enlisted row to Claimed atomically
+            Dim enlistedUpdated As Integer = 0
+            Using recCmd As New MySqlCommand(
+                    "UPDATE ayudarecordings SET Status = 'Claimed', ProcessedBy = @ProcessedBy, ProcessedDate = NOW() " &
+                    "WHERE AidId = @AidId AND ResidentID = @ResidentId AND Status = 'Enlisted'",
+                    connection, transaction)
+                recCmd.Parameters.AddWithValue("@AidId", data.AidId)
+                recCmd.Parameters.AddWithValue("@ResidentId", data.ResidentId)
+                recCmd.Parameters.AddWithValue("@ProcessedBy", If(LogInForm.CurrentUserID > 0, CObj(LogInForm.CurrentUserID), DBNull.Value))
+                enlistedUpdated = recCmd.ExecuteNonQuery()
+            End Using
+
+            If enlistedUpdated = 0 Then
                 transaction.Rollback()
-                result.Message = "This resident is not qualified for the selected ayuda category."
+                result.Message = "This resident is either not enlisted or was already claimed by another user."
                 result.ErrorCode = 5
                 Return result
             End If
 
-            ' Decrease slots only if the ayuda is still valid.
-            ' If rowsAffected is 0, it means max slots reached, expired, inactive, or invalid ayuda.
-            Dim updateQuery As String =
-                "UPDATE barangayaid " &
-                "SET max_slots = max_slots - 1 " &
-                "WHERE AidId = @AidId " &
-                "AND max_slots > 0 " &
-                "AND is_active = 1 " &
-                "AND end_date >= CURDATE()"
-
-            Using updateCmd As New MySqlCommand(updateQuery, connection, transaction)
-                updateCmd.Parameters.AddWithValue("@AidId", data.AidId)
-
-                Dim rowsAffected As Integer = updateCmd.ExecuteNonQuery()
-
-                If rowsAffected = 0 Then
-                    transaction.Rollback()
-                    result.Message = "This ayuda is no longer available. It may be full, expired, or inactive."
-                    result.ErrorCode = 4
-                    Return result
-                End If
-            End Using
-
+            ' Insert claim record with ProcessedBy linking to useraccounts
             Dim insertQuery As String =
-                "INSERT INTO residentaid (ResidentId, AidId, AidDate, Quantity, Description) " &
-                "VALUES (@ResidentId, @AidId, @AidDate, @Quantity, @Description)"
+                "INSERT INTO residentaid (ResidentId, AidId, AidDate, Quantity, Description, ProcessedBy) " &
+                "VALUES (@ResidentId, @AidId, @AidDate, @Quantity, @Description, @ProcessedBy)"
 
             Using insertCmd As New MySqlCommand(insertQuery, connection, transaction)
                 insertCmd.Parameters.AddWithValue("@ResidentId", data.ResidentId)
@@ -372,10 +394,19 @@ Public Class AyudaRecordingLogic
                 insertCmd.Parameters.AddWithValue("@AidDate", DateTime.Now)
                 insertCmd.Parameters.AddWithValue("@Quantity", data.Quantity)
                 insertCmd.Parameters.AddWithValue("@Description", If(String.IsNullOrWhiteSpace(data.Description), DBNull.Value, data.Description))
+                insertCmd.Parameters.AddWithValue("@ProcessedBy", If(LogInForm.CurrentUserID > 0, CObj(LogInForm.CurrentUserID), DBNull.Value))
 
                 insertCmd.ExecuteNonQuery()
                 result.RecordId = CInt(insertCmd.LastInsertedId)
             End Using
+
+            ' Auto-deactivate only when ALL total target slots are now claimed
+            If claimedCount + 1 >= totalSlots Then
+                Using deactCmd As New MySqlCommand("UPDATE barangayaid SET is_active = 0 WHERE AidId = @AidId", connection, transaction)
+                    deactCmd.Parameters.AddWithValue("@AidId", data.AidId)
+                    deactCmd.ExecuteNonQuery()
+                End Using
+            End If
 
             LogAuditTrail(data.ResidentId, data.AidId, connection, transaction)
 
@@ -386,16 +417,17 @@ Public Class AyudaRecordingLogic
             result.ErrorCode = 0
 
         Catch ex As MySqlException
-            If transaction IsNot Nothing Then transaction.Rollback()
+            If transaction IsNot Nothing Then Try : transaction.Rollback() : Catch : End Try
             result.Message = "Database error: " & ex.Message
             result.ErrorCode = 3
             Debug.WriteLine("RecordResidentAidClaim MySQL Error: " & ex.Message)
         Catch ex As Exception
-            If transaction IsNot Nothing Then transaction.Rollback()
+            If transaction IsNot Nothing Then Try : transaction.Rollback() : Catch : End Try
             result.Message = "Error recording ayuda claim: " & ex.Message
             result.ErrorCode = 3
             Debug.WriteLine("RecordResidentAidClaim Error: " & ex.Message)
         Finally
+            If lockAcquired Then ConnectDB_Module.ReleaseNamedLock(connection, lockName)
             If connection IsNot Nothing AndAlso connection.State = ConnectionState.Open Then
                 connection.Close()
             End If
@@ -416,19 +448,21 @@ Public Class AyudaRecordingLogic
     End Function
 
     Private Function IsResidentQualifiedForAyuda(residentId As Integer, aidId As Integer, connection As MySqlConnection, transaction As MySqlTransaction) As Boolean
+        ' 1. Check if resident is listed in ayudarecordings for this AidId
         Dim query As String =
-            "SELECT COUNT(*) " &
-            "FROM residentcategory rc " &
-            "INNER JOIN barangayaid ba ON rc.CategoryId = ba.CategoryId " &
-            "WHERE rc.ResidentId = @ResidentId " &
-            "AND ba.AidId = @AidId"
+            "SELECT COUNT(*) FROM ayudarecordings WHERE ResidentID = @ResidentId AND AidId = @AidId"
 
         Using cmd As New MySqlCommand(query, connection, transaction)
             cmd.Parameters.AddWithValue("@ResidentId", residentId)
             cmd.Parameters.AddWithValue("@AidId", aidId)
 
-            Return CInt(cmd.ExecuteScalar()) > 0
+            Dim count As Integer = CInt(cmd.ExecuteScalar())
+            If count > 0 Then Return True
         End Using
+
+        ' We no longer fall back to checking residentcategory,
+        ' a resident must be explicitly enlisted in ayudarecordings.
+        Return False
     End Function
 
     Private Sub LogAuditTrail(residentId As Integer, aidId As Integer, connection As MySqlConnection, transaction As MySqlTransaction)

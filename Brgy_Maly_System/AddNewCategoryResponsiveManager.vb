@@ -1,4 +1,6 @@
-﻿Public Class AddNewCategoryResponsiveManager
+Imports Microsoft.Win32
+
+Public Class AddNewCategoryResponsiveManager
 
     ' ── reference dimensions (match designer ClientSize exactly) ───────────────
     Private Const REF_W As Integer = 470
@@ -16,6 +18,20 @@
     Public Sub Initialize()
         _form.AutoScaleMode = AutoScaleMode.None
 
+        ApplyScaleAndCenter()
+        AddHandler SystemEvents.DisplaySettingsChanged, AddressOf OnDisplaySettingsChanged
+    End Sub
+
+    Private Sub OnDisplaySettingsChanged(sender As Object, e As EventArgs)
+        If _form Is Nothing OrElse _form.IsDisposed OrElse Not _form.IsHandleCreated Then Return
+        If _form.InvokeRequired Then
+            _form.BeginInvoke(New MethodInvoker(AddressOf ApplyScaleAndCenter))
+        Else
+            ApplyScaleAndCenter()
+        End If
+    End Sub
+
+    Public Sub ApplyScaleAndCenter()
         ' ── compute scale factor ────────────────────────────────────────────────
         Dim screen As Screen = Screen.FromControl(_form)
         Dim sw As Integer = screen.WorkingArea.Width
@@ -37,7 +53,9 @@
 
         ' ── centre on screen ────────────────────────────────────────────────────
         _form.StartPosition = FormStartPosition.Manual
-        _form.Location = New Point((sw - fw) \ 2, (sh - fh) \ 2)
+        _form.Location = New Point(
+            screen.WorkingArea.Left + (sw - fw) \ 2,
+            screen.WorkingArea.Top + (sh - fh) \ 2)
 
         ScaleControls()
     End Sub
@@ -84,7 +102,7 @@
     End Sub
 
     Public Sub Cleanup()
-        ' reserved for future event handler removal if needed
+        RemoveHandler SystemEvents.DisplaySettingsChanged, AddressOf OnDisplaySettingsChanged
     End Sub
 
 End Class

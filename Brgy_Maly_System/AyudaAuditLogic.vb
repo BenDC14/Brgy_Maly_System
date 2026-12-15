@@ -1,4 +1,4 @@
-﻿Imports MySql.Data.MySqlClient
+Imports MySql.Data.MySqlClient
 Imports System.Data
 
 ''' <summary>
@@ -267,8 +267,10 @@ Public Class AyudaAuditLogic
     End Function
 
     ''' <summary>
-    ''' Get Ayuda Audit Information - Detailed log of claims
-    ''' Shows: Resident Name, Date Claimed, Quantity, Description
+    ''' Get Ayuda Audit Information - Detailed log of claims.
+    ''' Shows: Resident Name, Date Claimed, Quantity, Description, Processed By.
+    ''' Processed By = the username of the user (from useraccounts) who recorded the claim.
+    ''' residentaid.ProcessedBy (INT) is a FK to useraccounts.UserId.
     ''' </summary>
     Public Function GetAyudaAuditInformation(aidId As Integer, startDate As Date, endDate As Date) As DataTable
         Try
@@ -279,13 +281,17 @@ Public Class AyudaAuditLogic
                 connection = ConnectDB_Module.GetDatabaseConnection()
                 If connection Is Nothing Then Return dataTable
 
+                ' LEFT JOIN useraccounts so that old records with NULL ProcessedBy show "N/A"
+                ' instead of being excluded from the results.
                 Dim query As String = "SELECT " &
                                      "CONCAT(r.FirstName, ' ', r.LastName) AS 'Resident Name', " &
                                      "ra.AidDate AS 'Date Claimed', " &
                                      "ra.Quantity, " &
-                                     "ra.Description " &
+                                     "ra.Description, " &
+                                     "IFNULL(ua.Username, 'N/A') AS 'Processed By' " &
                                      "FROM residentaid ra " &
                                      "INNER JOIN residents r ON ra.ResidentId = r.ResidentId " &
+                                     "LEFT JOIN useraccounts ua ON ra.ProcessedBy = ua.UserId " &
                                      "WHERE ra.AidId = @AidId " &
                                      "AND ra.AidDate >= @StartDate " &
                                      "AND ra.AidDate <= @EndDate " &
@@ -392,6 +398,7 @@ Public Class AyudaAuditLogic
             Return ""
         End Try
     End Function
+
     ' ════════════════════════════════════════════════════════════════
     '  REPORT EXPORT — Data Transfer Types
     ' ════════════════════════════════════════════════════════════════
@@ -415,11 +422,17 @@ Public Class AyudaAuditLogic
     ''' <summary>
     ''' A plain-data snapshot of a DataGridView — headers and cell strings.
     ''' Decouples the logic layer from the WinForms DataGridView type entirely.
+    ''' TotalQuantity: when > 0, a bold TOTAL AMOUNT row is printed below the Quantity column.
+    ''' QuantityColumnIndex: zero-based index of the Quantity column in Headers.
     ''' </summary>
     Public Class GridExportData
         Public Property SectionTitle As String
         Public Property Headers As List(Of String)
         Public Property Rows As List(Of List(Of String))
+        ''' <summary>Sum of Quantity column. Set > 0 to render a Total row below the table.</summary>
+        Public Property TotalQuantity As Decimal = 0
+        ''' <summary>Zero-based index of the Quantity column in Headers. -1 = not applicable.</summary>
+        Public Property QuantityColumnIndex As Integer = -1
 
         Public Sub New(title As String)
             SectionTitle = title
@@ -447,7 +460,6 @@ Public Class AyudaAuditLogic
                                          auditTransactionGrid As GridExportData) As String
         Dim sb As New System.Text.StringBuilder()
 
-        ' ── HTML Shell ───────────────────────────────────────────────
         sb.AppendLine("<!DOCTYPE html>")
         sb.AppendLine("<html>")
         sb.AppendLine("<head>")
@@ -476,7 +488,6 @@ Public Class AyudaAuditLogic
         sb.AppendLine("</head>")
         sb.AppendLine("<body>")
 
-        ' ── Report Title ─────────────────────────────────────────────
         sb.AppendLine("  <h1>&#127807; Barangay Maly — Ayuda Audit Report</h1>")
         sb.AppendLine("  <p style=""margin-top:0; color:#555; font-size:12px;"">")
         sb.AppendLine("    Generated on: " & Format(filter.GeneratedOn, "MMMM dd, yyyy  hh:mm:ss tt"))
@@ -484,7 +495,6 @@ Public Class AyudaAuditLogic
                       System.Net.WebUtility.HtmlEncode(filter.GeneratedBy) & "</strong>")
         sb.AppendLine("  </p>")
 
-        ' ── Filter Criteria Metadata Card ────────────────────────────
         sb.AppendLine("  <div class=""meta-card"">")
         sb.AppendLine("    <table>")
         sb.AppendLine("      <tr>")
@@ -518,17 +528,14 @@ Public Class AyudaAuditLogic
         sb.AppendLine("    </table>")
         sb.AppendLine("  </div>")
 
-        ' ── Grid 1: Master Ayuda Program Metadata ────────────────────
         sb.AppendLine("  <h2>&#128203; Master Ayuda Program Metadata</h2>")
         sb.AppendLine(BuildGridHtml(ayudaInfoGrid,
                                     "No Ayuda program records found for the selected filters."))
 
-        ' ── Grid 2: Distribution Transaction Log ─────────────────────
         sb.AppendLine("  <h2>&#128200; Distribution Transaction Log</h2>")
         sb.AppendLine(BuildGridHtml(auditTransactionGrid,
                                     "No distribution transaction records found for the selected filters."))
 
-        ' ── Footer ───────────────────────────────────────────────────
         sb.AppendLine("  <div class=""footer"">")
         sb.AppendLine("    Barangay Maly Management System &mdash; Confidential Document")
         sb.AppendLine("    &nbsp;|&nbsp; Printed by: " &
@@ -544,6 +551,8 @@ Public Class AyudaAuditLogic
     ''' <summary>
     ''' Converts a GridExportData snapshot into an HTML table string.
     ''' Pure string logic — no WinForms dependency.
+    ''' If TotalQuantity > 0, appends a bold TOTAL AMOUNT row below the data rows,
+    ''' aligned under the Quantity column (QuantityColumnIndex).
     ''' </summary>
     Private Function BuildGridHtml(grid As GridExportData, emptyMessage As String) As String
         If Not grid.HasData Then
@@ -570,6 +579,27 @@ Public Class AyudaAuditLogic
             Next
             sb.AppendLine("    </tr>")
         Next
+
+        ' ── Total Amount row ──
+        If grid.TotalQuantity > 0 AndAlso grid.QuantityColumnIndex >= 0 Then
+            Dim colCount As Integer = grid.Headers.Count
+            Dim qIdx As Integer = grid.QuantityColumnIndex
+
+            sb.AppendLine("    <tr style=""background-color:#d4edda; font-weight:bold;"">")
+            If qIdx > 0 Then
+                sb.AppendLine("      <td colspan=""" & qIdx &
+                              """ style=""text-align:right; color:#2c5f2e;"">TOTAL AMOUNT:</td>")
+            End If
+            sb.AppendLine("      <td style=""color:#2c5f2e; text-align:center;"">" &
+                          System.Net.WebUtility.HtmlEncode(grid.TotalQuantity.ToString("N2")) &
+                          "</td>")
+            Dim remainingCols As Integer = colCount - qIdx - 1
+            If remainingCols > 0 Then
+                sb.AppendLine("      <td colspan=""" & remainingCols & """></td>")
+            End If
+            sb.AppendLine("    </tr>")
+        End If
+
         sb.AppendLine("    </tbody>")
         sb.AppendLine("  </table>")
 

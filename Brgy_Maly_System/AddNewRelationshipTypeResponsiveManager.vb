@@ -1,4 +1,6 @@
-﻿''' <summary>
+Imports Microsoft.Win32
+
+''' <summary>
 ''' Universal Responsive Layout Manager for AddNewRelationshipType_Form.
 '''
 ''' Resolution-agnostic design principle
@@ -145,11 +147,46 @@ Public Class AddNewRelationshipTypeResponsiveManager
         _scaleX = CSng(targetW) / CSng(ORIG_W)
         _scaleY = CSng(targetH) / CSng(ORIG_H)
 
-        ' ── 5. Position every control using the computed scale factors ────────
-        ApplyControlLayout()
+        ApplyScaleAndCenter()
 
-        ' ── 6. Hook into Resize so layout stays correct if the dialog is resized
+        ' ── 6. Hook Resize & DisplaySettingsChanged ────────────────────────────
         AddHandler _form.Resize, AddressOf OnFormResize
+        AddHandler SystemEvents.DisplaySettingsChanged, AddressOf OnDisplaySettingsChanged
+    End Sub
+
+    Private Sub OnDisplaySettingsChanged(sender As Object, e As EventArgs)
+        If _form Is Nothing OrElse _form.IsDisposed OrElse Not _form.IsHandleCreated Then Return
+        If _form.InvokeRequired Then
+            _form.BeginInvoke(New MethodInvoker(AddressOf ApplyScaleAndCenter))
+        Else
+            ApplyScaleAndCenter()
+        End If
+    End Sub
+
+    Public Sub ApplyScaleAndCenter()
+        Dim screen As Screen = Screen.FromControl(_form)
+        Dim workW As Integer = screen.WorkingArea.Width
+        Dim workH As Integer = screen.WorkingArea.Height
+
+        Dim targetW As Integer = CInt(workW * TARGET_SCREEN_FRACTION)
+        Dim targetH As Integer = CInt(targetW * (CSng(ORIG_H) / CSng(ORIG_W)))
+
+        targetW = Math.Max(ORIG_W, Math.Min(targetW, workW - 40))
+        targetH = Math.Max(ORIG_H, Math.Min(targetH, workH - 40))
+
+        _form.ClientSize = New Size(targetW, targetH)
+        _form.FillPanel.Size = New Size(targetW, targetH)
+        _form.FillPanel.Location = New Point(0, 0)
+
+        _form.StartPosition = FormStartPosition.Manual
+        _form.Location = New Point(
+            screen.WorkingArea.Left + (workW - targetW) \ 2,
+            screen.WorkingArea.Top + (workH - targetH) \ 2)
+
+        _scaleX = CSng(targetW) / CSng(ORIG_W)
+        _scaleY = CSng(targetH) / CSng(ORIG_H)
+
+        ApplyControlLayout()
     End Sub
 
     ''' <summary>
@@ -260,6 +297,7 @@ Public Class AddNewRelationshipTypeResponsiveManager
     ''' </summary>
     Public Sub Cleanup()
         RemoveHandler _form.Resize, AddressOf OnFormResize
+        RemoveHandler SystemEvents.DisplaySettingsChanged, AddressOf OnDisplaySettingsChanged
     End Sub
 
 End Class

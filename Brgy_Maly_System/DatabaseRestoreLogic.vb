@@ -1,13 +1,8 @@
-﻿Imports MySql.Data.MySqlClient
+Imports MySql.Data.MySqlClient
 Imports System.Diagnostics
 Imports System.IO
 
 Public Class DatabaseRestoreLogic
-
-    Private Const DB_HOST As String = "localhost"
-    Private Const DB_USER As String = "root"
-    Private Const DB_PASSWORD As String = ""
-    Private Const DB_NAME As String = "barangay_maly"
 
     Public Class BackupFileInfo
         Public Property BackupId As Integer
@@ -45,37 +40,37 @@ Public Class DatabaseRestoreLogic
 
     Public Function ValidateSqlFile(filePath As String) As String
         If String.IsNullOrWhiteSpace(filePath) Then
-            Return "Please select a backup SQL file."
+            Return "Please select a backup file."
         End If
 
         If Not File.Exists(filePath) Then
             Return "Selected file does not exist."
         End If
 
-        If Path.GetExtension(filePath).ToLower() <> ".sql" Then
-            Return "Invalid file type. Please select a .sql backup file only."
+        Dim ext As String = Path.GetExtension(filePath).ToLower()
+
+        If ext <> ".brgy" Then
+            Return "Invalid file type. Please select a valid .brgy backup file created by this system."
         End If
 
         Dim fileInfo As New FileInfo(filePath)
 
-        If fileInfo.Length <= 0 Then
-            Return "Selected SQL file is empty."
+        If fileInfo.Length <= 20 Then
+            Return "Selected backup file is empty or corrupted."
         End If
 
-        Dim firstText As String = ""
-
-        Using reader As New StreamReader(filePath)
-            Dim bufferLength As Integer = CInt(Math.Min(5000, fileInfo.Length))
-            Dim buffer(bufferLength - 1) As Char
-            reader.Read(buffer, 0, bufferLength)
-            firstText = New String(buffer)
+        ' Verify the BRGY magic header (first 4 bytes must be 'B','R','G','Y')
+        Dim magic() As Byte = {&H42, &H52, &H47, &H59}
+        Dim header(3) As Byte
+        Using fs As New FileStream(filePath, FileMode.Open, FileAccess.Read)
+            fs.Read(header, 0, 4)
         End Using
 
-        If Not firstText.ToLower().Contains("create database") AndAlso
-           Not firstText.ToLower().Contains("create table") AndAlso
-           Not firstText.ToLower().Contains("insert into") Then
-            Return "The selected file does not look like a valid SQL backup file."
-        End If
+        For i As Integer = 0 To 3
+            If header(i) <> magic(i) Then
+                Return "This file is not a valid system backup. It may be corrupted or from another source."
+            End If
+        Next
 
         Return ""
     End Function
@@ -91,6 +86,7 @@ Public Class DatabaseRestoreLogic
             connection = ConnectDB_Module.GetDatabaseConnection()
             If connection Is Nothing Then Return info
 
+            ' Match by file path or file name (supports .brgy extension)
             Dim query As String =
                 "SELECT BackupId, FileName, FilePath, BackupDateTime, BackupStatus " &
                 "FROM backuplogs " &
@@ -111,7 +107,7 @@ Public Class DatabaseRestoreLogic
                         info.BackupStatus = If(IsDBNull(reader("BackupStatus")), "", reader("BackupStatus").ToString())
                     Else
                         info.BackupDateTime = File.GetCreationTime(filePath).ToString("yyyy-MM-dd hh:mm tt")
-                        info.BackupStatus = "Unknown / External SQL File"
+                        info.BackupStatus = "Unknown / External Backup File"
                     End If
                 End Using
             End Using
@@ -132,7 +128,11 @@ Public Class DatabaseRestoreLogic
         result.RestoreFilePath = filePath
         result.RestoreFileName = Path.GetFileName(filePath)
 
+        ' Temp plain SQL file written during restore (deleted after)
+        Dim tempSqlPath As String = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") & ".sql")
+
         Try
+            ' Step 1: Validate the .brgy file (magic header + extension check)
             Dim validationError As String = ValidateSqlFile(filePath)
 
             If Not String.IsNullOrWhiteSpace(validationError) Then
@@ -142,23 +142,45 @@ Public Class DatabaseRestoreLogic
                 Return result
             End If
 
-            Dim backupInfo As BackupFileInfo = GetBackupFileInfo(filePath)
-            result.BackupId = backupInfo.BackupId
+            ' Step 2: Decrypt the .brgy file to plain SQL bytes
+            Dim sqlBytes As Byte() = DatabaseBackupLogic.DecryptBackupFile(filePath)
 
-            Dim mysqlPath As String = FindMySqlPath()
-
-            If String.IsNullOrWhiteSpace(mysqlPath) Then
+            If sqlBytes Is Nothing OrElse sqlBytes.Length = 0 Then
                 result.RestoreStatus = "Failed"
-                result.ErrorMessage = "mysql.exe was not found. Please install MySQL/XAMPP or add mysql.exe to PATH."
+                result.ErrorMessage = "Failed to decrypt backup file. The file may be corrupted or was not created by this system."
                 SaveRestoreLog(result.BackupId, restoredBy, result.RestoreFileName, result.RestoreFilePath, result.RestoreStatus, result.ErrorMessage)
                 Return result
             End If
 
+            ' Step 3: Write decrypted SQL to a secure temp file
+            File.WriteAllBytes(tempSqlPath, sqlBytes)
+
+            ' Step 4: Look up backup log record
+            Dim backupInfo As BackupFileInfo = GetBackupFileInfo(filePath)
+            result.BackupId = backupInfo.BackupId
+
+            ' Step 5: Find mysql.exe
+            Dim mysqlPath As String = FindMySqlPath()
+
+            If String.IsNullOrWhiteSpace(mysqlPath) Then
+                Dim cfgCheck As DbConfigSettings = DbConfigManager.LoadConfig()
+                Dim isRemote As Boolean = Not (cfgCheck.Server.Equals("localhost", StringComparison.OrdinalIgnoreCase) OrElse cfgCheck.Server = "127.0.0.1")
+                result.RestoreStatus = "Failed"
+                result.ErrorMessage = If(isRemote,
+                    "Database Restore requires mysql.exe on this PC or must be performed directly on the Server PC (" & cfgCheck.Server & ").",
+                    "mysql.exe was not found. Please install MySQL/XAMPP or add mysql.exe to PATH.")
+                SaveRestoreLog(result.BackupId, restoredBy, result.RestoreFileName, result.RestoreFilePath, result.RestoreStatus, result.ErrorMessage)
+                Return result
+            End If
+
+            ' Step 6: Run mysql.exe against the temp plain SQL
+            Dim cfg As DbConfigSettings = DbConfigManager.LoadConfig()
             Dim arguments As String =
-                "--host=" & DB_HOST & " " &
-                "--user=" & DB_USER & " " &
-                If(String.IsNullOrEmpty(DB_PASSWORD), "", "--password=" & DB_PASSWORD & " ") &
-                DB_NAME
+                "--host=""" & cfg.Server & """ " &
+                "--port=" & cfg.Port.ToString() & " " &
+                "--user=""" & cfg.Username & """ " &
+                If(String.IsNullOrEmpty(cfg.Password), "", "--password=""" & cfg.Password & """ ") &
+                """" & cfg.Database & """"
 
             Dim processInfo As New ProcessStartInfo()
             processInfo.FileName = mysqlPath
@@ -170,7 +192,7 @@ Public Class DatabaseRestoreLogic
             processInfo.RedirectStandardOutput = True
 
             Using process As Process = Process.Start(processInfo)
-                Dim sqlText As String = File.ReadAllText(filePath)
+                Dim sqlText As String = System.Text.Encoding.UTF8.GetString(sqlBytes)
                 process.StandardInput.WriteLine(sqlText)
                 process.StandardInput.Close()
 
@@ -195,6 +217,12 @@ Public Class DatabaseRestoreLogic
             result.RestoreStatus = "Failed"
             result.ErrorMessage = ex.Message
             SaveRestoreLog(result.BackupId, restoredBy, result.RestoreFileName, result.RestoreFilePath, result.RestoreStatus, result.ErrorMessage)
+        Finally
+            ' Step 7: Always delete the temp plain SQL — never leave it on disk
+            Try
+                If File.Exists(tempSqlPath) Then File.Delete(tempSqlPath)
+            Catch
+            End Try
         End Try
 
         Return result
@@ -202,18 +230,28 @@ Public Class DatabaseRestoreLogic
 
     Private Function FindMySqlPath() As String
         Dim commonPaths As String() = {
+            Path.Combine(Application.StartupPath, "mysql.exe"),
             "C:\xampp\mysql\bin\mysql.exe",
             "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe",
             "C:\Program Files\MySQL\MySQL Server 5.7\bin\mysql.exe"
         }
 
-        For Each path As String In commonPaths
-            If File.Exists(path) Then
-                Return path
-            End If
+        For Each p As String In commonPaths
+            If File.Exists(p) Then Return p
         Next
 
-        Return "mysql.exe"
+        Dim pathEnv As String = Environment.GetEnvironmentVariable("PATH")
+        If Not String.IsNullOrWhiteSpace(pathEnv) Then
+            For Each dirPath As String In pathEnv.Split(Path.PathSeparator)
+                Try
+                    Dim candidate As String = Path.Combine(dirPath.Trim(), "mysql.exe")
+                    If File.Exists(candidate) Then Return candidate
+                Catch
+                End Try
+            Next
+        End If
+
+        Return ""
     End Function
 
     Public Function SaveRestoreLog(backupId As Integer, restoredBy As Integer, restoreFileName As String, restoreFilePath As String, restoreStatus As String, errorMessage As String) As Boolean

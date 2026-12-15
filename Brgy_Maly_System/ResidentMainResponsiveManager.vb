@@ -1,4 +1,4 @@
-﻿Imports System.Drawing.Drawing2D
+Imports System.Drawing.Drawing2D
 Imports Microsoft.Win32
 
 ''' <summary>
@@ -103,11 +103,17 @@ Public Class ResidentMainResponsiveManager
         ' === ADD NEW RESIDENT BUTTON ===
         PositionAddNewResidentButton(panelWidth, panelHeight, scaleFactor)
 
+        ' === IMPORT RESIDENTS BUTTON ===
+        PositionImportResidentsButton(panelWidth, panelHeight, scaleFactor)
+
+        ' === PILL TABS (ACTIVE / ARCHIVED) ===
+        PositionPillTabs(panelWidth, panelHeight, scaleFactor)
+
         ' === SEARCH SECTION ===
         PositionSearchSection(panelWidth, panelHeight, scaleFactor)
 
         ' === DATA GRID VIEW ===
-        PositionDataGridView(panelWidth, panelHeight)
+        PositionDataGridView(panelWidth, panelHeight, scaleFactor)
 
     End Sub
 
@@ -121,16 +127,53 @@ Public Class ResidentMainResponsiveManager
         _form.ResidentInfolbl.Font = New Font("Arial", 20.25F * scaleFactor, FontStyle.Bold)
     End Sub
 
-    ''' <summary>
-    ''' Position "Add New Resident" button
-    ''' </summary>
     Private Sub PositionAddNewResidentButton(panelWidth As Integer, panelHeight As Integer, scaleFactor As Single)
-        ' Designer: Location(40, 103), Size(204, 45)
-        _form.btnAddNewResident.Location = New Point(CInt(panelWidth * 0.024), CInt(panelHeight * 0.103))
-        _form.btnAddNewResident.Size = New Size(CInt(panelWidth * 0.12), CInt(panelHeight * 0.045))
+        _form.btnAddNewResident.Location = New Point(CInt(panelWidth * 0.015), CInt(panelHeight * 0.103))
+        _form.btnAddNewResident.Size = New Size(CInt(panelWidth * 0.115), CInt(panelHeight * 0.045))
         _form.btnAddNewResident.Anchor = AnchorStyles.Top Or AnchorStyles.Left
-        _form.btnAddNewResident.Font = New Font("Arial Narrow", 14.25F * scaleFactor, FontStyle.Bold Or FontStyle.Italic)
+        _form.btnAddNewResident.Font = New Font("Arial Narrow", 13.0F * scaleFactor, FontStyle.Bold Or FontStyle.Italic)
         _form.btnAddNewResident.Cursor = Cursors.Hand
+    End Sub
+
+    Private Sub PositionImportResidentsButton(panelWidth As Integer, panelHeight As Integer, scaleFactor As Single)
+        _form.BtnImportResidents.Location = New Point(CInt(panelWidth * 0.138), CInt(panelHeight * 0.103))
+        _form.BtnImportResidents.Size = New Size(CInt(panelWidth * 0.115), CInt(panelHeight * 0.045))
+        _form.BtnImportResidents.Anchor = AnchorStyles.Top Or AnchorStyles.Left
+        _form.BtnImportResidents.Font = New Font("Arial Narrow", 13.0F * scaleFactor, FontStyle.Bold Or FontStyle.Italic)
+        _form.BtnImportResidents.Cursor = Cursors.Hand
+    End Sub
+
+    Public Sub ReflowPillTabs()
+        Dim panelWidth As Integer = _form.ClientSize.Width
+        Dim panelHeight As Integer = _form.ClientSize.Height
+        If panelWidth < 100 OrElse panelHeight < 100 Then Return
+        Dim sf As Single = Math.Min(CSng(panelWidth) / ORIGINAL_WIDTH, CSng(panelHeight) / ORIGINAL_HEIGHT)
+        PositionPillTabs(panelWidth, panelHeight, sf)
+    End Sub
+
+    Private Sub PositionPillTabs(panelWidth As Integer, panelHeight As Integer, scaleFactor As Single)
+        Dim tabY As Integer = CInt(panelHeight * 0.158)
+        Dim tabH As Integer = Math.Max(36, CInt(panelHeight * 0.044))
+        Dim tabFont As New Font("Arial", Math.Max(10.0F, 12.5F * scaleFactor), FontStyle.Bold)
+        Dim gap As Integer = Math.Max(8, CInt(panelWidth * 0.007))
+
+        Dim tabs As Button() = {_form.btnActiveTab, _form.btnInactiveTab, _form.btnDeceasedTab, _form.btnArchivedTab}
+        Dim minWidths As Integer() = {185, 130, 135, 130}
+        Dim curX As Integer = CInt(panelWidth * 0.015)
+
+        For i As Integer = 0 To tabs.Length - 1
+            Dim b = tabs(i)
+            b.Tag = "KeepFont"
+            b.Font = tabFont
+            b.AutoEllipsis = False
+            Dim textW As Integer = TextRenderer.MeasureText(If(b.Text, ""), tabFont).Width
+            Dim targetW As Integer = Math.Max(minWidths(i), textW + 28)
+            b.Location = New Point(curX, tabY)
+            b.Size = New Size(targetW, tabH)
+            b.Anchor = AnchorStyles.Top Or AnchorStyles.Left
+            b.Cursor = Cursors.Hand
+            curX += targetW + gap
+        Next
     End Sub
 
     ''' <summary>
@@ -157,13 +200,21 @@ Public Class ResidentMainResponsiveManager
     End Sub
 
     ''' <summary>
-    ''' Position DataGridView for residents
+    ''' Position DataGridView and pagination bar for residents
     ''' </summary>
-    Private Sub PositionDataGridView(panelWidth As Integer, panelHeight As Integer)
-        ' Designer: Location(12, 162), Size(1676, 766)
-        _form.dgvResidents.Location = New Point(CInt(panelWidth * 0.007), CInt(panelHeight * 0.161))
-        _form.dgvResidents.Size = New Size(CInt(panelWidth * 0.986), CInt(panelHeight * 0.763))
+    Private Sub PositionDataGridView(panelWidth As Integer, panelHeight As Integer, scaleFactor As Single)
+        Dim dgvTop As Integer = CInt(panelHeight * 0.212)
+        Dim pagH As Integer = Math.Max(40, CInt(panelHeight * 0.044))
+        Dim dgvHeight As Integer = Math.Max(180, panelHeight - dgvTop - pagH - 20)
+
+        _form.dgvResidents.Location = New Point(CInt(panelWidth * 0.007), dgvTop)
+        _form.dgvResidents.Size = New Size(CInt(panelWidth * 0.986), dgvHeight)
         _form.dgvResidents.Anchor = AnchorStyles.Top Or AnchorStyles.Bottom Or AnchorStyles.Left Or AnchorStyles.Right
+
+        DataGridViewHelper.LayoutPaginationBar(
+            _form.pnlPagination, _form.lblShowingInfo, _form.lblPageSize, _form.cbPageSize,
+            _form.btnFirstPage, _form.btnPrevPage, _form.lblPageInfo, _form.btnNextPage, _form.btnLastPage,
+            _form.dgvResidents, panelHeight, scaleFactor)
     End Sub
 
     ''' <summary>

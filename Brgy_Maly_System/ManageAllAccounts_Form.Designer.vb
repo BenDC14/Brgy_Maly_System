@@ -23,6 +23,9 @@ Partial Class ManageAllAccounts_Form
     <System.Diagnostics.DebuggerStepThrough()> _
     Private Sub InitializeComponent()
         Me.FillPanel = New System.Windows.Forms.Panel()
+        Me.Generate = New System.Windows.Forms.PictureBox()
+        Me.txtSecCode = New System.Windows.Forms.TextBox()
+        Me.lblSecCode = New System.Windows.Forms.Label()
         Me.dgvFormsToAccess = New System.Windows.Forms.DataGridView()
         Me.btnArchieve = New System.Windows.Forms.Button()
         Me.btnEdit = New System.Windows.Forms.Button()
@@ -42,7 +45,11 @@ Partial Class ManageAllAccounts_Form
         Me.BtnSearch = New System.Windows.Forms.Button()
         Me.txtSearch = New System.Windows.Forms.TextBox()
         Me.AccountManagementLbl = New System.Windows.Forms.Label()
+        Me.lblCaptain = New System.Windows.Forms.Label()
+        Me.cbYes = New System.Windows.Forms.CheckBox()
+        Me.cbNo = New System.Windows.Forms.CheckBox()
         Me.FillPanel.SuspendLayout()
+        CType(Me.Generate, System.ComponentModel.ISupportInitialize).BeginInit()
         CType(Me.dgvFormsToAccess, System.ComponentModel.ISupportInitialize).BeginInit()
         CType(Me.dgvAccounts, System.ComponentModel.ISupportInitialize).BeginInit()
         Me.SuspendLayout()
@@ -50,6 +57,12 @@ Partial Class ManageAllAccounts_Form
         'FillPanel
         '
         Me.FillPanel.BackColor = System.Drawing.Color.Transparent
+        Me.FillPanel.Controls.Add(Me.cbNo)
+        Me.FillPanel.Controls.Add(Me.cbYes)
+        Me.FillPanel.Controls.Add(Me.lblCaptain)
+        Me.FillPanel.Controls.Add(Me.Generate)
+        Me.FillPanel.Controls.Add(Me.txtSecCode)
+        Me.FillPanel.Controls.Add(Me.lblSecCode)
         Me.FillPanel.Controls.Add(Me.dgvFormsToAccess)
         Me.FillPanel.Controls.Add(Me.btnArchieve)
         Me.FillPanel.Controls.Add(Me.btnEdit)
@@ -75,13 +88,44 @@ Partial Class ManageAllAccounts_Form
         Me.FillPanel.Size = New System.Drawing.Size(1700, 1004)
         Me.FillPanel.TabIndex = 0
         '
+        'Generate
+        '
+        Me.Generate.Anchor = System.Windows.Forms.AnchorStyles.None
+        Me.Generate.Image = Global.Brgy_Maly_System.My.Resources.Resources.security_generate
+        Me.Generate.Location = New System.Drawing.Point(1415, 627)
+        Me.Generate.Name = "Generate"
+        Me.Generate.Size = New System.Drawing.Size(30, 32)
+        Me.Generate.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage
+        Me.Generate.TabIndex = 35
+        Me.Generate.TabStop = False
+        '
+        'txtSecCode
+        '
+        Me.txtSecCode.BackColor = System.Drawing.Color.FromArgb(CType(CType(237, Byte), Integer), CType(CType(237, Byte), Integer), CType(CType(237, Byte), Integer))
+        Me.txtSecCode.Font = New System.Drawing.Font("Arial", 15.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.txtSecCode.Location = New System.Drawing.Point(833, 627)
+        Me.txtSecCode.Name = "txtSecCode"
+        Me.txtSecCode.PasswordChar = Global.Microsoft.VisualBasic.ChrW(42)
+        Me.txtSecCode.Size = New System.Drawing.Size(612, 32)
+        Me.txtSecCode.TabIndex = 15
+        '
+        'lblSecCode
+        '
+        Me.lblSecCode.AutoSize = True
+        Me.lblSecCode.Font = New System.Drawing.Font("Arial", 14.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.lblSecCode.Location = New System.Drawing.Point(829, 602)
+        Me.lblSecCode.Name = "lblSecCode"
+        Me.lblSecCode.Size = New System.Drawing.Size(141, 22)
+        Me.lblSecCode.TabIndex = 14
+        Me.lblSecCode.Text = "Security Code"
+        '
         'dgvFormsToAccess
         '
         Me.dgvFormsToAccess.BackgroundColor = System.Drawing.Color.FromArgb(CType(CType(181, Byte), Integer), CType(CType(255, Byte), Integer), CType(CType(124, Byte), Integer))
         Me.dgvFormsToAccess.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize
-        Me.dgvFormsToAccess.Location = New System.Drawing.Point(57, 688)
+        Me.dgvFormsToAccess.Location = New System.Drawing.Point(57, 724)
         Me.dgvFormsToAccess.Name = "dgvFormsToAccess"
-        Me.dgvFormsToAccess.Size = New System.Drawing.Size(1583, 270)
+        Me.dgvFormsToAccess.Size = New System.Drawing.Size(1583, 268)
         Me.dgvFormsToAccess.TabIndex = 13
         '
         'btnArchieve
@@ -142,7 +186,7 @@ Partial Class ManageAllAccounts_Form
         Me.cbRole.Items.AddRange(New Object() {"Super Admin", "Admin"})
         Me.cbRole.Location = New System.Drawing.Point(57, 624)
         Me.cbRole.Name = "cbRole"
-        Me.cbRole.Size = New System.Drawing.Size(1388, 35)
+        Me.cbRole.Size = New System.Drawing.Size(612, 35)
         Me.cbRole.TabIndex = 9
         '
         'txtPass
@@ -273,6 +317,40 @@ Partial Class ManageAllAccounts_Form
         Me.AccountManagementLbl.TabIndex = 0
         Me.AccountManagementLbl.Text = "Account Management"
         '
+        'lblCaptain
+        '
+        Me.lblCaptain.AutoSize = True
+        Me.lblCaptain.Font = New System.Drawing.Font("Arial", 14.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.lblCaptain.Location = New System.Drawing.Point(57, 672)
+        Me.lblCaptain.Name = "lblCaptain"
+        Me.lblCaptain.Size = New System.Drawing.Size(81, 22)
+        Me.lblCaptain.TabIndex = 0
+        Me.lblCaptain.Text = "Captain"
+        '
+        'cbYes
+        '
+        Me.cbYes.AutoSize = True
+        Me.cbYes.BackColor = System.Drawing.Color.Transparent
+        Me.cbYes.Font = New System.Drawing.Font("Arial", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.cbYes.Location = New System.Drawing.Point(164, 696)
+        Me.cbYes.Name = "cbYes"
+        Me.cbYes.Size = New System.Drawing.Size(52, 22)
+        Me.cbYes.TabIndex = 16
+        Me.cbYes.Text = "Yes"
+        Me.cbYes.UseVisualStyleBackColor = False
+        '
+        'cbNo
+        '
+        Me.cbNo.AutoSize = True
+        Me.cbNo.BackColor = System.Drawing.Color.Transparent
+        Me.cbNo.Font = New System.Drawing.Font("Arial", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.cbNo.Location = New System.Drawing.Point(287, 696)
+        Me.cbNo.Name = "cbNo"
+        Me.cbNo.Size = New System.Drawing.Size(47, 22)
+        Me.cbNo.TabIndex = 17
+        Me.cbNo.Text = "No"
+        Me.cbNo.UseVisualStyleBackColor = False
+        '
         'ManageAllAccounts_Form
         '
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None
@@ -286,6 +364,7 @@ Partial Class ManageAllAccounts_Form
         Me.Text = " "
         Me.FillPanel.ResumeLayout(False)
         Me.FillPanel.PerformLayout()
+        CType(Me.Generate, System.ComponentModel.ISupportInitialize).EndInit()
         CType(Me.dgvFormsToAccess, System.ComponentModel.ISupportInitialize).EndInit()
         CType(Me.dgvAccounts, System.ComponentModel.ISupportInitialize).EndInit()
         Me.ResumeLayout(False)
@@ -312,4 +391,10 @@ Partial Class ManageAllAccounts_Form
     Friend WithEvents btnAdd As Button
     Friend WithEvents btnArchieve As Button
     Friend WithEvents dgvFormsToAccess As DataGridView
+    Friend WithEvents txtSecCode As TextBox
+    Friend WithEvents lblSecCode As Label
+    Friend WithEvents Generate As PictureBox
+    Friend WithEvents cbNo As CheckBox
+    Friend WithEvents cbYes As CheckBox
+    Friend WithEvents lblCaptain As Label
 End Class

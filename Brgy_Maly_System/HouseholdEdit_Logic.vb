@@ -1,4 +1,4 @@
-﻿Imports MySql.Data.MySqlClient
+Imports MySql.Data.MySqlClient
 Imports System.Data
 
 Public Class HouseholdEdit_Logic
@@ -17,19 +17,13 @@ Public Class HouseholdEdit_Logic
 
     Public Class HouseholdAddressData
         Public Property HouseholdID As Integer
-        Public Property HouseholdNumber As String
         Public Property AddressID As Integer
+        Public Property StreetName As String
         Public Property HouseNumber As String
         Public Property BlockNumber As String
         Public Property LotNumber As String
+        Public Property PhaseNumber As String
         Public Property AreaNumber As String
-        Public Property StreetName As String
-        Public Property Village As String
-        Public Property Subdivision As String
-        Public Property Compound As String
-        Public Property Barangay As String
-        Public Property Municipality As String
-        Public Property Province As String
     End Class
 
     Public Function GetHouseholdById(householdId As Integer) As HouseholdAddressData
@@ -41,10 +35,8 @@ Public Class HouseholdEdit_Logic
             If connection Is Nothing Then Return data
 
             Dim query As String =
-                "SELECT h.HouseholdID, h.HouseholdNumber, a.AddressID, " &
-                "a.HouseNumber, a.BlockNumber, a.LotNumber, a.AreaNumber, " &
-                "a.StreetName, a.Village, a.Subdivision, a.Compound, " &
-                "a.Barangay, a.Municipality, a.Province " &
+                "SELECT h.HouseholdID, a.AddressID, a.StreetName, " &
+                "a.HouseNumber, a.BlockNumber, a.LotNumber, a.PhaseNumber, a.AreaNumber " &
                 "FROM household h " &
                 "INNER JOIN address a ON h.AddressID = a.AddressID " &
                 "WHERE h.HouseholdID = @HouseholdID LIMIT 1"
@@ -55,19 +47,13 @@ Public Class HouseholdEdit_Logic
                 Using reader As MySqlDataReader = cmd.ExecuteReader()
                     If reader.Read() Then
                         data.HouseholdID = SafeInt(reader("HouseholdID"))
-                        data.HouseholdNumber = SafeString(reader("HouseholdNumber"))
                         data.AddressID = SafeInt(reader("AddressID"))
+                        data.StreetName = SafeString(reader("StreetName"))
                         data.HouseNumber = SafeString(reader("HouseNumber"))
                         data.BlockNumber = SafeString(reader("BlockNumber"))
                         data.LotNumber = SafeString(reader("LotNumber"))
+                        data.PhaseNumber = SafeString(reader("PhaseNumber"))
                         data.AreaNumber = SafeString(reader("AreaNumber"))
-                        data.StreetName = SafeString(reader("StreetName"))
-                        data.Village = SafeString(reader("Village"))
-                        data.Subdivision = SafeString(reader("Subdivision"))
-                        data.Compound = SafeString(reader("Compound"))
-                        data.Barangay = SafeString(reader("Barangay"))
-                        data.Municipality = SafeString(reader("Municipality"))
-                        data.Province = SafeString(reader("Province"))
                     End If
                 End Using
             End Using
@@ -94,9 +80,8 @@ Public Class HouseholdEdit_Logic
             Dim query As String =
                 "SELECT r.ResidentId, " &
                 "CONCAT(r.FirstName, ' ', IFNULL(NULLIF(r.MiddleName, ''), ''), ' ', r.LastName) AS FullName, " &
-                "r.FirstName, r.MiddleName, r.LastName, r.Sex, r.CivilStatus, r.ContactNumber, h.HouseholdNumber " &
+                "r.FirstName, r.MiddleName, r.LastName, r.Sex, r.CivilStatus, r.ContactNumber " &
                 "FROM residents r " &
-                "INNER JOIN household h ON r.HouseholdId = h.HouseholdID " &
                 "WHERE r.HouseholdId = @HouseholdID " &
                 "AND (r.Is_Archived = 0 OR r.Is_Archived IS NULL) " &
                 "AND (" &
@@ -151,9 +136,8 @@ Public Class HouseholdEdit_Logic
             Dim query As String =
                 "SELECT r.ResidentId, " &
                 "CONCAT(r.FirstName, ' ', IFNULL(NULLIF(r.MiddleName, ''), ''), ' ', r.LastName) AS FullName, " &
-                "r.FirstName, r.MiddleName, r.LastName, r.Sex, r.CivilStatus, r.ContactNumber, h.HouseholdNumber " &
+                "r.FirstName, r.MiddleName, r.LastName, r.Sex, r.CivilStatus, r.ContactNumber " &
                 "FROM residents r " &
-                "INNER JOIN household h ON r.HouseholdId = h.HouseholdID " &
                 "WHERE r.HouseholdId = @HouseholdID " &
                 "AND (r.Is_Archived = 0 OR r.Is_Archived IS NULL) " &
                 "AND NOT EXISTS (" &
@@ -213,20 +197,8 @@ Public Class HouseholdEdit_Logic
                 Return result
             End If
 
-            If String.IsNullOrWhiteSpace(data.Barangay) Then
-                result.Message = "Barangay is required."
-                result.ErrorCode = 1
-                Return result
-            End If
-
-            If String.IsNullOrWhiteSpace(data.Municipality) Then
-                result.Message = "Municipality is required."
-                result.ErrorCode = 1
-                Return result
-            End If
-
-            If String.IsNullOrWhiteSpace(data.Province) Then
-                result.Message = "Province is required."
+            If String.IsNullOrWhiteSpace(data.StreetName) Then
+                result.Message = "Street Name is required."
                 result.ErrorCode = 1
                 Return result
             End If
@@ -240,46 +212,29 @@ Public Class HouseholdEdit_Logic
 
             transaction = connection.BeginTransaction()
 
+            Dim canonicalStreet As String = StreetNameLogic.EnsureStreetNameExists(data.StreetName, connection, transaction)
+
             Dim query As String =
                 "UPDATE address SET " &
+                "StreetName = @StreetName, " &
                 "HouseNumber = @HouseNumber, " &
                 "BlockNumber = @BlockNumber, " &
                 "LotNumber = @LotNumber, " &
-                "AreaNumber = @AreaNumber, " &
-                "StreetName = @StreetName, " &
-                "Village = @Village, " &
-                "Subdivision = @Subdivision, " &
-                "Compound = @Compound, " &
-                "Barangay = @Barangay, " &
-                "Municipality = @Municipality, " &
-                "Province = @Province " &
+                "PhaseNumber = @PhaseNumber, " &
+                "AreaNumber = @AreaNumber " &
                 "WHERE AddressID = @AddressID"
 
             Using cmd As New MySqlCommand(query, connection, transaction)
+                cmd.Parameters.AddWithValue("@StreetName", canonicalStreet)
                 cmd.Parameters.AddWithValue("@HouseNumber", DbValue(data.HouseNumber))
                 cmd.Parameters.AddWithValue("@BlockNumber", DbValue(data.BlockNumber))
                 cmd.Parameters.AddWithValue("@LotNumber", DbValue(data.LotNumber))
+                cmd.Parameters.AddWithValue("@PhaseNumber", DbValue(data.PhaseNumber))
                 cmd.Parameters.AddWithValue("@AreaNumber", DbValue(data.AreaNumber))
-                cmd.Parameters.AddWithValue("@StreetName", DbValue(data.StreetName))
-                cmd.Parameters.AddWithValue("@Village", DbValue(data.Village))
-                cmd.Parameters.AddWithValue("@Subdivision", DbValue(data.Subdivision))
-                cmd.Parameters.AddWithValue("@Compound", DbValue(data.Compound))
-                cmd.Parameters.AddWithValue("@Barangay", data.Barangay.Trim())
-                cmd.Parameters.AddWithValue("@Municipality", data.Municipality.Trim())
-                cmd.Parameters.AddWithValue("@Province", data.Province.Trim())
                 cmd.Parameters.AddWithValue("@AddressID", data.AddressID)
-
-                Dim rowsAffected As Integer = cmd.ExecuteNonQuery()
-
-                If rowsAffected <= 0 Then
-                    transaction.Rollback()
-                    result.Message = "No address record was updated."
-                    result.ErrorCode = 1
-                    Return result
-                End If
+                cmd.ExecuteNonQuery()
             End Using
 
-            ' === LOG AUDIT TRAIL ===
             GlobalAuditLogger.Log("HouseholdEdit_Form", "UPDATE ADDRESS",
                     LogInForm.CurrentUsername & " updated household address details (Household ID: " & data.HouseholdID & ")",
                     connection, transaction)
@@ -319,7 +274,6 @@ Public Class HouseholdEdit_Logic
         If String.IsNullOrWhiteSpace(value) Then
             Return DBNull.Value
         End If
-
         Return value.Trim()
     End Function
 
@@ -327,7 +281,6 @@ Public Class HouseholdEdit_Logic
         If value Is Nothing OrElse IsDBNull(value) Then
             Return ""
         End If
-
         Return value.ToString()
     End Function
 
@@ -335,7 +288,6 @@ Public Class HouseholdEdit_Logic
         If value Is Nothing OrElse IsDBNull(value) Then
             Return 0
         End If
-
         Return CInt(value)
     End Function
 

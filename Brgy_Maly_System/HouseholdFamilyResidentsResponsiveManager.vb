@@ -1,4 +1,4 @@
-﻿' ================================================================================
+' ================================================================================
 ' FILE: HouseholdFamilyResidentsResponsiveManager.vb
 ' LAYER: Universal Responsive Scaling Layer
 ' CHANGE (this revision):
@@ -132,39 +132,40 @@ Public Class HouseholdFamilyResidentsResponsiveManager
         Dim lfs As Single = Math.Max(7, 12.0F * sf)
         Dim tfs As Single = Math.Max(7, 14.25F * sf)
 
-        _form.BasicInfolbl.Location = New Point(CInt(pw * 0.44), CInt(ph * 0.097))
+        ' ─── Section headers + Personal/Contact stacked with room for Status & Household Search/Combo/New ───
+        _form.BasicInfolbl.Location = New Point(CInt(pw * 0.44), CInt(ph * 0.088))
         _form.BasicInfolbl.Font = New Font("Arial", Math.Max(9, 15.75F * sf), FontStyle.Bold)
 
-        _form.LastNamelbl.Location = New Point(lm, CInt(ph * 0.136))
+        _form.LastNamelbl.Location = New Point(lm, CInt(ph * 0.122))
         _form.LastNamelbl.Font = New Font("Arial", lfs, FontStyle.Bold)
-        _form.txtLastName.Location = New Point(lm, CInt(ph * 0.158))
+        _form.txtLastName.Location = New Point(lm, CInt(ph * 0.144))
         _form.txtLastName.Size = New Size(fw, fh)
         _form.txtLastName.Font = New Font("Arial", tfs, FontStyle.Regular)
 
-        _form.FirstNamelbl.Location = New Point(lm, CInt(ph * 0.202))
+        _form.FirstNamelbl.Location = New Point(lm, CInt(ph * 0.184))
         _form.FirstNamelbl.Font = New Font("Arial", lfs, FontStyle.Bold)
-        _form.txtFirstName.Location = New Point(lm, CInt(ph * 0.224))
+        _form.txtFirstName.Location = New Point(lm, CInt(ph * 0.206))
         _form.txtFirstName.Size = New Size(fw, fh)
         _form.txtFirstName.Font = New Font("Arial", tfs, FontStyle.Regular)
 
-        _form.MiddleNamelbl.Location = New Point(lm, CInt(ph * 0.269))
+        _form.MiddleNamelbl.Location = New Point(lm, CInt(ph * 0.246))
         _form.MiddleNamelbl.Font = New Font("Arial", lfs, FontStyle.Bold)
-        _form.txtMiddleName.Location = New Point(lm, CInt(ph * 0.291))
+        _form.txtMiddleName.Location = New Point(lm, CInt(ph * 0.268))
         _form.txtMiddleName.Size = New Size(fw, fh)
         _form.txtMiddleName.Font = New Font("Arial", tfs, FontStyle.Regular)
 
-        _form.Suffixlbl.Location = New Point(lm, CInt(ph * 0.333))
+        _form.Suffixlbl.Location = New Point(lm, CInt(ph * 0.308))
         _form.Suffixlbl.Font = New Font("Arial", lfs, FontStyle.Bold)
-        _form.txtSuffix.Location = New Point(lm, CInt(ph * 0.355))
+        _form.txtSuffix.Location = New Point(lm, CInt(ph * 0.33))
         _form.txtSuffix.Size = New Size(fw, fh)
         _form.txtSuffix.Font = New Font("Arial", tfs, FontStyle.Regular)
     End Sub
 
     ' ============================================================================
-    ' SECTION: Second divider — LinePnl2 @ Designer (0, 415, 1700×2)
+    ' SECTION: Second divider — LinePnl2 @ Y = 37.2 %
     ' ============================================================================
     Private Sub PositionSecondDivider(pw As Integer, ph As Integer)
-        _form.LinePnl2.Location = New Point(0, CInt(ph * 0.413))
+        _form.LinePnl2.Location = New Point(0, CInt(ph * 0.372))
         _form.LinePnl2.Size = New Size(pw, 2)
         _form.LinePnl2.Anchor = AnchorStyles.Top Or AnchorStyles.Left Or AnchorStyles.Right
     End Sub
@@ -180,45 +181,63 @@ Public Class HouseholdFamilyResidentsResponsiveManager
         Dim fh As Integer = CInt(ph * 0.026)
         Dim lfs As Single = Math.Max(7, 12.0F * sf)
 
-        _form.PersonalDetailslbl.Location = New Point(CInt(pw * 0.171), CInt(ph * 0.434))
+        _form.PersonalDetailslbl.Location = New Point(CInt(pw * 0.171), CInt(ph * 0.386))
         _form.PersonalDetailslbl.Font = New Font("Arial", Math.Max(9, 15.75F * sf), FontStyle.Bold)
 
-        _form.DateofBirthlbl.Location = New Point(lm, CInt(ph * 0.46))
+        _form.DateofBirthlbl.Location = New Point(lm, CInt(ph * 0.42))
         _form.DateofBirthlbl.Font = New Font("Arial", lfs, FontStyle.Bold)
-        _form.DTPDateofBirth.Location = New Point(lm, CInt(ph * 0.488))
+        _form.DTPDateofBirth.Location = New Point(lm, CInt(ph * 0.444))
         _form.DTPDateofBirth.Size = New Size(lfw, fh)
         _form.DTPDateofBirth.Font = New Font("Arial", lfs, FontStyle.Regular)
 
-        _form.Sexlbl.Location = New Point(lm, CInt(ph * 0.535))
+        _form.Sexlbl.Location = New Point(lm, CInt(ph * 0.488))
         _form.Sexlbl.Font = New Font("Arial", lfs, FontStyle.Bold)
-        _form.cbSex.Location = New Point(lm, CInt(ph * 0.558))
+        _form.cbSex.Location = New Point(lm, CInt(ph * 0.512))
         _form.cbSex.Size = New Size(lfw, fh)
         _form.cbSex.Font = New Font("Arial", lfs, FontStyle.Regular)
 
-        _form.CivilStatuslbl.Location = New Point(lm, CInt(ph * 0.611))
+        _form.CivilStatuslbl.Location = New Point(lm, CInt(ph * 0.556))
         _form.CivilStatuslbl.Font = New Font("Arial", lfs, FontStyle.Bold)
-        _form.cbCivilStatus.Location = New Point(lm, CInt(ph * 0.634))
+        _form.cbCivilStatus.Location = New Point(lm, CInt(ph * 0.58))
         _form.cbCivilStatus.Size = New Size(lfw, fh)
         _form.cbCivilStatus.Font = New Font("Arial", lfs, FontStyle.Regular)
 
-        _form.ContactInfolbl.Location = New Point(CInt(pw * 0.685), CInt(ph * 0.434))
+        _form.Statuslbl.Location = New Point(lm, CInt(ph * 0.624))
+        _form.Statuslbl.Font = New Font("Arial", lfs, FontStyle.Bold)
+        _form.cbStatus.Location = New Point(lm, CInt(ph * 0.648))
+        _form.cbStatus.Size = New Size(lfw, fh)
+        _form.cbStatus.Font = New Font("Arial", lfs, FontStyle.Regular)
+
+        _form.ContactInfolbl.Location = New Point(CInt(pw * 0.685), CInt(ph * 0.386))
         _form.ContactInfolbl.Font = New Font("Arial", Math.Max(9, 15.75F * sf), FontStyle.Bold)
 
-        _form.ContactNumberlbl.Location = New Point(rm, CInt(ph * 0.467))
+        _form.ContactNumberlbl.Location = New Point(rm, CInt(ph * 0.42))
         _form.ContactNumberlbl.Font = New Font("Arial", lfs, FontStyle.Bold)
-        _form.txtContactNum.Location = New Point(rm, CInt(ph * 0.488))
+        _form.txtContactNum.Location = New Point(rm, CInt(ph * 0.444))
         _form.txtContactNum.Size = New Size(rfw, fh)
         _form.txtContactNum.Font = New Font("Arial", lfs, FontStyle.Regular)
 
-        _form.EmailAddresslbl.Location = New Point(rm, CInt(ph * 0.536))
+        _form.EmailAddresslbl.Location = New Point(rm, CInt(ph * 0.488))
         _form.EmailAddresslbl.Font = New Font("Arial", lfs, FontStyle.Bold)
-        _form.txtEmailAddress.Location = New Point(rm, CInt(ph * 0.558))
+        _form.txtEmailAddress.Location = New Point(rm, CInt(ph * 0.512))
         _form.txtEmailAddress.Size = New Size(rfw, fh)
         _form.txtEmailAddress.Font = New Font("Arial", lfs, FontStyle.Regular)
 
-        _form.LinePnl3.Location = New Point(CInt(pw * 0.492), CInt(ph * 0.417))
-        _form.LinePnl3.Size = New Size(2, CInt(ph * 0.3))
-        _form.LinePnl3.Anchor = AnchorStyles.Top Or AnchorStyles.Bottom Or AnchorStyles.Left
+        If _form.lblResidencyStart IsNot Nothing AndAlso _form.dtpResidencyStart IsNot Nothing AndAlso _form.lblResidencyDuration IsNot Nothing Then
+            _form.lblResidencyStart.Location = New Point(rm, CInt(ph * 0.556))
+            _form.lblResidencyStart.Font = New Font("Arial", lfs, FontStyle.Bold)
+            _form.dtpResidencyStart.Location = New Point(rm, CInt(ph * 0.58))
+            _form.dtpResidencyStart.Size = New Size(rfw, fh)
+            _form.dtpResidencyStart.Font = New Font("Arial", lfs, FontStyle.Regular)
+
+            _form.lblResidencyDuration.Location = New Point(rm, CInt(ph * 0.632))
+            _form.lblResidencyDuration.Size = New Size(rfw, Math.Max(fh, CInt(ph * 0.032)))
+            _form.lblResidencyDuration.Font = New Font("Arial", lfs, FontStyle.Bold)
+        End If
+
+        _form.LinePnl3.Location = New Point(CInt(pw * 0.492), CInt(ph * 0.372))
+        _form.LinePnl3.Size = New Size(2, CInt(ph * 0.341))
+        _form.LinePnl3.Anchor = AnchorStyles.Top Or AnchorStyles.Left
     End Sub
 
     ' ============================================================================
@@ -245,21 +264,40 @@ Public Class HouseholdFamilyResidentsResponsiveManager
         Dim fh As Integer = CInt(ph * 0.026)
         Dim lfs As Single = Math.Max(7, 12.0F * sf)
 
-        ' Household (right column)
-        _form.HouseInfolbl.Location = New Point(CInt(pw * 0.677), CInt(ph * 0.632))
-        _form.HouseInfolbl.Font = New Font("Arial", Math.Max(9, 15.75F * sf), FontStyle.Bold)
-
-        _form.Householdbl.Location = New Point(rm, CInt(ph * 0.651))
-        _form.Householdbl.Font = New Font("Arial", lfs, FontStyle.Bold)
-
-        _form.txtHouseholdNumber.Location = New Point(rm, CInt(ph * 0.672))
-        _form.txtHouseholdNumber.Size = New Size(rfw, fh)
-        _form.txtHouseholdNumber.Font = New Font("Arial", lfs, FontStyle.Regular)
-
-        ' Right-half sub-divider
-        _form.LinePnl6.Location = New Point(CInt(pw * 0.492), CInt(ph * 0.617))
+        ' Right-half sub-divider at Y = 55.2 %
+        _form.LinePnl6.Location = New Point(CInt(pw * 0.492), CInt(ph * 0.552))
         _form.LinePnl6.Size = New Size(CInt(pw * 0.508), 2)
         _form.LinePnl6.Anchor = AnchorStyles.Top Or AnchorStyles.Left Or AnchorStyles.Right
+
+        ' Household (right column, Y = 56.2% .. 70.5%)
+        _form.HouseInfolbl.Location = New Point(CInt(pw * 0.677), CInt(ph * 0.562))
+        _form.HouseInfolbl.Font = New Font("Arial", Math.Max(9, 15.75F * sf), FontStyle.Bold)
+
+        _form.lblSearchHousehold.Location = New Point(rm, CInt(ph * 0.59))
+        _form.lblSearchHousehold.Font = New Font("Arial", Math.Max(7, 10.5F * sf), FontStyle.Bold)
+
+        Dim btnW As Integer = Math.Max(80, CInt(rfw * 0.16))
+        _form.txtSearchHousehold.Location = New Point(rm, CInt(ph * 0.611))
+        _form.txtSearchHousehold.Size = New Size(rfw - btnW - 8, fh)
+        _form.txtSearchHousehold.Font = New Font("Arial", lfs, FontStyle.Regular)
+
+        _form.btnSearchHousehold.Location = New Point(rm + rfw - btnW, CInt(ph * 0.611))
+        _form.btnSearchHousehold.Size = New Size(btnW, fh)
+        _form.btnSearchHousehold.Font = New Font("Arial Narrow", Math.Max(7, 11.25F * sf), FontStyle.Bold)
+        _form.btnSearchHousehold.Cursor = Cursors.Hand
+
+        _form.Householdbl.Location = New Point(rm, CInt(ph * 0.642))
+        _form.Householdbl.Font = New Font("Arial", Math.Max(7, 10.5F * sf), FontStyle.Bold)
+
+        _form.cbHouseholdNum.Location = New Point(rm, CInt(ph * 0.662))
+        _form.cbHouseholdNum.Size = New Size(rfw, fh)
+        _form.cbHouseholdNum.Font = New Font("Arial", lfs, FontStyle.Regular)
+
+        _form.txtNewHousehold.Location = New Point(rm, CInt(ph * 0.692))
+        _form.txtNewHousehold.Size = New Size(rfw, fh)
+        _form.txtNewHousehold.Font = New Font("Arial", lfs, FontStyle.Regular)
+
+        _form.txtHouseholdNumber.Visible = False
 
         ' Category heading + CLB
         _form.Categorylbl.Location = New Point(CInt(pw * 0.44), CInt(ph * 0.728))

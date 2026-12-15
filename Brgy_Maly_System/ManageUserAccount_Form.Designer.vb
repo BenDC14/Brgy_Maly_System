@@ -1,9 +1,9 @@
-﻿<Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()> _
+﻿<Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()>
 Partial Class ManageUserAccount_Form
     Inherits System.Windows.Forms.Form
 
     'Form overrides dispose to clean up the component list.
-    <System.Diagnostics.DebuggerNonUserCode()> _
+    <System.Diagnostics.DebuggerNonUserCode()>
     Protected Overrides Sub Dispose(ByVal disposing As Boolean)
         Try
             If disposing AndAlso components IsNot Nothing Then
@@ -20,7 +20,7 @@ Partial Class ManageUserAccount_Form
     'NOTE: The following procedure is required by the Windows Form Designer
     'It can be modified using the Windows Form Designer.  
     'Do not modify it using the code editor.
-    <System.Diagnostics.DebuggerStepThrough()> _
+    <System.Diagnostics.DebuggerStepThrough()>
     Private Sub InitializeComponent()
         Me.FillPanel = New System.Windows.Forms.Panel()
         Me.SeePassBtn2 = New System.Windows.Forms.PictureBox()
@@ -128,7 +128,7 @@ Partial Class ManageUserAccount_Form
         Me.txtPass.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle
         Me.txtPass.Font = New System.Drawing.Font("Arial", 18.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.txtPass.ForeColor = System.Drawing.Color.Black
-        Me.txtPass.Location = New System.Drawing.Point(78, 544)
+        Me.txtPass.Location = New System.Drawing.Point(67, 544)
         Me.txtPass.Name = "txtPass"
         Me.txtPass.Size = New System.Drawing.Size(1506, 35)
         Me.txtPass.TabIndex = 5

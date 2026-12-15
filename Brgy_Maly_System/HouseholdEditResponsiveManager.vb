@@ -1,4 +1,4 @@
-﻿Imports System.Drawing.Drawing2D
+Imports System.Drawing.Drawing2D
 Imports Microsoft.Win32
 
 ''' <summary>
@@ -123,93 +123,60 @@ Public Class HouseholdEditResponsiveManager
     Private Sub PositionLeftColumnFields(panelWidth As Integer, panelHeight As Integer, scaleFactor As Single)
         Dim leftMargin As Integer = CInt(panelWidth * 0.031)
         Dim fieldWidth As Integer = CInt(panelWidth * 0.226)
-        Dim labelFontSize As Single = 12.0F * scaleFactor
-        Dim fieldFontSize As Single = 12.0F * scaleFactor
-        Dim rowHeight As Single = panelHeight / 14.0F
+        Dim labelFontSize As Single = Math.Max(9.0F, 12.0F * scaleFactor)
+        Dim fieldFontSize As Single = Math.Max(9.5F, 12.0F * scaleFactor)
+        Dim inputHeight As Integer = Math.Max(26, CInt(panelHeight * 0.028))
 
-        ' === HOUSEHOLD NUMBER ===
-        _form.HouseholdNumlbl.Location = New Point(leftMargin, CInt(panelHeight * 0.107))
-        _form.HouseholdNumlbl.Font = New Font("Arial", labelFontSize, FontStyle.Bold)
-        _form.txtHouseholdNumber.Location = New Point(leftMargin, CInt(panelHeight * 0.13))
-        _form.txtHouseholdNumber.Size = New Size(fieldWidth, CInt(panelHeight * 0.026))
-        _form.txtHouseholdNumber.Font = New Font("Arial", fieldFontSize, FontStyle.Regular)
+        ' === STREET NAME DROPDOWN + OTHERS TEXTBOX (First field) ===
+        _form.StreetNamelbl.Location = New Point(leftMargin, CInt(panelHeight * 0.107))
+        _form.StreetNamelbl.Font = New Font("Arial", labelFontSize, FontStyle.Bold)
+
+        Dim comboW As Integer = CInt(fieldWidth * 0.55F)
+        Dim gap As Integer = Math.Max(6, CInt(8 * scaleFactor))
+        Dim otherW As Integer = fieldWidth - comboW - gap
+
+        _form.cbStreetName.Location = New Point(leftMargin, CInt(panelHeight * 0.132))
+        _form.cbStreetName.Size = New Size(comboW, inputHeight)
+        _form.cbStreetName.Font = New Font("Arial", fieldFontSize, FontStyle.Regular)
+
+        _form.txtOtherStreetName.Location = New Point(leftMargin + comboW + gap, CInt(panelHeight * 0.132))
+        _form.txtOtherStreetName.Size = New Size(otherW, inputHeight)
+        _form.txtOtherStreetName.Font = New Font("Arial", fieldFontSize, FontStyle.Regular)
 
         ' === HOUSE NUMBER ===
-        _form.HouseNumberlbl.Location = New Point(leftMargin, CInt(panelHeight * 0.17))
+        _form.HouseNumberlbl.Location = New Point(leftMargin, CInt(panelHeight * 0.195))
         _form.HouseNumberlbl.Font = New Font("Arial", labelFontSize, FontStyle.Bold)
-        _form.txtHouseNumber.Location = New Point(leftMargin, CInt(panelHeight * 0.193))
-        _form.txtHouseNumber.Size = New Size(fieldWidth, CInt(panelHeight * 0.026))
+        _form.txtHouseNumber.Location = New Point(leftMargin, CInt(panelHeight * 0.22))
+        _form.txtHouseNumber.Size = New Size(fieldWidth, inputHeight)
         _form.txtHouseNumber.Font = New Font("Arial", fieldFontSize, FontStyle.Regular)
 
         ' === BLOCK NUMBER ===
-        _form.BlockNumberlbl.Location = New Point(leftMargin, CInt(panelHeight * 0.239))
+        _form.BlockNumberlbl.Location = New Point(leftMargin, CInt(panelHeight * 0.283))
         _form.BlockNumberlbl.Font = New Font("Arial", labelFontSize, FontStyle.Bold)
-        _form.txtBlockNumber.Location = New Point(leftMargin, CInt(panelHeight * 0.262))
-        _form.txtBlockNumber.Size = New Size(fieldWidth, CInt(panelHeight * 0.026))
+        _form.txtBlockNumber.Location = New Point(leftMargin, CInt(panelHeight * 0.308))
+        _form.txtBlockNumber.Size = New Size(fieldWidth, inputHeight)
         _form.txtBlockNumber.Font = New Font("Arial", fieldFontSize, FontStyle.Regular)
 
         ' === LOT NUMBER ===
-        _form.LotNumberlbl.Location = New Point(leftMargin, CInt(panelHeight * 0.302))
+        _form.LotNumberlbl.Location = New Point(leftMargin, CInt(panelHeight * 0.371))
         _form.LotNumberlbl.Font = New Font("Arial", labelFontSize, FontStyle.Bold)
-        _form.txtLotNumber.Location = New Point(leftMargin, CInt(panelHeight * 0.325))
-        _form.txtLotNumber.Size = New Size(fieldWidth, CInt(panelHeight * 0.026))
+        _form.txtLotNumber.Location = New Point(leftMargin, CInt(panelHeight * 0.396))
+        _form.txtLotNumber.Size = New Size(fieldWidth, inputHeight)
         _form.txtLotNumber.Font = New Font("Arial", fieldFontSize, FontStyle.Regular)
 
+        ' === PHASE NUMBER ===
+        _form.PhaseNumberlbl.Location = New Point(leftMargin, CInt(panelHeight * 0.459))
+        _form.PhaseNumberlbl.Font = New Font("Arial", labelFontSize, FontStyle.Bold)
+        _form.txtPhaseNumber.Location = New Point(leftMargin, CInt(panelHeight * 0.484))
+        _form.txtPhaseNumber.Size = New Size(fieldWidth, inputHeight)
+        _form.txtPhaseNumber.Font = New Font("Arial", fieldFontSize, FontStyle.Regular)
+
         ' === AREA NUMBER ===
-        _form.AreaNumberlbl.Location = New Point(leftMargin, CInt(panelHeight * 0.369))
+        _form.AreaNumberlbl.Location = New Point(leftMargin, CInt(panelHeight * 0.547))
         _form.AreaNumberlbl.Font = New Font("Arial", labelFontSize, FontStyle.Bold)
-        _form.txtAreaNumber.Location = New Point(leftMargin, CInt(panelHeight * 0.392))
-        _form.txtAreaNumber.Size = New Size(fieldWidth, CInt(panelHeight * 0.026))
+        _form.txtAreaNumber.Location = New Point(leftMargin, CInt(panelHeight * 0.572))
+        _form.txtAreaNumber.Size = New Size(fieldWidth, inputHeight)
         _form.txtAreaNumber.Font = New Font("Arial", fieldFontSize, FontStyle.Regular)
-
-        ' === STREET NAME ===
-        _form.StreetNamelbl.Location = New Point(leftMargin, CInt(panelHeight * 0.432))
-        _form.StreetNamelbl.Font = New Font("Arial", labelFontSize, FontStyle.Bold)
-        _form.txStreetName.Location = New Point(leftMargin, CInt(panelHeight * 0.455))
-        _form.txStreetName.Size = New Size(fieldWidth, CInt(panelHeight * 0.026))
-        _form.txStreetName.Font = New Font("Arial", fieldFontSize, FontStyle.Regular)
-
-        ' === VILLAGE ===
-        _form.Villagelbl.Location = New Point(leftMargin, CInt(panelHeight * 0.498))
-        _form.Villagelbl.Font = New Font("Arial", labelFontSize, FontStyle.Bold)
-        _form.txtVillage.Location = New Point(leftMargin, CInt(panelHeight * 0.521))
-        _form.txtVillage.Size = New Size(fieldWidth, CInt(panelHeight * 0.026))
-        _form.txtVillage.Font = New Font("Arial", fieldFontSize, FontStyle.Regular)
-
-        ' === SUBDIVISION ===
-        _form.Subdivisionlbl.Location = New Point(leftMargin, CInt(panelHeight * 0.567))
-        _form.Subdivisionlbl.Font = New Font("Arial", labelFontSize, FontStyle.Bold)
-        _form.txtSubdivision.Location = New Point(leftMargin, CInt(panelHeight * 0.59))
-        _form.txtSubdivision.Size = New Size(fieldWidth, CInt(panelHeight * 0.026))
-        _form.txtSubdivision.Font = New Font("Arial", fieldFontSize, FontStyle.Regular)
-
-        ' === COMPOUND ===
-        _form.Compoundlbl.Location = New Point(leftMargin, CInt(panelHeight * 0.632))
-        _form.Compoundlbl.Font = New Font("Arial", labelFontSize, FontStyle.Bold)
-        _form.txtCompound.Location = New Point(leftMargin, CInt(panelHeight * 0.655))
-        _form.txtCompound.Size = New Size(fieldWidth, CInt(panelHeight * 0.026))
-        _form.txtCompound.Font = New Font("Arial", fieldFontSize, FontStyle.Regular)
-
-        ' === BARANGAY ===
-        _form.Barangaylbl.Location = New Point(leftMargin, CInt(panelHeight * 0.698))
-        _form.Barangaylbl.Font = New Font("Arial", labelFontSize, FontStyle.Bold)
-        _form.txtBarangay.Location = New Point(leftMargin, CInt(panelHeight * 0.721))
-        _form.txtBarangay.Size = New Size(fieldWidth, CInt(panelHeight * 0.026))
-        _form.txtBarangay.Font = New Font("Arial", fieldFontSize, FontStyle.Regular)
-
-        ' === MUNICIPALITY ===
-        _form.Municipalitylbl.Location = New Point(leftMargin, CInt(panelHeight * 0.765))
-        _form.Municipalitylbl.Font = New Font("Arial", labelFontSize, FontStyle.Bold)
-        _form.txtMunicipality.Location = New Point(leftMargin, CInt(panelHeight * 0.788))
-        _form.txtMunicipality.Size = New Size(fieldWidth, CInt(panelHeight * 0.026))
-        _form.txtMunicipality.Font = New Font("Arial", fieldFontSize, FontStyle.Regular)
-
-        ' === PROVINCE ===
-        _form.Provincelbl.Location = New Point(leftMargin, CInt(panelHeight * 0.831))
-        _form.Provincelbl.Font = New Font("Arial", labelFontSize, FontStyle.Bold)
-        _form.txtProvince.Location = New Point(leftMargin, CInt(panelHeight * 0.854))
-        _form.txtProvince.Size = New Size(fieldWidth, CInt(panelHeight * 0.026))
-        _form.txtProvince.Font = New Font("Arial", fieldFontSize, FontStyle.Regular)
     End Sub
 
     ''' <summary>

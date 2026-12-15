@@ -1,4 +1,4 @@
-﻿Imports System.Drawing.Drawing2D
+Imports System.Drawing.Drawing2D
 
 ''' <summary>
 ''' UI Event Layer for NewReportType_Form.
@@ -57,6 +57,13 @@ Public Class NewReportType_Form
 
         ' 4. Populate parent ComboBox from the database
         LoadReportTypeCombo()
+
+        ' 5. Apply permissions
+        Dim canAddReportType As Boolean = LogInForm.CanAdd("ReportsMain_Form")
+        btnAddNewReportType.Visible = canAddReportType
+        btnEditReportType.Visible = canAddReportType
+        btnAddNewReportSubType.Visible = canAddReportType
+        btnEditReportSubType.Visible = canAddReportType
     End Sub
 
     ' ─────────────────────────────────────────────────────────────────────────────
@@ -266,6 +273,10 @@ Public Class NewReportType_Form
 
     Private Sub btnAddNewReportType_Click(sender As Object, e As EventArgs) _
             Handles btnAddNewReportType.Click
+        If Not LogInForm.CanAdd("ReportsMain_Form") Then
+            MsgBox("You do not have permission to add or manage report types.", MsgBoxStyle.Exclamation, "Access Denied")
+            Return
+        End If
 
         Dim newName As String = txtReportType.Text.Trim()
 
@@ -274,7 +285,7 @@ Public Class NewReportType_Form
             Return
         End If
 
-        Dim result As Integer = _logic.ExecuteNonQuery(newName)
+        Dim result As Integer = _logic.AddReportType(newName)
 
         If result > 0 Then
             ShowSuccess(txtReportType, """" & newName & """ saved.")
@@ -292,6 +303,10 @@ Public Class NewReportType_Form
 
     Private Sub btnEditReportType_Click(sender As Object, e As EventArgs) _
             Handles btnEditReportType.Click
+        If Not LogInForm.CanAdd("ReportsMain_Form") Then
+            MsgBox("You do not have permission to edit report types.", MsgBoxStyle.Exclamation, "Access Denied")
+            Return
+        End If
 
         If _editingReportTypeId <= 0 Then
             ResetTypeEditorState()
@@ -323,6 +338,10 @@ Public Class NewReportType_Form
 
     Private Sub btnAddNewReportSubType_Click(sender As Object, e As EventArgs) _
             Handles btnAddNewReportSubType.Click
+        If Not LogInForm.CanAdd("ReportsMain_Form") Then
+            MsgBox("You do not have permission to add report sub-types.", MsgBoxStyle.Exclamation, "Access Denied")
+            Return
+        End If
 
         If _selectedParentTypeId <= 0 Then
             FlashInvalid(txtReportSubType, "Select a parent Report Type first.")
@@ -354,6 +373,10 @@ Public Class NewReportType_Form
 
     Private Sub btnEditReportSubType_Click(sender As Object, e As EventArgs) _
             Handles btnEditReportSubType.Click
+        If Not LogInForm.CanAdd("ReportsMain_Form") Then
+            MsgBox("You do not have permission to edit report sub-types.", MsgBoxStyle.Exclamation, "Access Denied")
+            Return
+        End If
 
         If _editingSubTypeId <= 0 Then
             ResetSubTypeEditorState()

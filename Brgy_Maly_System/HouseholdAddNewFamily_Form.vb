@@ -1,4 +1,4 @@
-﻿' ================================================================================
+' ================================================================================
 ' FILE: HouseholdAddNewFamily_Form.vb
 ' LAYER: Main Form UI Events Layer
 '
@@ -76,6 +76,9 @@ Public Class HouseholdAddNewFamily_Form
             LoadHouseholdDisplay()
             PopulateRelationshipComboBox()
             PopulateFamilyHeadComboBox()
+
+            btnSaveFamily.Visible = LogInForm.CanAdd("HouseholdViewFamily_Form")
+            BtnSaveRelationship.Visible = LogInForm.CanEdit("HouseholdViewFamily_Form")
 
         Catch ex As Exception
             MsgBox("Error loading form: " & ex.Message, MsgBoxStyle.Critical, "Error")
@@ -230,24 +233,34 @@ Public Class HouseholdAddNewFamily_Form
 
         ' Visible columns
         FamilyMembersDGV.Columns.Add(New DataGridViewTextBoxColumn With {
-            .Name = "FullName", .HeaderText = "Full Name",
-            .DataPropertyName = "FullName", .FillWeight = 35
+            .Name = "FullName", .HeaderText = "Full Name (LN, FN MN)",
+            .DataPropertyName = "FullName", .FillWeight = 26, .MinimumWidth = 140
         })
+        Dim colAddFamBday As New DataGridViewTextBoxColumn With {
+            .Name = "DateOfBirth", .HeaderText = "Birthday",
+            .DataPropertyName = "DateOfBirth", .FillWeight = 11, .MinimumWidth = 90
+        }
+        colAddFamBday.DefaultCellStyle.Format = "MMM dd, yyyy"
+        FamilyMembersDGV.Columns.Add(colAddFamBday)
         FamilyMembersDGV.Columns.Add(New DataGridViewTextBoxColumn With {
             .Name = "RelationshipType", .HeaderText = "Relationship",
-            .DataPropertyName = "RelationshipType", .FillWeight = 20
+            .DataPropertyName = "RelationshipType", .FillWeight = 14
         })
         FamilyMembersDGV.Columns.Add(New DataGridViewTextBoxColumn With {
             .Name = "Sex", .HeaderText = "Sex",
-            .DataPropertyName = "Sex", .FillWeight = 10
+            .DataPropertyName = "Sex", .FillWeight = 8
         })
         FamilyMembersDGV.Columns.Add(New DataGridViewTextBoxColumn With {
             .Name = "CivilStatus", .HeaderText = "Civil Status",
-            .DataPropertyName = "CivilStatus", .FillWeight = 15
+            .DataPropertyName = "CivilStatus", .FillWeight = 12
         })
         FamilyMembersDGV.Columns.Add(New DataGridViewTextBoxColumn With {
             .Name = "ContactNumber", .HeaderText = "Contact",
-            .DataPropertyName = "ContactNumber", .FillWeight = 15
+            .DataPropertyName = "ContactNumber", .FillWeight = 12
+        })
+        FamilyMembersDGV.Columns.Add(New DataGridViewTextBoxColumn With {
+            .Name = "ResidentStatus", .HeaderText = "Status",
+            .DataPropertyName = "ResidentStatus", .FillWeight = 9
         })
 
         ' "Edit Relationship" button column
@@ -272,6 +285,11 @@ Public Class HouseholdAddNewFamily_Form
     Private Sub btnSaveFamily_Click(sender As Object, e As EventArgs) _
             Handles btnSaveFamily.Click
         Try
+            If Not LogInForm.CanAdd("HouseholdViewFamily_Form") Then
+                MsgBox("You do not have permission to add families.", MsgBoxStyle.Exclamation, "Access Denied")
+                Return
+            End If
+
             ' Validation
             If String.IsNullOrWhiteSpace(txtFamilyName.Text) Then
                 MsgBox("Please enter a Family Name.", MsgBoxStyle.Exclamation, "Validation")
@@ -298,6 +316,9 @@ Public Class HouseholdAddNewFamily_Form
 
             If result.IsSuccess Then
                 currentFamilyId = result.FamilyId
+                If result.OldFamilyIdForSplit > 0 Then
+                    PromptMoveRelativesForNewFamily(result.OldFamilyIdForSplit, currentFamilyId, selectedHead.ResidentId)
+                End If
                 MsgBox("Family saved successfully.", MsgBoxStyle.Information, "Success")
                 LoadFamilyMembers()
             Else
@@ -313,6 +334,79 @@ Public Class HouseholdAddNewFamily_Form
     ' DGV: "Edit Relationship" button click
     ' Unlock the relationship controls and track which member is being edited.
     ' ============================================================================
+    Private Sub PromptMoveRelativesForNewFamily(oldFamilyId As Integer, newFamilyId As Integer, excludeResidentId As Integer)
+        Try
+            Dim splitLogic As New HouseholdFamilyResidentsLogic()
+            Dim candidates As DataTable = splitLogic.GetRemainingFamilyMembersForSplit(oldFamilyId, excludeResidentId)
+            If candidates Is Nothing OrElse candidates.Rows.Count = 0 Then Return
+
+            Using dlg As New Form()
+                dlg.Text = "Move Relatives to New Family"
+                dlg.Size = New Size(520, 380)
+                dlg.StartPosition = FormStartPosition.CenterParent
+                dlg.FormBorderStyle = FormBorderStyle.FixedDialog
+                dlg.MaximizeBox = False
+                dlg.MinimizeBox = False
+                dlg.BackColor = Color.White
+
+                Dim lblPrompt As New Label() With {
+                    .Text = "This new Family Head left their previous family." & Environment.NewLine &
+                            "Select any family members (e.g., Wife / Husband / Children) who should also move into this new family:",
+                    .Location = New Point(16, 14),
+                    .Size = New Size(472, 46),
+                    .Font = New Font("Arial", 9.5F, FontStyle.Bold)
+                }
+
+                Dim clb As New CheckedListBox() With {
+                    .Location = New Point(16, 66),
+                    .Size = New Size(472, 210),
+                    .Font = New Font("Arial", 10.0F, FontStyle.Regular),
+                    .CheckOnClick = True
+                }
+
+                For Each row As DataRow In candidates.Rows
+                    Dim rel As String = row("RelationshipType").ToString()
+                    Dim item As New MoveCandidateWrap(CInt(row("ResidentId")), row("FullName").ToString(), rel)
+                    Dim idx As Integer = clb.Items.Add(item)
+                    If rel.Equals("Wife", StringComparison.OrdinalIgnoreCase) OrElse rel.Equals("Husband", StringComparison.OrdinalIgnoreCase) Then
+                        clb.SetItemChecked(idx, True)
+                    End If
+                Next
+
+                Dim btnMove As New Button() With {.Text = "Move Selected", .DialogResult = DialogResult.OK, .BackColor = Color.FromArgb(60, 137, 66), .ForeColor = Color.White, .FlatStyle = FlatStyle.Flat, .Font = New Font("Arial", 9.5F, FontStyle.Bold), .Location = New Point(256, 290), .Size = New Size(120, 36)}
+                Dim btnSkip As New Button() With {.Text = "Keep in Old Family", .DialogResult = DialogResult.Cancel, .BackColor = Color.FromArgb(229, 231, 235), .FlatStyle = FlatStyle.Flat, .Font = New Font("Arial", 9.5F, FontStyle.Bold), .Location = New Point(382, 290), .Size = New Size(106, 36)}
+                dlg.Controls.AddRange({lblPrompt, clb, btnMove, btnSkip})
+                dlg.AcceptButton = btnMove
+                dlg.CancelButton = btnSkip
+
+                If dlg.ShowDialog(Me) = DialogResult.OK Then
+                    Dim toMove As New List(Of KeyValuePair(Of Integer, String))()
+                    For Each obj In clb.CheckedItems
+                        Dim mc = TryCast(obj, MoveCandidateWrap)
+                        If mc IsNot Nothing Then toMove.Add(New KeyValuePair(Of Integer, String)(mc.ResidentId, mc.Relationship))
+                    Next
+                    If toMove.Count > 0 Then
+                        splitLogic.MoveMembersToNewFamily(toMove, oldFamilyId, newFamilyId, householdIdForFamily)
+                    End If
+                End If
+            End Using
+        Catch ex As Exception
+            Debug.WriteLine("PromptMoveRelativesForNewFamily Error: " & ex.Message)
+        End Try
+    End Sub
+
+    Private Class MoveCandidateWrap
+        Public ReadOnly ResidentId As Integer
+        Public ReadOnly FullName As String
+        Public ReadOnly Relationship As String
+        Public Sub New(id As Integer, name As String, rel As String)
+            ResidentId = id : FullName = name : Relationship = rel
+        End Sub
+        Public Overrides Function ToString() As String
+            Return $"{FullName} ({Relationship})"
+        End Function
+    End Class
+
     Private Sub FamilyMembersDGV_CellContentClick(sender As Object,
                                                    e As DataGridViewCellEventArgs) _
             Handles FamilyMembersDGV.CellContentClick
@@ -357,6 +451,11 @@ Public Class HouseholdAddNewFamily_Form
     Private Sub BtnSaveRelationship_Click(sender As Object, e As EventArgs) _
             Handles BtnSaveRelationship.Click
         Try
+            If Not LogInForm.CanEdit("HouseholdViewFamily_Form") Then
+                MsgBox("You do not have permission to edit family relationships.", MsgBoxStyle.Exclamation, "Access Denied")
+                Return
+            End If
+
             If editingMemberId <= 0 Then
                 MsgBox("No member selected for relationship edit.",
                        MsgBoxStyle.Information, "Info")

@@ -1,4 +1,4 @@
-﻿Imports System.Drawing.Drawing2D
+Imports System.Drawing.Drawing2D
 Imports Microsoft.Win32
 
 ''' <summary>
@@ -31,41 +31,45 @@ Public Class DatabaseDownloadLogsResponsiveManager
         _form.AutoScaleMode = AutoScaleMode.None
         _form.FormBorderStyle = FormBorderStyle.None
 
-        ' === Get current screen size ===
+        ApplyScaleAndCenter()
+        AddHandler SystemEvents.DisplaySettingsChanged, AddressOf OnDisplaySettingsChanged
+    End Sub
+
+    Private Sub OnDisplaySettingsChanged(sender As Object, e As EventArgs)
+        If _form Is Nothing OrElse _form.IsDisposed OrElse Not _form.IsHandleCreated Then Return
+        If _form.InvokeRequired Then
+            _form.BeginInvoke(New MethodInvoker(AddressOf ApplyScaleAndCenter))
+        Else
+            ApplyScaleAndCenter()
+        End If
+    End Sub
+
+    Public Sub ApplyScaleAndCenter()
         Dim currentScreen As Screen = Screen.FromControl(_form)
         Dim screenWidth As Integer = currentScreen.WorkingArea.Width
         Dim screenHeight As Integer = currentScreen.WorkingArea.Height
 
-        ' === REFERENCE RESOLUTION: 1920x1080 ===
         Dim referenceWidth As Integer = 1920
         Dim referenceHeight As Integer = 1080
 
-        ' === CALCULATE SCALE FACTOR ===
-        ' Only scale DOWN if screen is smaller than reference
-        ' Don't scale UP if screen is larger
         If screenWidth < referenceWidth OrElse screenHeight < referenceHeight Then
             Dim widthScale As Single = CSng(screenWidth) / CSng(referenceWidth)
             Dim heightScale As Single = CSng(screenHeight) / CSng(referenceHeight)
             scaleFactor = Math.Min(widthScale, heightScale)
         Else
-            ' Screen is larger than reference - keep optimal size
             scaleFactor = 1.0F
         End If
 
-        ' === SET FORM SIZE ===
         Dim formWidth As Integer = CInt(ORIGINAL_WIDTH * scaleFactor)
         Dim formHeight As Integer = CInt(ORIGINAL_HEIGHT * scaleFactor)
         _form.ClientSize = New Size(formWidth, formHeight)
 
-        ' === CRITICAL: Set StartPosition AFTER setting size ===
         _form.StartPosition = FormStartPosition.Manual
 
-        ' === Manually center the form on screen ===
-        Dim centerX As Integer = (screenWidth - formWidth) \ 2
-        Dim centerY As Integer = (screenHeight - formHeight) \ 2
+        Dim centerX As Integer = currentScreen.WorkingArea.Left + (screenWidth - formWidth) \ 2
+        Dim centerY As Integer = currentScreen.WorkingArea.Top + (screenHeight - formHeight) \ 2
         _form.Location = New Point(centerX, centerY)
 
-        ' === Scale all controls ===
         ScaleAllControls()
     End Sub
 
@@ -130,6 +134,10 @@ Public Class DatabaseDownloadLogsResponsiveManager
         _form.btnDownload.Size = New Size(CInt(151 * scaleFactor), CInt(33 * scaleFactor))
         _form.btnDownload.Font = New Font("Arial Narrow", 12.0F * scaleFactor, FontStyle.Bold Or FontStyle.Italic)
         _form.btnDownload.Cursor = Cursors.Hand
+    End Sub
+
+    Public Sub Cleanup()
+        RemoveHandler SystemEvents.DisplaySettingsChanged, AddressOf OnDisplaySettingsChanged
     End Sub
 
 End Class

@@ -9,6 +9,8 @@
 '     StudentPnl   → TotalStudentLbl   (number), LblStudents  (title)
 '     SeniorsPnl   → TotalSeniorLbl    (number), LblSenior    (title)
 '     PwdPnl       → TotalPwdLbl       (number), LblPWD       (title)
+'   Year Filter:
+'     summaryDTP   → DateTimePicker (Format=Custom, CustomFormat="yyyy")
 '   Charts:
 '     AgePnl  → AgeChart  (Column / vertical bar)
 '     SexPnl  → SexChart  (Doughnut / pie)
@@ -43,12 +45,13 @@ Public Class Dashboard1_Form
             responsiveManager = New Dashboard1_ResponsiveManager(Me)
             responsiveManager.Initialize()
 
-            ' ── Load summary counters ─────────────────────────────────────────
-            LoadSummaryCounters()
+            ' Configure summaryDTP to show only the year
+            SummaryDTP.Format = DateTimePickerFormat.Custom
+            SummaryDTP.CustomFormat = "yyyy"
+            SummaryDTP.Value = New DateTime(Now.Year, 1, 1)
 
-            ' ── Load charts ──────────────────────────────────────────────────
-            LoadAgeChart()
-            LoadSexChart()
+            ' ── Load everything for the current year on first open ────────────
+            LoadAllDashboardData(Now.Year)
 
         Catch ex As Exception
             MsgBox("Error loading dashboard: " & ex.Message, MsgBoxStyle.Critical, "Error")
@@ -57,16 +60,34 @@ Public Class Dashboard1_Form
     End Sub
 
     ' ============================================================================
-    ' SUMMARY COUNTERS
-    ' Fetches each scalar total from the BLL and assigns to the number labels.
+    ' SUMMARYDTP — ValueChanged
+    ' Fires whenever the user scrolls the year up or down.
+    ' Reloads ALL dashboard data (cards + both charts) for the selected year.
     ' ============================================================================
-    Private Sub LoadSummaryCounters()
+    Private Sub summaryDTP_ValueChanged(sender As Object, e As EventArgs) Handles SummaryDTP.ValueChanged
+        Dim selectedYear As Integer = SummaryDTP.Value.Year
+        LoadAllDashboardData(selectedYear)
+    End Sub
+
+    ' ============================================================================
+    ' MASTER LOADER — calls all sub-loaders with the same year
+    ' ============================================================================
+    Private Sub LoadAllDashboardData(selectedYear As Integer)
+        LoadSummaryCounters(selectedYear)
+        LoadAgeChart(selectedYear)
+        LoadSexChart(selectedYear)
+    End Sub
+
+    ' ============================================================================
+    ' SUMMARY COUNTERS — Year-Filtered
+    ' ============================================================================
+    Private Sub LoadSummaryCounters(selectedYear As Integer)
         Try
-            TotalResidentsLbl.Text = dashLogic.GetTotalResidents().ToString()
-            TotalHouseholdLbl.Text = dashLogic.GetTotalHouseholds().ToString()
-            TotalStudentLbl.Text = dashLogic.GetTotalByCategory("student").ToString()
-            TotalSeniorLbl.Text = dashLogic.GetTotalByCategory("senior").ToString()
-            TotalPwdLbl.Text = dashLogic.GetTotalByCategory("pwd").ToString()
+            TotalResidentsLbl.Text = dashLogic.GetTotalResidents(selectedYear).ToString()
+            TotalHouseholdLbl.Text = dashLogic.GetTotalHouseholds(selectedYear).ToString()
+            TotalStudentLbl.Text = dashLogic.GetTotalByCategory("student", selectedYear).ToString()
+            TotalSeniorLbl.Text = dashLogic.GetTotalByCategory("senior", selectedYear).ToString()
+            TotalPwdLbl.Text = dashLogic.GetTotalByCategory("pwd", selectedYear).ToString()
         Catch ex As Exception
             MsgBox("Error loading summary counts: " & ex.Message, MsgBoxStyle.Critical, "Error")
             Debug.WriteLine("LoadSummaryCounters Error: " & ex.Message)
@@ -74,14 +95,12 @@ Public Class Dashboard1_Form
     End Sub
 
     ' ============================================================================
-    ' AGE CHART — Column (Vertical Bar) Chart
-    ' Binds population counts grouped by age bracket.
+    ' AGE CHART — Column (Vertical Bar) Chart — Year-Filtered
     ' ============================================================================
-    Private Sub LoadAgeChart()
+    Private Sub LoadAgeChart(Optional selectedYear As Integer = 0)
         Try
-            Dim dt As DataTable = dashLogic.GetPopulationByAge()
+            Dim dt As DataTable = dashLogic.GetPopulationByAge(selectedYear)
 
-            ' ── Configure the chart ───────────────────────────────────────────
             AgeChart.Series.Clear()
             AgeChart.ChartAreas.Clear()
             AgeChart.Legends.Clear()
@@ -106,16 +125,19 @@ Public Class Dashboard1_Form
             series.LabelForeColor = Color.FromArgb(40, 40, 40)
             series.Font = New Font("Arial", 8, FontStyle.Bold)
 
-            ' Bind rows: AgeBracket (X-axis label), Count (Y-axis value)
-            For Each row As DataRow In dt.Rows
-                Dim idx As Integer = series.Points.AddXY(
-                    row("AgeBracket").ToString(),
-                    CInt(row("Count")))
-                ' Alternate bar colours for visual clarity
-                series.Points(idx).Color = If(idx Mod 2 = 0,
-                    Color.FromArgb(76, 175, 80),
-                    Color.FromArgb(139, 195, 74))
-            Next
+            If dt.Rows.Count = 0 Then
+                ' Show empty chart with a placeholder point so it doesn't crash
+                series.Points.AddXY("No Data", 0)
+            Else
+                For Each row As DataRow In dt.Rows
+                    Dim idx As Integer = series.Points.AddXY(
+                        row("AgeBracket").ToString(),
+                        CInt(row("Count")))
+                    series.Points(idx).Color = If(idx Mod 2 = 0,
+                        Color.FromArgb(76, 175, 80),
+                        Color.FromArgb(139, 195, 74))
+                Next
+            End If
 
             AgeChart.Series.Add(series)
             AgeChart.BackColor = Color.White
@@ -127,14 +149,12 @@ Public Class Dashboard1_Form
     End Sub
 
     ' ============================================================================
-    ' SEX CHART — Doughnut Chart
-    ' Binds Male vs Female population distribution.
+    ' SEX CHART — Doughnut Chart — Year-Filtered
     ' ============================================================================
-    Private Sub LoadSexChart()
+    Private Sub LoadSexChart(Optional selectedYear As Integer = 0)
         Try
-            Dim dt As DataTable = dashLogic.GetPopulationBySex()
+            Dim dt As DataTable = dashLogic.GetPopulationBySex(selectedYear)
 
-            ' ── Configure the chart ───────────────────────────────────────────
             SexChart.Series.Clear()
             SexChart.ChartAreas.Clear()
             SexChart.Legends.Clear()
@@ -156,25 +176,32 @@ Public Class Dashboard1_Form
             series.IsValueShownAsLabel = True
             series.LabelForeColor = Color.White
             series.Font = New Font("Arial", 10, FontStyle.Bold)
-            series("DoughnutRadius") = "60"   ' inner hole size %
-            series("PieStartAngle") = "270"  ' start from top
+            series("DoughnutRadius") = "60"
+            series("PieStartAngle") = "270"
 
-            ' Bind rows: Sex (legend label), Count (slice size)
-            Dim sliceColors As Color() = {
-                Color.FromArgb(33, 150, 243),    ' Male  → blue
-                Color.FromArgb(233, 30, 99)      ' Female → pink/red
-            }
-            Dim colorIndex As Integer = 0
-            For Each row As DataRow In dt.Rows
-                Dim idx As Integer = series.Points.AddXY(
-                    row("Sex").ToString(),
-                    CInt(row("Count")))
-                series.Points(idx).Label = $"{row("Sex")} ({row("Count")})"
-                series.Points(idx).Color = If(colorIndex < sliceColors.Length,
-                    sliceColors(colorIndex), Color.Gray)
-                series.Points(idx).LegendText = row("Sex").ToString()
-                colorIndex += 1
-            Next
+            If dt.Rows.Count = 0 Then
+                ' Show a single grey "No Data" slice so the doughnut doesn't crash
+                Dim idx As Integer = series.Points.AddXY("No Data", 1)
+                series.Points(idx).Color = Color.LightGray
+                series.Points(idx).Label = "No Data"
+                series.Points(idx).LegendText = "No Data"
+            Else
+                Dim sliceColors As Color() = {
+                    Color.FromArgb(33, 150, 243),
+                    Color.FromArgb(233, 30, 99)
+                }
+                Dim colorIndex As Integer = 0
+                For Each row As DataRow In dt.Rows
+                    Dim idx As Integer = series.Points.AddXY(
+                        row("Sex").ToString(),
+                        CInt(row("Count")))
+                    series.Points(idx).Label = $"{row("Sex")} ({row("Count")})"
+                    series.Points(idx).Color = If(colorIndex < sliceColors.Length,
+                        sliceColors(colorIndex), Color.Gray)
+                    series.Points(idx).LegendText = row("Sex").ToString()
+                    colorIndex += 1
+                Next
+            End If
 
             SexChart.Series.Add(series)
             SexChart.BackColor = Color.White

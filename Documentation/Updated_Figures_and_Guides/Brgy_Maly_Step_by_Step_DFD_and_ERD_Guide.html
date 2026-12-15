@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Barangay Maly RIMS — Isolated Process DFDs &amp; Chen-Notation ERD Visual Guide</title>
+<style>
+@page { size: letter; margin: 0.48in 0.5in; }
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
+body { background: #FFFFFF; color: #1E293B; line-height: 1.45; }
+.hero {
+  background: linear-gradient(135deg, #0F291E 0%, #1B4332 60%, #1E293B 100%);
+  color: #FFFFFF; border-radius: 16px; padding: 30px 32px; margin-bottom: 18px;
+  border-bottom: 5px solid #2E7D32;
+}
+.pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.pill { font-size: 9.5px; font-weight: 700; letter-spacing: 0.6px; padding: 4px 11px; border-radius: 99px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25); color: #E2E8F0; }
+.pill.accent { background: #2E7D32; border-color: #66BB6A; color: #FFFFFF; }
+.hero h1 { font-size: 27px; font-weight: 800; margin-bottom: 8px; letter-spacing: -0.3px; }
+.hero p { font-size: 12.5px; color: #CBD5E1; max-width: 720px; line-height: 1.55; }
+.purpose {
+  background: #F8FAFC; border-left: 4.5px solid #2E7D32; border-radius: 0 10px 10px 0;
+  padding: 15px 18px; margin-bottom: 18px; font-size: 11.5px; color: #334155;
+}
+.purpose h3 { font-size: 13.5px; color: #0F172A; margin-bottom: 6px; }
+.part-divider {
+  background: #0F172A; color: #FFFFFF; border-radius: 12px; padding: 16px 22px; margin: 14px 0 18px 0;
+  border-left: 6px solid #FBBF24; page-break-before: always; break-before: page;
+}
+.part-divider h2 { font-size: 18px; margin-bottom: 4px; color: #FEF08A; }
+.part-divider p { font-size: 11.5px; color: #CBD5E1; }
+.proc-section { page-break-before: always; break-before: page; }
+.proc-section.first-proc { page-break-before: auto; break-before: auto; }
+.proc-hdr { display: flex; align-items: center; gap: 11px; margin-bottom: 3px; }
+.proc-badge {
+  background: #0F172A; color: #4ADE80; font-size: 11px; font-weight: 800;
+  padding: 5px 11px; border-radius: 7px; letter-spacing: 0.5px; white-space: nowrap;
+}
+.erd-badge { color: #FDE047; }
+.proc-hdr h2 { font-size: 18.5px; font-weight: 800; color: #0F172A; }
+.proc-sub { font-size: 11.5px; font-weight: 600; color: #1B5E20; margin-bottom: 10px; }
+.diagram-card {
+  border: 1.4px solid #CBD5E1; border-radius: 12px; padding: 12px 14px; margin-bottom: 11px;
+  background: #FFFFFF; break-inside: avoid;
+}
+.dark-card { background: #14171D; border-color: #334155; }
+.diag-title { font-size: 11.5px; font-weight: 700; color: #0F172A; margin-bottom: 6px; }
+.diag-cap { font-size: 10px; color: #475569; text-align: center; margin-top: 6px; line-height: 1.35; }
+.cards-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 11px; break-inside: avoid; }
+.info-card {
+  background: #F8FAFC; border: 1px solid #E2E8F0; border-top: 3.5px solid #2E7D32;
+  border-radius: 9px; padding: 10px 12px; font-size: 10px; color: #334155;
+}
+.c-blue { border-top-color: #0284C7; }
+.c-amber { border-top-color: #D97706; }
+.c-purple { border-top-color: #7C3AED; }
+.info-card h3 { font-size: 9.8px; font-weight: 800; margin-bottom: 6px; letter-spacing: 0.3px; }
+.c-blue h3 { color: #0369A1; }
+.c-amber h3 { color: #B45309; }
+.c-purple h3 { color: #6D28D9; }
+.info-card ul { padding-left: 14px; display: flex; flex-direction: column; gap: 4px; }
+.exec-card {
+  border: 1px solid #CBD5E1; border-radius: 10px; padding: 11px 14px; margin-bottom: 10px;
+  background: #FFFFFF; break-inside: avoid;
+}
+.exec-card h3 { font-size: 12px; font-weight: 800; color: #0F172A; margin-bottom: 8px; }
+.step-item { display: flex; align-items: flex-start; gap: 9px; margin-bottom: 6px; font-size: 10.4px; color: #1E293B; }
+.step-num {
+  min-width: 20px; height: 20px; border-radius: 50%; background: #0F172A; color: #FFFFFF;
+  font-size: 10px; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-top: 1px;
+}
+.safeguard-box {
+  background: #FFFBEB; border: 1px solid #FDE68A; border-left: 4px solid #D97706;
+  border-radius: 6px; padding: 9px 12px; font-size: 10.2px; color: #78350F; break-inside: avoid;
+}
+.erd-edits { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 10.8px; color: #1E293B; }
+code { font-family: Consolas, monospace; font-size: 9.5px; background: #EEF2F6; padding: 1px 4px; border-radius: 3px; color: #0F172A; }
+.footer-bar {
+  background: #0F291E; color: #CBD5E1; text-align: center; padding: 14px; border-radius: 10px;
+  font-size: 10.5px; margin-top: 14px; break-inside: avoid;
+}
+.summary-card {
+  border: 1px solid #CBD5E1; border-radius: 11px; padding: 13px 16px; margin-bottom: 14px;
+  background: #FFFFFF; break-inside: avoid;
+}
+.summary-card h3 { font-size: 12.5px; font-weight: 800; color: #0F172A; margin-bottom: 8px; }
+.summary-tbl { width: 100%; border-collapse: collapse; font-size: 9.8px; }
+.summary-tbl th {
+  background: #0F291E; color: #FFFFFF; text-align: left; padding: 6px 8px; font-weight: 700;
+  border: 1px solid #1E3A2F;
+}
+.summary-tbl td { padding: 5.5px 8px; border: 1px solid #CBD5E1; vertical-align: top; color: #1E293B; }
+.summary-tbl tr:nth-child(even) td { background: #F8FAFC; }
+.tag-new { display:inline-block; background:#DCFCE7; color:#166534; font-weight:700; font-size:8.6px; padding:1px 5px; border-radius:4px; }
+.tag-fix { display:inline-block; background:#FEF3C7; color:#92400E; font-weight:700; font-size:8.6px; padding:1px 5px; border-radius:4px; }
+.tag-del { display:inline-block; background:#FEE2E2; color:#991B1B; font-weight:700; font-size:8.6px; padding:1px 5px; border-radius:4px; }
+</style></head><body>
+
+<div class="hero">
+  <div class="pills">
+    <span class="pill accent">ACADEMIC CAPSTONE &amp; SYSARCH DEFENSE GUIDE</span>
+    <span class="pill">10 ISOLATED PROCESS DFDS</span>
+    <span class="pill">GANE &amp; SARSON STANDARD</span>
+    <span class="pill">5 CHEN-NOTATION ERD GROUPS (25 TABLES)</span>
+  </div>
+  <h1>Barangay Maly RIMS — Process-Level DFDs &amp; Chen ERD Blueprint</h1>
+  <p>An isolated, zero-collision <b>Gane &amp; Sarson Data Flow Diagram (DFD)</b> for each of the 10 system processes paired with <b>WHO / WHEN / WHERE / HOW</b> procedural walkthroughs, followed by <b>5 isolated dark Chen-Notation Sub-ERDs</b> covering all 25 live <code>barangay_maly</code> tables with exact click-by-click edits for <code>DFD1.drawio</code> and <code>erdd.drawio</code>.</p>
+</div>
+
+<div class="purpose">
+  <h3>Document Purpose: Defense Reference &amp; Diagram Construction Blueprint</h3>
+  While the full-system Level 1 DFD (<code>DFD1.drawio</code>) and 25-table Chen ERD (<code>erdd.drawio</code>) show all components simultaneously on a macro canvas, panelists and diagram editors benefit from <b>isolated process-level DFDs and grouped Chen Sub-ERDs</b> with zero line collisions. Each page below isolates one process (Part 1: Processes 1.0–10.0) or one relational cluster (Part 2: 25 live tables including <code>residents.ResidencyStartDate</code>) and gives exact instructions aligned with <code>Updated_Chapters_1_to_3_Brgy_Maly_System.docx</code>.
+</div>
+
+<div class="summary-card">
+  <h3>Part 1 Master Index — 10 System Processes &amp; Required <code>DFD1.drawio</code> Updates</h3>
+  <table class="summary-tbl">
+    <thead><tr><th style="width:10%;">Process</th><th style="width:28%;">Updated Process Name</th><th style="width:18%;">Authorized Actors</th><th style="width:44%;">Key Data Stores &amp; <code>DFD1.drawio</code> Action</th></tr></thead>
+    <tbody>
+      <tr><td><b>1.0</b></td><td>Verify User Accounts &amp; Permissions</td><td>Super Admin, Admin</td><td><code>D1 UserAccounts</code>, <code>D17 Forms</code>, <code>D18 UserPermissions</code>, <code>D2 AuditTrail</code> <span class="tag-fix">RENAME D1 + ADD D17/D18</span></td></tr>
+      <tr><td><b>2.0</b></td><td>Manage User Accounts &amp; Permissions</td><td>Super Admin Only</td><td><code>D1</code>, <code>D17 Forms</code>, <code>D18 UserPermissions</code>, <code>D2</code> <span class="tag-fix">RENAME + LINK D17/D18</span></td></tr>
+      <tr><td><b>3.0</b></td><td>Display 3-Part Dashboard</td><td>Super Admin, Admin</td><td><code>D5 Residents</code>, <code>D6 Household</code>, <code>D3 BarangayOfficials</code>, <code>D4 BarangayInfo</code> <span class="tag-fix">FIX D3→D5 + ADD D6</span></td></tr>
+      <tr><td><b>4.0</b></td><td>Manage Residents &amp; Bulk Import</td><td>Super Admin, Admin*</td><td><code>D5 Residents (+ResidencyStartDate)</code>, <code>D9 Education</code>, <code>D10 ResidentCategory</code>, <code>D2</code></td></tr>
+      <tr><td><b>5.0</b></td><td>Manage Households, Families &amp; Lookups</td><td>Super Admin, Admin*</td><td><code>D6</code>, <code>D7</code>, <code>D8</code>, <code>D19 Relationship</code>, <code>D20 StreetNames</code>, <code>D2</code> <span class="tag-fix">FIX TYPO + ADD D19/D20</span></td></tr>
+      <tr><td><b>6.0</b></td><td>Manage Ayuda Programs &amp; Claiming</td><td>Captain / Admin*</td><td><code>D11 BarangayAid</code>, <code>D21 AyudaRecordings</code>, <code>D22 AyudaAuthPin</code>, <code>D12 ResidentAid</code> <span class="tag-new">+D21/D22</span></td></tr>
+      <tr><td><b>7.0</b></td><td>Generate &amp; Archive Barangay Reports</td><td>Super Admin, Admin*</td><td><code>D5/D6</code>, <code>D13 ReportType</code>, <code>D14 ReportSubType</code>, <code>D15 GeneratedReports</code>, <code>D2</code></td></tr>
+      <tr><td><b>8.0</b></td><td>Encrypted Backup &amp; Restore Database</td><td>Super Admin Only</td><td><code>D16 BackupLogs</code>, <code>RestoreLogs</code>, <code>D2 AuditTrail</code> <span class="tag-fix">UPDATE LABEL (AES-256)</span></td></tr>
+      <tr><td><b>9.0</b></td><td>Observe Audit Trail</td><td>Super Admin Only</td><td><code>D2 AuditTrail</code> (read-only) <span class="tag-new">ADD MISSING PROCESS 9.0</span></td></tr>
+      <tr><td><b>10.0</b></td><td>Manage Barangay Info &amp; Officials</td><td>Super Admin Only</td><td><code>D4 BarangayInformation</code>, <code>D3 BarangayOfficials</code>, <code>D2</code> <span class="tag-new">ADD MISSING PROCESS 10.0</span></td></tr>
+    </tbody>
+  </table>
+  <div style="font-size:9px;color:#475569;margin-top:6px;">* Admin access to Processes 4.0–7.0 is governed dynamically by per-form CRUD rights stored in <code>D17 forms</code> and <code>D18 userpermissions</code>.</div>
+</div>
+
+
+        <section class="proc-section">
+          <div class="proc-hdr">
+            <span class="proc-badge">PROCESS 1.0</span>
+            <h2>Verify User Accounts & Permissions</h2>
+          </div>
+          <div class="proc-sub">SHA-256 Authentication, Offline SecurityKey Password Reset & Encrypted LAN Config</div>
+          <div class="diagram-card">
+            <div class="diag-title">Gane &amp; Sarson Data Flow Diagram for Process 1.0: Verify User Accounts & Permissions</div>
+            <svg viewBox="0 0 900 265" width="100%" xmlns="http://www.w3.org/2000/svg" style="max-height:245px;display:block;margin:0 auto;">
+<defs>
+      <marker id="ma" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#111"/></marker>
+      <marker id="mas" viewBox="0 0 10 10" refX="1.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M9,1 L0,5 L9,9 z" fill="#111"/></marker>
+    </defs>
+<rect x="315" y="22" width="270" height="74" rx="10" fill="#FFFFFF" stroke="#111" stroke-width="1.8"/>
+<line x1="315" y1="46" x2="585" y2="46" stroke="#111" stroke-width="1.4"/>
+<text x="450.0" y="39" font-size="12" font-weight="800" text-anchor="middle" fill="#111">1.0</text>
+<text x="450.0" y="66" font-size="12" font-weight="700" text-anchor="middle" fill="#111">Verify User Accounts &</text>
+<text x="450.0" y="82" font-size="12" font-weight="700" text-anchor="middle" fill="#111">Permissions</text>
+<rect x="18" y="27" width="162" height="64" fill="#FFFFFF" stroke="#111" stroke-width="1.8"/>
+<text x="99.0" y="55" font-size="12.5" font-weight="800" text-anchor="middle" fill="#111">Super Admin</text>
+<text x="99.0" y="73" font-size="10" text-anchor="middle" fill="#475569">(Captain / IT Admin)</text>
+<line x1="180" y1="47" x2="311" y2="47" stroke="#111" stroke-width="1.3" marker-end="url(#ma)"/>
+<text x="247.5" y="41" font-size="9.2" font-weight="600" text-anchor="middle" fill="#1E293B">Login / Forgot Pass / LAN Cfg</text>
+<line x1="315" y1="73" x2="184" y2="73" stroke="#111" stroke-width="1.3" marker-end="url(#ma)"/>
+<text x="247.5" y="87" font-size="9.2" font-weight="600" text-anchor="middle" fill="#1E293B">Session, Role & Full Access</text>
+<rect x="720" y="27" width="162" height="64" fill="#FFFFFF" stroke="#111" stroke-width="1.8"/>
+<text x="801.0" y="55" font-size="12.5" font-weight="800" text-anchor="middle" fill="#111">Admin</text>
+<text x="801.0" y="73" font-size="10" text-anchor="middle" fill="#475569">(Barangay Staff)</text>
+<line x1="720" y1="47" x2="589" y2="47" stroke="#111" stroke-width="1.3" marker-end="url(#ma)"/>
+<text x="652.5" y="41" font-size="9.2" font-weight="600" text-anchor="middle" fill="#1E293B">Login / Forgot Pass</text>
+<line x1="585" y1="73" x2="716" y2="73" stroke="#111" stroke-width="1.3" marker-end="url(#ma)"/>
+<text x="652.5" y="87" font-size="9.2" font-weight="600" text-anchor="middle" fill="#1E293B">Session & 17-Form RBAC</text>
+<path d="M 228.0 202 L 33.0 202 L 33.0 244 L 228.0 244" fill="#FFFFFF" stroke="#111" stroke-width="1.7"/>
+<line x1="69.0" y1="202" x2="69.0" y2="244" stroke="#111" stroke-width="1.4"/>
+<text x="51.0" y="228" font-size="11" font-weight="800" text-anchor="middle" fill="#111">D1</text>
+<text x="148.5" y="227" font-size="10.5" font-weight="700" text-anchor="middle" fill="#111">UserAccounts</text>
+<path d="M 341.0 98 L 341.0 148 L 130.5 148 L 130.5 199" fill="none" stroke="#111" stroke-width="1.25" marker-start="url(#mas)" marker-end="url(#ma)"/>
+<rect x="71.5" y="176" width="118.0" height="13" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="130.5" y="186" font-size="8.8" font-weight="600" text-anchor="middle" fill="#1E293B">Verify SHA-256 & Key</text>
+<path d="M 441.0 202 L 246.0 202 L 246.0 244 L 441.0 244" fill="#FFFFFF" stroke="#111" stroke-width="1.7"/>
+<line x1="282.0" y1="202" x2="282.0" y2="244" stroke="#111" stroke-width="1.4"/>
+<text x="264.0" y="228" font-size="11" font-weight="800" text-anchor="middle" fill="#111">D17</text>
+<text x="361.5" y="227" font-size="10.5" font-weight="700" text-anchor="middle" fill="#111">Forms</text>
+<path d="M 413.6666666666667 98 L 413.6666666666667 162 L 343.5 162 L 343.5 199" fill="none" stroke="#111" stroke-width="1.25" marker-start="url(#mas)"/>
+<rect x="287.15" y="163" width="112.7" height="13" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="343.5" y="173" font-size="8.8" font-weight="600" text-anchor="middle" fill="#1E293B">Active 17-Form List</text>
+<path d="M 654.0 202 L 459.0 202 L 459.0 244 L 654.0 244" fill="#FFFFFF" stroke="#111" stroke-width="1.7"/>
+<line x1="495.0" y1="202" x2="495.0" y2="244" stroke="#111" stroke-width="1.4"/>
+<text x="477.0" y="228" font-size="11" font-weight="800" text-anchor="middle" fill="#111">D18</text>
+<text x="574.5" y="227" font-size="10.5" font-weight="700" text-anchor="middle" fill="#111">UserPermissions</text>
+<path d="M 486.33333333333337 98 L 486.33333333333337 148 L 556.5 148 L 556.5 199" fill="none" stroke="#111" stroke-width="1.25" marker-start="url(#mas)"/>
+<rect x="494.85" y="176" width="123.3" height="13" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="556.5" y="186" font-size="8.8" font-weight="600" text-anchor="middle" fill="#1E293B">Load User CRUD Rights</text>
+<path d="M 867.0 202 L 672.0 202 L 672.0 244 L 867.0 244" fill="#FFFFFF" stroke="#111" stroke-width="1.7"/>
+<line x1="708.0" y1="202" x2="708.0" y2="244" stroke="#111" stroke-width="1.4"/>
+<text x="690.0" y="228" font-size="11" font-weight="800" text-anchor="middle" fill="#111">D2</text>
+<text x="787.5" y="227" font-size="10.5" font-weight="700" text-anchor="middle" fill="#111">AuditTrail</text>
+<path d="M 559.0 98 L 559.0 162 L 769.5 162 L 769.5 199" fill="none" stroke="#111" stroke-width="1.25" marker-end="url(#ma)"/>
+<rect x="718.45" y="163" width="102.1" height="13" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="769.5" y="173" font-size="8.8" font-weight="600" text-anchor="middle" fill="#1E293B">Log Login / Reset</text>
+</svg>
+            <div class="diag-cap">Figure 1.0: Isolated Level 2 Data Flow Diagram for Process 1.0 (Verify User Accounts & Permissions) showing participating external entities, data stores, and labeled flows with zero line collisions.</div>
+          </div>
+          <div class="cards-grid">
+            <div class="info-card c-blue">
+              <h3>1. OPERATIONAL ACTORS &amp; ROLES</h3>
+              <ul><li><b>Initiating Actors:</b> Super Admin (Barangay Captain / IT Admin) and Admin (Barangay Staff).</li><li><b>Processing Subsystem:</b> <code>LoginFormLogic.vb</code>, <code>ForgetPassLogic.vb</code>, <code>PasswordEncryption.vb</code>, <code>DbConfigManager.vb</code>.</li><li><b>Target Relational Stores:</b> <code>D1 useraccounts</code>, <code>D17 forms</code>, <code>D18 userpermissions</code>, <code>D2 audittrail</code>.</li></ul>
+            </div>
+            <div class="info-card c-amber">
+              <h3>2. TIMING &amp; TRIGGER CRITERIA</h3>
+              <ul><li>At the start of a barangay office shift before opening any management module.</li><li>When a user forgets their password and performs an offline Security Key reset.</li><li>When a Super Admin presses <code>Ctrl+Shift+D</code> to point a Client PC to the Server LAN IP.</li></ul>
+            </div>
+            <div class="info-card c-purple">
+              <h3>3. SYSTEM INTERFACES &amp; DFD1.DRAWIO NOTES</h3>
+              <ul><li><b>Client Interfaces:</b> <code>LogInForm.vb</code>, <code>ForgetPass.vb</code>, <code>ServerConfig_Form.vb</code>.</li><li><b>Local Config File:</b> AES-256-CBC encrypted <code>dbconfig.dat</code>.</li><li><b>DFD Edit Note:</b> Rename <code>D1 UserAccount</code> → <code>D1 UserAccounts</code> and connect both actors + <code>D17/D18</code> in <code>DFD1.drawio</code>.</li></ul>
+            </div>
+          </div>
+          <div class="exec-card">
+            <h3>Execution Protocol: Procedural Step-by-Step Breakdown</h3>
+            <div class="step-item"><div class="step-num">1</div><div><b>Step 1 (Credential Submission):</b> User enters Username and Password in <code>LogInForm</code> (or triggers <code>ForgetPass</code> / <code>Ctrl+Shift+D</code> LAN Config).</div></div><div class="step-item"><div class="step-num">2</div><div><b>Step 2 (SHA-256 Verification):</b> <code>LoginFormLogic</code> queries <code>D1 useraccounts</code> via parameterized SQL, verifies <code>IsActive = 1</code>, and compares SHA-256 hashes.</div></div><div class="step-item"><div class="step-num">3</div><div><b>Step 3 (RBAC & Captain Hydration):</b> Loads <code>Role</code>, <code>IsBarangayCaptain</code>, and granular 17-form permissions from <code>D17 forms</code> and <code>D18 userpermissions</code>.</div></div><div class="step-item"><div class="step-num">4</div><div><b>Step 4 (Audit Logging & Launch):</b> Writes a login event to <code>D2 audittrail</code> and opens <code>Dashboard_Layout</code> with role-tailored navigation.</div></div>
+          </div>
+          <div class="safeguard-box">
+            <b>Security Safeguards &amp; Business Rules:</b> Plaintext passwords are never stored (SHA-256 hashing). Saving LAN settings in <code>ServerConfig_Form</code> requires live verification of an active Super Admin account on the target MariaDB server before encrypting <code>dbconfig.dat</code> with AES-256-CBC.
+          </div>
+        </section>
+        
+        <section class="proc-section">
+          <div class="proc-hdr">
+            <span class="proc-badge">PROCESS 2.0</span>
+            <h2>Manage User Accounts & Permissions</h2>
+          </div>
+          <div class="proc-sub">Account Provisioning, Barangay Captain Flag & Granular 17-Form CRUD Assignment</div>
+          <div class="diagram-card">
+            <div class="diag-title">Gane &amp; Sarson Data Flow Diagram for Process 2.0: Manage User Accounts & Permissions</div>
+            <svg viewBox="0 0 900 265" width="100%" xmlns="http://www.w3.org/2000/svg" style="max-height:245px;display:block;margin:0 auto;">
+<defs>
+      <marker id="ma" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#111"/></marker>
+      <marker id="mas" viewBox="0 0 10 10" refX="1.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M9,1 L0,5 L9,9 z" fill="#111"/></marker>
+    </defs>
+<rect x="315" y="22" width="270" height="74" rx="10" fill="#FFFFFF" stroke="#111" stroke-width="1.8"/>
+<line x1="315" y1="46" x2="585" y2="46" stroke="#111" stroke-width="1.4"/>
+<text x="450.0" y="39" font-size="12" font-weight="800" text-anchor="middle" fill="#111">2.0</text>
+<text x="450.0" y="66" font-size="12" font-weight="700" text-anchor="middle" fill="#111">Manage User Accounts &</text>
+<text x="450.0" y="82" font-size="12" font-weight="700" text-anchor="middle" fill="#111">Permissions</text>
+<rect x="18" y="27" width="162" height="64" fill="#FFFFFF" stroke="#111" stroke-width="1.8"/>
+<text x="99.0" y="55" font-size="12.5" font-weight="800" text-anchor="middle" fill="#111">Super Admin</text>
+<text x="99.0" y="73" font-size="10" text-anchor="middle" fill="#475569">(Exclusive Access)</text>
+<line x1="180" y1="47" x2="311" y2="47" stroke="#111" stroke-width="1.3" marker-end="url(#ma)"/>
+<text x="247.5" y="41" font-size="9.2" font-weight="600" text-anchor="middle" fill="#1E293B">Account & RBAC Form Rights</text>
+<line x1="315" y1="73" x2="184" y2="73" stroke="#111" stroke-width="1.3" marker-end="url(#ma)"/>
+<text x="247.5" y="87" font-size="9.2" font-weight="600" text-anchor="middle" fill="#1E293B">Updated Roster & Confirm</text>
+<path d="M 228.0 202 L 33.0 202 L 33.0 244 L 228.0 244" fill="#FFFFFF" stroke="#111" stroke-width="1.7"/>
+<line x1="69.0" y1="202" x2="69.0" y2="244" stroke="#111" stroke-width="1.4"/>
+<text x="51.0" y="228" font-size="11" font-weight="800" text-anchor="middle" fill="#111">D1</text>
+<text x="148.5" y="227" font-size="10.5" font-weight="700" text-anchor="middle" fill="#111">UserAccounts</text>
+<path d="M 341.0 98 L 341.0 148 L 130.5 148 L 130.5 199" fill="none" stroke="#111" stroke-width="1.25" marker-start="url(#mas)" marker-end="url(#ma)"/>
+<rect x="60.900000000000006" y="176" width="139.2" height="13" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="130.5" y="186" font-size="8.8" font-weight="600" text-anchor="middle" fill="#1E293B">Insert/Update/Deactivate</text>
+<path d="M 441.0 202 L 246.0 202 L 246.0 244 L 441.0 244" fill="#FFFFFF" stroke="#111" stroke-width="1.7"/>
+<line x1="282.0" y1="202" x2="282.0" y2="244" stroke="#111" stroke-width="1.4"/>
+<text x="264.0" y="228" font-size="11" font-weight="800" text-anchor="middle" fill="#111">D17</text>
+<text x="361.5" y="227" font-size="10.5" font-weight="700" text-anchor="middle" fill="#111">Forms</text>
+<path d="M 413.6666666666667 98 L 413.6666666666667 162 L 343.5 162 L 343.5 199" fill="none" stroke="#111" stroke-width="1.25" marker-start="url(#mas)"/>
+<rect x="273.9" y="163" width="139.2" height="13" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="343.5" y="173" font-size="8.8" font-weight="600" text-anchor="middle" fill="#1E293B">Read 17 Registered Forms</text>
+<path d="M 654.0 202 L 459.0 202 L 459.0 244 L 654.0 244" fill="#FFFFFF" stroke="#111" stroke-width="1.7"/>
+<line x1="495.0" y1="202" x2="495.0" y2="244" stroke="#111" stroke-width="1.4"/>
+<text x="477.0" y="228" font-size="11" font-weight="800" text-anchor="middle" fill="#111">D18</text>
+<text x="574.5" y="227" font-size="10.5" font-weight="700" text-anchor="middle" fill="#111">UserPermissions</text>
+<path d="M 486.33333333333337 98 L 486.33333333333337 148 L 556.5 148 L 556.5 199" fill="none" stroke="#111" stroke-width="1.25" marker-start="url(#mas)" marker-end="url(#ma)"/>
+<rect x="484.25" y="176" width="144.5" height="13" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="556.5" y="186" font-size="8.8" font-weight="600" text-anchor="middle" fill="#1E293B">Save CanView/Add/Edit/Del</text>
+<path d="M 867.0 202 L 672.0 202 L 672.0 244 L 867.0 244" fill="#FFFFFF" stroke="#111" stroke-width="1.7"/>
+<line x1="708.0" y1="202" x2="708.0" y2="244" stroke="#111" stroke-width="1.4"/>
+<text x="690.0" y="228" font-size="11" font-weight="800" text-anchor="middle" fill="#111">D2</text>
+<text x="787.5" y="227" font-size="10.5" font-weight="700" text-anchor="middle" fill="#111">AuditTrail</text>
+<path d="M 559.0 98 L 559.0 162 L 769.5 162 L 769.5 199" fill="none" stroke="#111" stroke-width="1.25" marker-end="url(#ma)"/>
+<rect x="710.5" y="163" width="118.0" height="13" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="769.5" y="173" font-size="8.8" font-weight="600" text-anchor="middle" fill="#1E293B">Account & RBAC Audit</text>
+</svg>
+            <div class="diag-cap">Figure 2.0: Isolated Level 2 Data Flow Diagram for Process 2.0 (Manage User Accounts & Permissions) showing participating external entities, data stores, and labeled flows with zero line collisions.</div>
+          </div>
+          <div class="cards-grid">
+            <div class="info-card c-blue">
+              <h3>1. OPERATIONAL ACTORS &amp; ROLES</h3>
+              <ul><li><b>Authorized Actor:</b> Super Admin ONLY (Admin accounts can only edit their own profile via <code>ManageUserAccount_Form</code>).</li><li><b>Processing Subsystem:</b> <code>ManageAllAccountsLogic.vb</code> &amp; <code>ManageUserAccountLogic.vb</code>.</li><li><b>Target Relational Stores:</b> <code>D1 useraccounts</code>, <code>D17 forms</code>, <code>D18 userpermissions</code>, <code>D2 audittrail</code>.</li></ul>
+            </div>
+            <div class="info-card c-amber">
+              <h3>2. TIMING &amp; TRIGGER CRITERIA</h3>
+              <ul><li>When onboarding new barangay staff or updating an official's role/credentials.</li><li>When configuring per-form CRUD checkboxes for an Admin account.</li><li>When deactivating a former staff member's account to revoke LAN access immediately.</li></ul>
+            </div>
+            <div class="info-card c-purple">
+              <h3>3. SYSTEM INTERFACES &amp; DFD1.DRAWIO NOTES</h3>
+              <ul><li><b>Client Interfaces:</b> <code>ManageAllAccounts_Form.vb</code> &amp; <code>ManageUserAccount_Form.vb</code>.</li><li><b>DFD Edit Note:</b> Rename Process 2.0 in <code>DFD1.drawio</code> to <i>Manage User Accounts &amp; Permissions</i> and link <code>D17/D18</code>.</li></ul>
+            </div>
+          </div>
+          <div class="exec-card">
+            <h3>Execution Protocol: Procedural Step-by-Step Breakdown</h3>
+            <div class="step-item"><div class="step-num">1</div><div><b>Step 1 (Roster & Form Retrieval):</b> Super Admin opens <code>ManageAllAccounts_Form</code> to load user rows from <code>D1 useraccounts</code> and the 17 forms from <code>D17 forms</code>.</div></div><div class="step-item"><div class="step-num">2</div><div><b>Step 2 (Uniqueness & Hash Prep):</b> System enforces unique usernames, hashes passwords with SHA-256, and stores the user's offline <code>SecurityKey</code> and <code>IsBarangayCaptain</code> flag.</div></div><div class="step-item"><div class="step-num">3</div><div><b>Step 3 (Permission Matrix Commit):</b> Saves per-form <code>CanView</code>, <code>CanAdd</code>, <code>CanEdit</code>, and <code>CanDelete</code> rows into <code>D18 userpermissions</code> with <code>AssignedBy</code>.</div></div><div class="step-item"><div class="step-num">4</div><div><b>Step 4 (Audit Trail Entry):</b> Logs account creation, deactivation, or RBAC change to <code>D2 audittrail</code>.</div></div>
+          </div>
+          <div class="safeguard-box">
+            <b>Security Safeguards &amp; Business Rules:</b> Confirmation dialogs guard account deactivation; usernames are strictly unique; <code>UserInfo</code> is fully consolidated into <code>useraccounts</code> (<code>FirstName</code>, <code>LastName</code>).
+          </div>
+        </section>
+        
+        <section class="proc-section">
+          <div class="proc-hdr">
+            <span class="proc-badge">PROCESS 3.0</span>
+            <h2>Display 3-Part Dashboard</h2>
+          </div>
+          <div class="proc-sub">Population & Household KPIs, MSChart Analytics, Active Officials & Barangay Profile</div>
+          <div class="diagram-card">
+            <div class="diag-title">Gane &amp; Sarson Data Flow Diagram for Process 3.0: Display 3-Part Dashboard</div>
+            <svg viewBox="0 0 900 265" width="100%" xmlns="http://www.w3.org/2000/svg" style="max-height:245px;display:block;margin:0 auto;">
+<defs>
+      <marker id="ma" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#111"/></marker>
+      <marker id="mas" viewBox="0 0 10 10" refX="1.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M9,1 L0,5 L9,9 z" fill="#111"/></marker>
+    </defs>
+<rect x="315" y="22" width="270" height="74" rx="10" fill="#FFFFFF" stroke="#111" stroke-width="1.8"/>
+<line x1="315" y1="46" x2="585" y2="46" stroke="#111" stroke-width="1.4"/>
+<text x="450.0" y="39" font-size="12" font-weight="800" text-anchor="middle" fill="#111">3.0</text>
+<text x="450.0" y="75" font-size="12.5" font-weight="700" text-anchor="middle" fill="#111">Display 3-Part Dashboard</text>
+<rect x="18" y="27" width="162" height="64" fill="#FFFFFF" stroke="#111" stroke-width="1.8"/>
+<text x="99.0" y="55" font-size="12.5" font-weight="800" text-anchor="middle" fill="#111">Super Admin</text>
+<text x="99.0" y="73" font-size="10" text-anchor="middle" fill="#475569">(Captain / IT Admin)</text>
+<line x1="180" y1="47" x2="311" y2="47" stroke="#111" stroke-width="1.3" marker-end="url(#ma)"/>
+<text x="247.5" y="41" font-size="9.2" font-weight="600" text-anchor="middle" fill="#1E293B">Dashboard Request</text>
+<line x1="315" y1="73" x2="184" y2="73" stroke="#111" stroke-width="1.3" marker-end="url(#ma)"/>
+<text x="247.5" y="87" font-size="9.2" font-weight="600" text-anchor="middle" fill="#1E293B">3-Part Dashboard View</text>
+<rect x="720" y="27" width="162" height="64" fill="#FFFFFF" stroke="#111" stroke-width="1.8"/>
+<text x="801.0" y="55" font-size="12.5" font-weight="800" text-anchor="middle" fill="#111">Admin</text>
+<text x="801.0" y="73" font-size="10" text-anchor="middle" fill="#475569">(Barangay Staff)</text>
+<line x1="720" y1="47" x2="589" y2="47" stroke="#111" stroke-width="1.3" marker-end="url(#ma)"/>
+<text x="652.5" y="41" font-size="9.2" font-weight="600" text-anchor="middle" fill="#1E293B">Dashboard Request</text>
+<line x1="585" y1="73" x2="716" y2="73" stroke="#111" stroke-width="1.3" marker-end="url(#ma)"/>
+<text x="652.5" y="87" font-size="9.2" font-weight="600" text-anchor="middle" fill="#1E293B">3-Part Dashboard View</text>
+<path d="M 228.0 202 L 33.0 202 L 33.0 244 L 228.0 244" fill="#FFFFFF" stroke="#111" stroke-width="1.7"/>
+<line x1="69.0" y1="202" x2="69.0" y2="244" stroke="#111" stroke-width="1.4"/>
+<text x="51.0" y="228" font-size="11" font-weight="800" text-anchor="middle" fill="#111">D5</text>
+<text x="148.5" y="227" font-size="10.5" font-weight="700" text-anchor="middle" fill="#111">Residents</text>
+<path d="M 341.0 98 L 341.0 148 L 130.5 148 L 130.5 199" fill="none" stroke="#111" stroke-width="1.25" marker-start="url(#mas)"/>
+<rect x="58.25" y="176" width="144.5" height="13" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="130.5" y="186" font-size="8.8" font-weight="600" text-anchor="middle" fill="#1E293B">Active Counts / Age / Sex</text>
+<path d="M 441.0 202 L 246.0 202 L 246.0 244 L 441.0 244" fill="#FFFFFF" stroke="#111" stroke-width="1.7"/>
+<line x1="282.0" y1="202" x2="282.0" y2="244" stroke="#111" stroke-width="1.4"/>
+<text x="264.0" y="228" font-size="11" font-weight="800" text-anchor="middle" fill="#111">D6</text>
+<text x="361.5" y="227" font-size="10.5" font-weight="700" text-anchor="middle" fill="#111">Household</text>
+<path d="M 413.6666666666667 98 L 413.6666666666667 162 L 343.5 162 L 343.5 199" fill="none" stroke="#111" stroke-width="1.25" marker-start="url(#mas)"/>
+<rect x="279.2" y="163" width="128.6" height="13" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="343.5" y="173" font-size="8.8" font-weight="600" text-anchor="middle" fill="#1E293B">Active Household Count</text>
+<path d="M 654.0 202 L 459.0 202 L 459.0 244 L 654.0 244" fill="#FFFFFF" stroke="#111" stroke-width="1.7"/>
+<line x1="495.0" y1="202" x2="495.0" y2="244" stroke="#111" stroke-width="1.4"/>
+<text x="477.0" y="228" font-size="11" font-weight="800" text-anchor="middle" fill="#111">D3</text>
+<text x="574.5" y="227" font-size="10.5" font-weight="700" text-anchor="middle" fill="#111">BarangayOfficials</text>
+<path d="M 486.33333333333337 98 L 486.33333333333337 148 L 556.5 148 L 556.5 199" fill="none" stroke="#111" stroke-width="1.25" marker-start="url(#mas)"/>
+<rect x="484.25" y="176" width="144.5" height="13" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="556.5" y="186" font-size="8.8" font-weight="600" text-anchor="middle" fill="#1E293B">Active Officials & Photos</text>
+<path d="M 867.0 202 L 672.0 202 L 672.0 244 L 867.0 244" fill="#FFFFFF" stroke="#111" stroke-width="1.7"/>
+<line x1="708.0" y1="202" x2="708.0" y2="244" stroke="#111" stroke-width="1.4"/>
+<text x="690.0" y="228" font-size="11" font-weight="800" text-anchor="middle" fill="#111">D4</text>
+<text x="787.5" y="227" font-size="9.2" font-weight="700" text-anchor="middle" fill="#111">BarangayInformation</text>
+<path d="M 559.0 98 L 559.0 162 L 769.5 162 L 769.5 199" fill="none" stroke="#111" stroke-width="1.25" marker-start="url(#mas)"/>
+<rect x="691.95" y="163" width="155.1" height="13" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="769.5" y="173" font-size="8.8" font-weight="600" text-anchor="middle" fill="#1E293B">Name, Logo, Mission, Vision</text>
+</svg>
+            <div class="diag-cap">Figure 3.0: Isolated Level 2 Data Flow Diagram for Process 3.0 (Display 3-Part Dashboard) showing participating external entities, data stores, and labeled flows with zero line collisions.</div>
+          </div>
+          <div class="cards-grid">
+            <div class="info-card c-blue">
+              <h3>1. OPERATIONAL ACTORS &amp; ROLES</h3>
+              <ul><li><b>Viewing Actors:</b> Both Super Admin and Admin (all authenticated users).</li><li><b>Processing Subsystems:</b> <code>Dashboard1_Logic.vb</code>, <code>Dashboard2_Logic.vb</code>, <code>Dashboard3_Logic.vb</code>.</li><li><b>Source Relational Stores:</b> <code>D5 residents</code>, <code>D6 household</code>, <code>D3 barangayofficials</code>, <code>D4 barangayinformation</code>.</li></ul>
+            </div>
+            <div class="info-card c-amber">
+              <h3>2. TIMING &amp; TRIGGER CRITERIA</h3>
+              <ul><li>Automatically immediately after login.</li><li>Whenever a user switches back to Dashboard tabs 1, 2, or 3 after modifying records.</li></ul>
+            </div>
+            <div class="info-card c-purple">
+              <h3>3. SYSTEM INTERFACES &amp; DFD1.DRAWIO NOTES</h3>
+              <ul><li><b>Client Interfaces:</b> <code>Dashboard1_Form.vb</code> (MSChart), <code>Dashboard2_Form.vb</code> (Officials), <code>Dashboard3_Form.vb</code> (Profile).</li><li><b>DFD Edit Note:</b> Standardize <code>D3 Residents</code> in <code>DFD1.drawio</code> to <code>D5 Residents</code> and add <code>D6 Household</code>.</li></ul>
+            </div>
+          </div>
+          <div class="exec-card">
+            <h3>Execution Protocol: Procedural Step-by-Step Breakdown</h3>
+            <div class="step-item"><div class="step-num">1</div><div><b>Step 1 (Demographic Aggregation):</b> <code>Dashboard1_Logic</code> queries Active non-archived counts from <code>D5 residents</code> and <code>D6 household</code>.</div></div><div class="step-item"><div class="step-num">2</div><div><b>Step 2 (Chart Rendering):</b> Populates the Age Bracket Bar Chart and Sex Doughnut Chart via <code>System.Windows.Forms.DataVisualization</code> (MSChart).</div></div><div class="step-item"><div class="step-num">3</div><div><b>Step 3 (Officials & Profile Load):</b> <code>Dashboard2_Logic</code> fetches active officials/photos from <code>D3</code>; <code>Dashboard3_Logic</code> fetches Logo, Mission, and Vision from <code>D4</code>.</div></div><div class="step-item"><div class="step-num">4</div><div><b>Step 4 (Responsive Scaling):</b> Each Dashboard ResponsiveManager scales cards and charts proportionally to the workstation resolution.</div></div>
+          </div>
+          <div class="safeguard-box">
+            <b>Security Safeguards &amp; Business Rules:</b> Inactive, Deceased, and Archived residents (<code>Is_Archived = 1</code>) are automatically excluded from Active population and chart totals.
+          </div>
+        </section>
+        
+        <section class="proc-section">
+          <div class="proc-hdr">
+            <span class="proc-badge">PROCESS 4.0</span>
+            <h2>Manage Residents & Bulk Import</h2>
+          </div>
+          <div class="proc-sub">CRUD, ResidencyStartDate Duration, Duplicate Guard, 4-Status Tabs & EPPlus Import</div>
+          <div class="diagram-card">
+            <div class="diag-title">Gane &amp; Sarson Data Flow Diagram for Process 4.0: Manage Residents & Bulk Import</div>
+            <svg viewBox="0 0 900 265" width="100%" xmlns="http://www.w3.org/2000/svg" style="max-height:245px;display:block;margin:0 auto;">
+<defs>
+      <marker id="ma" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#111"/></marker>
+      <marker id="mas" viewBox="0 0 10 10" refX="1.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M9,1 L0,5 L9,9 z" fill="#111"/></marker>
+    </defs>
+<rect x="315" y="22" width="270" height="74" rx="10" fill="#FFFFFF" stroke="#111" stroke-width="1.8"/>
+<line x1="315" y1="46" x2="585" y2="46" stroke="#111" stroke-width="1.4"/>
+<text x="450.0" y="39" font-size="12" font-weight="800" text-anchor="middle" fill="#111">4.0</text>
+<text x="450.0" y="75" font-size="12.5" font-weight="700" text-anchor="middle" fill="#111">Manage Residents & Bulk Import</text>
+<rect x="18" y="27" width="162" height="64" fill="#FFFFFF" stroke="#111" stroke-width="1.8"/>
+<text x="99.0" y="55" font-size="12.5" font-weight="800" text-anchor="middle" fill="#111">Super Admin</text>
+<text x="99.0" y="73" font-size="10" text-anchor="middle" fill="#475569">(Full Access)</text>
+<line x1="180" y1="47" x2="311" y2="47" stroke="#111" stroke-width="1.3" marker-end="url(#ma)"/>
+<text x="247.5" y="41" font-size="9.2" font-weight="600" text-anchor="middle" fill="#1E293B">Resident / Excel-CSV Import</text>
+<line x1="315" y1="73" x2="184" y2="73" stroke="#111" stroke-width="1.3" marker-end="url(#ma)"/>
+<text x="247.5" y="87" font-size="9.2" font-weight="600" text-anchor="middle" fill="#1E293B">Paginated List & Summary</text>
+<rect x="720" y="27" width="162" height="64" fill="#FFFFFF" stroke="#111" stroke-width="1.8"/>
+<text x="801.0" y="55" font-size="12.5" font-weight="800" text-anchor="middle" fill="#111">Admin</text>
+<text x="801.0" y="73" font-size="10" text-anchor="middle" fill="#475569">(Per-Form RBAC)</text>
+<line x1="720" y1="47" x2="589" y2="47" stroke="#111" stroke-width="1.3" marker-end="url(#ma)"/>
+<text x="652.5" y="41" font-size="9.2" font-weight="600" text-anchor="middle" fill="#1E293B">Resident / Excel-CSV Import</text>
+<line x1="585" y1="73" x2="716" y2="73" stroke="#111" stroke-width="1.3" marker-end="url(#ma)"/>
+<text x="652.5" y="87" font-size="9.2" font-weight="600" text-anchor="middle" fill="#1E293B">Paginated List & Summary</text>
+<path d="M 228.0 202 L 33.0 202 L 33.0 244 L 228.0 244" fill="#FFFFFF" stroke="#111" stroke-width="1.7"/>
+<line x1="69.0" y1="202" x2="69.0" y2="244" stroke="#111" stroke-width="1.4"/>
+<text x="51.0" y="228" font-size="11" font-weight="800" text-anchor="middle" fill="#111">D5</text>
+<text x="148.5" y="227" font-size="10.5" font-weight="700" text-anchor="middle" fill="#111">Residents</text>
+<path d="M 341.0 98 L 341.0 148 L 130.5 148 L 130.5 199" fill="none" stroke="#111" stroke-width="1.25" marker-start="url(#mas)" marker-end="url(#ma)"/>
+<rect x="58.25" y="176" width="144.5" height="13" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="130.5" y="186" font-size="8.8" font-weight="600" text-anchor="middle" fill="#1E293B">CRUD + ResidencyStartDate</text>
+<path d="M 441.0 202 L 246.0 202 L 246.0 244 L 441.0 244" fill="#FFFFFF" stroke="#111" stroke-width="1.7"/>
+<line x1="282.0" y1="202" x2="282.0" y2="244" stroke="#111" stroke-width="1.4"/>
+<text x="264.0" y="228" font-size="11" font-weight="800" text-anchor="middle" fill="#111">D9</text>
+<text x="361.5" y="227" font-size="10.5" font-weight="700" text-anchor="middle" fill="#111">Education</text>
+<path d="M 413.6666666666667 98 L 413.6666666666667 162 L 343.5 162 L 343.5 199" fill="none" stroke="#111" stroke-width="1.25" marker-start="url(#mas)" marker-end="url(#ma)"/>
+<rect x="273.9" y="163" width="139.2" height="13" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="343.5" y="173" font-size="8.8" font-weight="600" text-anchor="middle" fill="#1E293B">Education Level & Status</text>
+<path d="M 654.0 202 L 459.0 202 L 459.0 244 L 654.0 244" fill="#FFFFFF" stroke="#111" stroke-width="1.7"/>
+<line x1="495.0" y1="202" x2="495.0" y2="244" stroke="#111" stroke-width="1.4"/>
+<text x="477.0" y="228" font-size="11" font-weight="800" text-anchor="middle" fill="#111">D10</text>
+<text x="574.5" y="227" font-size="10.5" font-weight="700" text-anchor="middle" fill="#111">ResidentCategory</text>
+<path d="M 486.33333333333337 98 L 486.33333333333337 148 L 556.5 148 L 556.5 199" fill="none" stroke="#111" stroke-width="1.25" marker-start="url(#mas)" marker-end="url(#ma)"/>
+<rect x="486.9" y="176" width="139.2" height="13" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="556.5" y="186" font-size="8.8" font-weight="600" text-anchor="middle" fill="#1E293B">Categories + Auto Senior</text>
+<path d="M 867.0 202 L 672.0 202 L 672.0 244 L 867.0 244" fill="#FFFFFF" stroke="#111" stroke-width="1.7"/>
+<line x1="708.0" y1="202" x2="708.0" y2="244" stroke="#111" stroke-width="1.4"/>
+<text x="690.0" y="228" font-size="11" font-weight="800" text-anchor="middle" fill="#111">D2</text>
+<text x="787.5" y="227" font-size="10.5" font-weight="700" text-anchor="middle" fill="#111">AuditTrail</text>
+<path d="M 559.0 98 L 559.0 162 L 769.5 162 L 769.5 199" fill="none" stroke="#111" stroke-width="1.25" marker-end="url(#ma)"/>
+<rect x="702.55" y="163" width="133.89999999999998" height="13" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="769.5" y="173" font-size="8.8" font-weight="600" text-anchor="middle" fill="#1E293B">Resident / Import Audit</text>
+</svg>
+            <div class="diag-cap">Figure 4.0: Isolated Level 2 Data Flow Diagram for Process 4.0 (Manage Residents & Bulk Import) showing participating external entities, data stores, and labeled flows with zero line collisions.</div>
+          </div>
+          <div class="cards-grid">
+            <div class="info-card c-blue">
+              <h3>1. OPERATIONAL ACTORS &amp; ROLES</h3>
+              <ul><li><b>Authorized Actors:</b> Super Admin and Admin users granted permissions on <code>ResidentMain_Form</code> / <code>ResidentImport_Form</code>.</li><li><b>Processing Subsystems:</b> <code>ResidentMainLogic.vb</code>, <code>ResidentAddingLogic.vb</code>, <code>ResidentImportLogic.vb</code>, <code>StreetNameLogic.vb</code>.</li><li><b>Target Relational Stores:</b> <code>D5 residents</code>, <code>D9 education</code>, <code>D10 residentcategory</code>, <code>D2 audittrail</code>.</li></ul>
+            </div>
+            <div class="info-card c-amber">
+              <h3>2. TIMING &amp; TRIGGER CRITERIA</h3>
+              <ul><li>During walk-in resident registration, profile updates, status changes (Active/Inactive/Deceased), or soft-archiving.</li><li>During mass census encoding using Excel (.xlsx) or CSV (.csv) templates.</li></ul>
+            </div>
+            <div class="info-card c-purple">
+              <h3>3. SYSTEM INTERFACES &amp; DFD1.DRAWIO NOTES</h3>
+              <ul><li><b>Client Interfaces:</b> <code>ResidentMain_Form.vb</code>, <code>ResidentAdding_Form.vb</code>, <code>ResidentImport_Form.vb</code>.</li><li><b>DFD Edit Note:</b> Update Process 4.0 title in <code>DFD1.drawio</code> to include Bulk Import and connect <code>D9 Education</code> &amp; <code>D10 ResidentCategory</code>.</li></ul>
+            </div>
+          </div>
+          <div class="exec-card">
+            <h3>Execution Protocol: Procedural Step-by-Step Breakdown</h3>
+            <div class="step-item"><div class="step-num">1</div><div><b>Step 1 (Validation & Residency Date):</b> Validates mandatory fields and ensures optional <code>ResidencyStartDate</code> is neither in the future nor earlier than <code>DateOfBirth</code>; dynamically computes length of stay via <code>FormatResidencyDuration</code>.</div></div><div class="step-item"><div class="step-num">2</div><div><b>Step 2 (Lock & Duplicate Check):</b> Acquires MariaDB named lock <code>GET_LOCK('brgy_resident_write')</code> and blocks duplicates matching <code>FirstName + LastName + DateOfBirth</code> (with or without Middle Name).</div></div><div class="step-item"><div class="step-num">3</div><div><b>Step 3 (Transactional Commit):</b> Writes resident row, Education (<code>D9</code>), and Categories (<code>D10</code>, auto-tagging Senior Citizen at age 60+; clearing categories if Deceased).</div></div><div class="step-item"><div class="step-num">4</div><div><b>Step 4 (Pagination & Audit):</b> Logs to <code>D2 audittrail</code>, releases lock, and refreshes SQL <code>LIMIT/OFFSET</code> paginated tabs (Active, Inactive, Deceased, Archived).</div></div>
+          </div>
+          <div class="safeguard-box">
+            <b>Security Safeguards &amp; Business Rules:</b> Records are never permanently deleted (soft-archived via <code>Is_Archived = 1</code>). Bulk import exports any invalid rows with exact error reasons to a new Excel sheet.
+          </div>
+        </section>
+        
+        <section class="proc-section">
+          <div class="proc-hdr">
+            <span class="proc-badge">PROCESS 5.0</span>
+            <h2>Manage Households, Families & Lookups</h2>
+          </div>
+          <div class="proc-sub">Structured Addresses, Multi-Surname Family Trees, Household Import & Dynamic Lookups</div>
+          <div class="diagram-card">
+            <div class="diag-title">Gane &amp; Sarson Data Flow Diagram for Process 5.0: Manage Households, Families & Lookups</div>
+            <svg viewBox="0 0 900 265" width="100%" xmlns="http://www.w3.org/2000/svg" style="max-height:245px;display:block;margin:0 auto;">
+<defs>
+      <marker id="ma" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#111"/></marker>
+      <marker id="mas" viewBox="0 0 10 10" refX="1.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M9,1 L0,5 L9,9 z" fill="#111"/></marker>
+    </defs>
+<rect x="315" y="22" width="270" height="74" rx="10" fill="#FFFFFF" stroke="#111" stroke-width="1.8"/>
+<line x1="315" y1="46" x2="585" y2="46" stroke="#111" stroke-width="1.4"/>
+<text x="450.0" y="39" font-size="12" font-weight="800" text-anchor="middle" fill="#111">5.0</text>
+<text x="450.0" y="66" font-size="12" font-weight="700" text-anchor="middle" fill="#111">Manage Households, Families</text>
+<text x="450.0" y="82" font-size="12" font-weight="700" text-anchor="middle" fill="#111">& Lookups</text>
+<rect x="18" y="27" width="162" height="64" fill="#FFFFFF" stroke="#111" stroke-width="1.8"/>
+<text x="99.0" y="55" font-size="12.5" font-weight="800" text-anchor="middle" fill="#111">Super Admin</text>
+<text x="99.0" y="73" font-size="10" text-anchor="middle" fill="#475569">(Full Access)</text>
+<line x1="180" y1="47" x2="311" y2="47" stroke="#111" stroke-width="1.3" marker-end="url(#ma)"/>
+<text x="247.5" y="41" font-size="9.2" font-weight="600" text-anchor="middle" fill="#1E293B">Household / Family / Lookups</text>
+<line x1="315" y1="73" x2="184" y2="73" stroke="#111" stroke-width="1.3" marker-end="url(#ma)"/>
+<text x="247.5" y="87" font-size="9.2" font-weight="600" text-anchor="middle" fill="#1E293B">Family Tree & Confirm</text>
+<rect x="720" y="27" width="162" height="64" fill="#FFFFFF" stroke="#111" stroke-width="1.8"/>
+<text x="801.0" y="55" font-size="12.5" font-weight="800" text-anchor="middle" fill="#111">Admin</text>
+<text x="801.0" y="73" font-size="10" text-anchor="middle" fill="#475569">(Per-Form RBAC)</text>
+<line x1="720" y1="47" x2="589" y2="47" stroke="#111" stroke-width="1.3" marker-end="url(#ma)"/>
+<text x="652.5" y="41" font-size="9.2" font-weight="600" text-anchor="middle" fill="#1E293B">Household / Family / Lookups</text>
+<line x1="585" y1="73" x2="716" y2="73" stroke="#111" stroke-width="1.3" marker-end="url(#ma)"/>
+<text x="652.5" y="87" font-size="9.2" font-weight="600" text-anchor="middle" fill="#1E293B">Family Tree & Confirm</text>
+<path d="M 181.5 202 L 26.5 202 L 26.5 244 L 181.5 244" fill="#FFFFFF" stroke="#111" stroke-width="1.7"/>
+<line x1="62.5" y1="202" x2="62.5" y2="244" stroke="#111" stroke-width="1.4"/>
+<text x="44.5" y="228" font-size="11" font-weight="800" text-anchor="middle" fill="#111">D6</text>
+<text x="122.0" y="227" font-size="10.5" font-weight="700" text-anchor="middle" fill="#111">Household</text>
+<path d="M 341.0 98 L 341.0 148 L 104.0 148 L 104.0 199" fill="none" stroke="#111" stroke-width="1.25" marker-start="url(#mas)" marker-end="url(#ma)"/>
+<rect x="47.65" y="176" width="112.7" height="13" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="104.0" y="186" font-size="8.8" font-weight="600" text-anchor="middle" fill="#1E293B">Household + Archive</text>
+<path d="M 354.5 202 L 199.5 202 L 199.5 244 L 354.5 244" fill="#FFFFFF" stroke="#111" stroke-width="1.7"/>
+<line x1="235.5" y1="202" x2="235.5" y2="244" stroke="#111" stroke-width="1.4"/>
+<text x="217.5" y="228" font-size="11" font-weight="800" text-anchor="middle" fill="#111">D7</text>
+<text x="295.0" y="227" font-size="10.5" font-weight="700" text-anchor="middle" fill="#111">Address</text>
+<path d="M 395.5 98 L 395.5 162 L 277.0 162 L 277.0 199" fill="none" stroke="#111" stroke-width="1.25" marker-start="url(#mas)" marker-end="url(#ma)"/>
+<rect x="204.75" y="163" width="144.5" height="13" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="277.0" y="173" font-size="8.8" font-weight="600" text-anchor="middle" fill="#1E293B">Structured Address Fields</text>
+<path d="M 527.5 202 L 372.5 202 L 372.5 244 L 527.5 244" fill="#FFFFFF" stroke="#111" stroke-width="1.7"/>
+<line x1="408.5" y1="202" x2="408.5" y2="244" stroke="#111" stroke-width="1.4"/>
+<text x="390.5" y="228" font-size="11" font-weight="800" text-anchor="middle" fill="#111">D8</text>
+<text x="468.0" y="227" font-size="10.5" font-weight="700" text-anchor="middle" fill="#111">FamilyHead/Members</text>
+<line x1="450.0" y1="98" x2="450.0" y2="199" stroke="#111" stroke-width="1.25" marker-start="url(#mas)" marker-end="url(#ma)"/>
+<rect x="383.05" y="176" width="133.89999999999998" height="13" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="450.0" y="186" font-size="8.8" font-weight="600" text-anchor="middle" fill="#1E293B">Head & Member Relations</text>
+<path d="M 700.5 202 L 545.5 202 L 545.5 244 L 700.5 244" fill="#FFFFFF" stroke="#111" stroke-width="1.7"/>
+<line x1="581.5" y1="202" x2="581.5" y2="244" stroke="#111" stroke-width="1.4"/>
+<text x="563.5" y="228" font-size="11" font-weight="800" text-anchor="middle" fill="#111">D19</text>
+<text x="641.0" y="227" font-size="9.2" font-weight="700" text-anchor="middle" fill="#111">Relationship/Streets</text>
+<path d="M 504.5 98 L 504.5 162 L 623.0 162 L 623.0 199" fill="none" stroke="#111" stroke-width="1.25" marker-start="url(#mas)" marker-end="url(#ma)"/>
+<rect x="561.35" y="163" width="123.3" height="13" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="623.0" y="173" font-size="8.8" font-weight="600" text-anchor="middle" fill="#1E293B">Dynamic Lookup Values</text>
+<path d="M 873.5 202 L 718.5 202 L 718.5 244 L 873.5 244" fill="#FFFFFF" stroke="#111" stroke-width="1.7"/>
+<line x1="754.5" y1="202" x2="754.5" y2="244" stroke="#111" stroke-width="1.4"/>
+<text x="736.5" y="228" font-size="11" font-weight="800" text-anchor="middle" fill="#111">D2</text>
+<text x="814.0" y="227" font-size="10.5" font-weight="700" text-anchor="middle" fill="#111">AuditTrail</text>
+<path d="M 559.0 98 L 559.0 148 L 796.0 148 L 796.0 199" fill="none" stroke="#111" stroke-width="1.25" marker-end="url(#ma)"/>
+<rect x="731.7" y="176" width="128.6" height="13" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="796.0" y="186" font-size="8.8" font-weight="600" text-anchor="middle" fill="#1E293B">Household/Lookup Audit</text>
+</svg>
+            <div class="diag-cap">Figure 5.0: Isolated Level 2 Data Flow Diagram for Process 5.0 (Manage Households, Families & Lookups) showing participating external entities, data stores, and labeled flows with zero line collisions.</div>
+          </div>
+          <div class="cards-grid">
+            <div class="info-card c-blue">
+              <h3>1. OPERATIONAL ACTORS &amp; ROLES</h3>
+              <ul><li><b>Authorized Actors:</b> Super Admin and permitted Admin users.</li><li><b>Processing Subsystems:</b> <code>HouseholdMainLogic</code>, <code>HouseholdAddingLogic</code>, <code>HouseholdFamilyResidentsLogic</code>, <code>HouseholdImportLogic</code>, <code>StreetNameLogic</code>, <code>AddNewRelationshipTypeLogic</code>, <code>AddNewCategoryLogic</code>.</li><li><b>Target Relational Stores:</b> <code>D6 household</code>, <code>D7 address</code>, <code>D8 familyhead/familymembers</code>, <code>D19 relationship</code>, <code>D20 streetnames</code>, <code>D2 audittrail</code>.</li></ul>
+            </div>
+            <div class="info-card c-amber">
+              <h3>2. TIMING &amp; TRIGGER CRITERIA</h3>
+              <ul><li>When creating households, assigning Family Heads, linking relatives with different surnames, or splitting/transferring families.</li><li>When bulk-importing households or adding new Street Names, Relationship Types, or Categories.</li></ul>
+            </div>
+            <div class="info-card c-purple">
+              <h3>3. SYSTEM INTERFACES &amp; DFD1.DRAWIO NOTES</h3>
+              <ul><li><b>Client Interfaces:</b> <code>HouseholdMain_Form</code>, <code>HouseholdViewFamily_Form</code>, <code>HouseholdFamilyResidents_Form</code>, <code>HouseholdImport_Form</code>, <code>AddNewStreetName_Form</code>, <code>AddNewRelationshipType_Form</code>, <code>AddNewCategory_Form</code>.</li><li><b>DFD Edit Note:</b> Fix typo <i>Resident Parcial Record</i> → <i>Resident Partial Record</i> and add <code>D19 Relationship</code> &amp; <code>D20 StreetNames</code>.</li></ul>
+            </div>
+          </div>
+          <div class="exec-card">
+            <h3>Execution Protocol: Procedural Step-by-Step Breakdown</h3>
+            <div class="step-item"><div class="step-num">1</div><div><b>Step 1 (Structured Address Creation):</b> Stores standardized <code>StreetName</code> (from <code>streetnames</code>), <code>HouseNumber</code>, <code>BlockNumber</code>, <code>LotNumber</code>, <code>PhaseNumber</code>, and <code>AreaNumber</code> in <code>D7 address</code>.</div></div><div class="step-item"><div class="step-num">2</div><div><b>Step 2 (Household & Family Grouping):</b> Creates <code>D6 household</code> link and associates <code>familyhead</code> and <code>familymembers</code> across arbitrary surnames using roles from <code>relationship</code>.</div></div><div class="step-item"><div class="step-num">3</div><div><b>Step 3 (Minimal Family Resident Edit):</b> <code>HouseholdFamilyResidents_Form</code> edits resident details including <code>ResidencyStartDate</code> + live duration while enforcing duplicate checks.</div></div><div class="step-item"><div class="step-num">4</div><div><b>Step 4 (Audit & Refresh):</b> Commits transaction, writes to <code>D2 audittrail</code>, and refreshes family member views.</div></div>
+          </div>
+          <div class="safeguard-box">
+            <b>Security Safeguards &amp; Business Rules:</b> Prevents duplicate household-member associations and handles Family Head promotions/transfers cleanly inside database transactions.
+          </div>
+        </section>
+        
+        <section class="proc-section">
+          <div class="proc-hdr">
+            <span class="proc-badge">PROCESS 6.0</span>
+            <h2>Manage Ayuda Programs, Enlistment & Claiming</h2>
+          </div>
+          <div class="proc-sub">Slot Tracking, 6-Month Food Cooldown, Captain-Only Roster Edits & Authorization PIN</div>
+          <div class="diagram-card">
+            <div class="diag-title">Gane &amp; Sarson Data Flow Diagram for Process 6.0: Manage Ayuda Programs, Enlistment & Claiming</div>
+            <svg viewBox="0 0 900 265" width="100%" xmlns="http://www.w3.org/2000/svg" style="max-height:245px;display:block;margin:0 auto;">
+<defs>
+      <marker id="ma" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#111"/></marker>
+      <marker id="mas" viewBox="0 0 10 10" refX="1.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M9,1 L0,5 L9,9 z" fill="#111"/></marker>
+    </defs>
+<rect x="315" y="22" width="270" height="74" rx="10" fill="#FFFFFF" stroke="#111" stroke-width="1.8"/>
+<line x1="315" y1="46" x2="585" y2="46" stroke="#111" stroke-width="1.4"/>
+<text x="450.0" y="39" font-size="12" font-weight="800" text-anchor="middle" fill="#111">6.0</text>
+<text x="450.0" y="66" font-size="12" font-weight="700" text-anchor="middle" fill="#111">Manage Ayuda Programs,</text>
+<text x="450.0" y="82" font-size="12" font-weight="700" text-anchor="middle" fill="#111">Enlistment & Claiming</text>
+<rect x="18" y="27" width="162" height="64" fill="#FFFFFF" stroke="#111" stroke-width="1.8"/>
+<text x="99.0" y="55" font-size="12.5" font-weight="800" text-anchor="middle" fill="#111">Super Admin</text>
+<text x="99.0" y="73" font-size="10" text-anchor="middle" fill="#475569">(Captain: Edit/PIN/Override)</text>
+<line x1="180" y1="47" x2="311" y2="47" stroke="#111" stroke-width="1.3" marker-end="url(#ma)"/>
+<text x="247.5" y="41" font-size="9.2" font-weight="600" text-anchor="middle" fill="#1E293B">Programs, Roster Edit & PIN</text>
+<line x1="315" y1="73" x2="184" y2="73" stroke="#111" stroke-width="1.3" marker-end="url(#ma)"/>
+<text x="247.5" y="87" font-size="9.2" font-weight="600" text-anchor="middle" fill="#1E293B">Roster, PIN & Export</text>
+<rect x="720" y="27" width="162" height="64" fill="#FFFFFF" stroke="#111" stroke-width="1.8"/>
+<text x="801.0" y="55" font-size="12.5" font-weight="800" text-anchor="middle" fill="#111">Admin</text>
+<text x="801.0" y="73" font-size="10" text-anchor="middle" fill="#475569">(Draft & PIN Claiming)</text>
+<line x1="720" y1="47" x2="589" y2="47" stroke="#111" stroke-width="1.3" marker-end="url(#ma)"/>
+<text x="652.5" y="41" font-size="9.2" font-weight="600" text-anchor="middle" fill="#1E293B">Draft Program & Claim Entry</text>
+<line x1="585" y1="73" x2="716" y2="73" stroke="#111" stroke-width="1.3" marker-end="url(#ma)"/>
+<text x="652.5" y="87" font-size="9.2" font-weight="600" text-anchor="middle" fill="#1E293B">Eligible List & Status</text>
+<path d="M 181.5 202 L 26.5 202 L 26.5 244 L 181.5 244" fill="#FFFFFF" stroke="#111" stroke-width="1.7"/>
+<line x1="62.5" y1="202" x2="62.5" y2="244" stroke="#111" stroke-width="1.4"/>
+<text x="44.5" y="228" font-size="11" font-weight="800" text-anchor="middle" fill="#111">D11</text>
+<text x="122.0" y="227" font-size="10.5" font-weight="700" text-anchor="middle" fill="#111">BarangayAid</text>
+<path d="M 341.0 98 L 341.0 148 L 104.0 148 L 104.0 199" fill="none" stroke="#111" stroke-width="1.25" marker-start="url(#mas)" marker-end="url(#ma)"/>
+<rect x="47.65" y="176" width="112.7" height="13" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="104.0" y="186" font-size="8.8" font-weight="600" text-anchor="middle" fill="#1E293B">Program & Max Slots</text>
+<path d="M 354.5 202 L 199.5 202 L 199.5 244 L 354.5 244" fill="#FFFFFF" stroke="#111" stroke-width="1.7"/>
+<line x1="235.5" y1="202" x2="235.5" y2="244" stroke="#111" stroke-width="1.4"/>
+<text x="217.5" y="228" font-size="11" font-weight="800" text-anchor="middle" fill="#111">D21</text>
+<text x="295.0" y="227" font-size="10.5" font-weight="700" text-anchor="middle" fill="#111">AyudaRecordings</text>
+<path d="M 395.5 98 L 395.5 162 L 277.0 162 L 277.0 199" fill="none" stroke="#111" stroke-width="1.25" marker-start="url(#mas)" marker-end="url(#ma)"/>
+<rect x="210.05" y="163" width="133.89999999999998" height="13" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="277.0" y="173" font-size="8.8" font-weight="600" text-anchor="middle" fill="#1E293B">Enlisted & Claim Status</text>
+<path d="M 527.5 202 L 372.5 202 L 372.5 244 L 527.5 244" fill="#FFFFFF" stroke="#111" stroke-width="1.7"/>
+<line x1="408.5" y1="202" x2="408.5" y2="244" stroke="#111" stroke-width="1.4"/>
+<text x="390.5" y="228" font-size="11" font-weight="800" text-anchor="middle" fill="#111">D22</text>
+<text x="468.0" y="227" font-size="10.5" font-weight="700" text-anchor="middle" fill="#111">AyudaAuthPin</text>
+<line x1="450.0" y1="98" x2="450.0" y2="199" stroke="#111" stroke-width="1.25" marker-start="url(#mas)" marker-end="url(#ma)"/>
+<rect x="388.35" y="176" width="123.3" height="13" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="450.0" y="186" font-size="8.8" font-weight="600" text-anchor="middle" fill="#1E293B">Set / Verify PIN Hash</text>
+<path d="M 700.5 202 L 545.5 202 L 545.5 244 L 700.5 244" fill="#FFFFFF" stroke="#111" stroke-width="1.7"/>
+<line x1="581.5" y1="202" x2="581.5" y2="244" stroke="#111" stroke-width="1.4"/>
+<text x="563.5" y="228" font-size="11" font-weight="800" text-anchor="middle" fill="#111">D12</text>
+<text x="641.0" y="227" font-size="10.5" font-weight="700" text-anchor="middle" fill="#111">ResidentAid</text>
+<path d="M 504.5 98 L 504.5 162 L 623.0 162 L 623.0 199" fill="none" stroke="#111" stroke-width="1.25" marker-end="url(#ma)"/>
+<rect x="558.7" y="163" width="128.6" height="13" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="623.0" y="173" font-size="8.8" font-weight="600" text-anchor="middle" fill="#1E293B">Finalized Claim Record</text>
+<path d="M 873.5 202 L 718.5 202 L 718.5 244 L 873.5 244" fill="#FFFFFF" stroke="#111" stroke-width="1.7"/>
+<line x1="754.5" y1="202" x2="754.5" y2="244" stroke="#111" stroke-width="1.4"/>
+<text x="736.5" y="228" font-size="11" font-weight="800" text-anchor="middle" fill="#111">D2</text>
+<text x="814.0" y="227" font-size="10.5" font-weight="700" text-anchor="middle" fill="#111">AuditTrail</text>
+<path d="M 559.0 98 L 559.0 148 L 796.0 148 L 796.0 199" fill="none" stroke="#111" stroke-width="1.25" marker-end="url(#ma)"/>
+<rect x="744.95" y="176" width="102.1" height="13" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="796.0" y="186" font-size="8.8" font-weight="600" text-anchor="middle" fill="#1E293B">Ayuda / PIN Audit</text>
+</svg>
+            <div class="diag-cap">Figure 6.0: Isolated Level 2 Data Flow Diagram for Process 6.0 (Manage Ayuda Programs, Enlistment & Claiming) showing participating external entities, data stores, and labeled flows with zero line collisions.</div>
+          </div>
+          <div class="cards-grid">
+            <div class="info-card c-blue">
+              <h3>1. OPERATIONAL ACTORS &amp; ROLES</h3>
+              <ul><li><b>Authorized Actors:</b> Admin (drafting programs, PIN-verified claiming, Ayuda audit); <b>Barangay Captain</b> (exclusive editing of saved Ayuda beneficiary rosters, 6-month Food cooldown override, Distribution PIN management).</li><li><b>Processing Subsystems:</b> <code>AyudaMainLogic</code>, <code>AyudaAddLogic</code>, <code>AyudaRecordingLogic</code>, <code>AyudaAuthPinLogic</code>, <code>AyudaAuditLogic</code>.</li><li><b>Target Relational Stores:</b> <code>D11 barangayaid</code>, <code>D21 ayudarecordings</code>, <code>D22 ayudaauthorizationpin</code>, <code>D12 residentaid</code>, <code>D2 audittrail</code>.</li></ul>
+            </div>
+            <div class="info-card c-amber">
+              <h3>2. TIMING &amp; TRIGGER CRITERIA</h3>
+              <ul><li>When a new barangay/DSWD cash, food, or relief program is announced.</li><li>During distribution day when staff verify the Authorization PIN and mark enlisted residents as Claimed.</li></ul>
+            </div>
+            <div class="info-card c-purple">
+              <h3>3. SYSTEM INTERFACES &amp; DFD1.DRAWIO NOTES</h3>
+              <ul><li><b>Client Interfaces:</b> <code>AyudaMain_Form</code>, <code>AyudaAdd_Form</code> (3-zone layout), <code>AyudaRecording_Form</code>, <code>AyudaAuthPin_Form</code>, <code>AyudaAudit_Form</code>.</li><li><b>DFD Edit Note:</b> Fix <code>D11 ResidentsAid</code> → <code>ResidentAid</code> and add <code>D21 AyudaRecordings</code> + <code>D22 AyudaAuthorizationPin</code>.</li></ul>
+            </div>
+          </div>
+          <div class="exec-card">
+            <h3>Execution Protocol: Procedural Step-by-Step Breakdown</h3>
+            <div class="step-item"><div class="step-num">1</div><div><b>Step 1 (Program & Slot Setup):</b> Defines agency, program title, assistance type, provision details, schedule, target category, and <code>max_slots</code> in <code>D11 barangayaid</code>.</div></div><div class="step-item"><div class="step-num">2</div><div><b>Step 2 (Fair Enlistment & Cooldown):</b> Supports manual or Select All selection (auto-syncing slot count on select/deselect). Food programs flag residents who claimed within 6 months (eligible-only filter or Captain override).</div></div><div class="step-item"><div class="step-num">3</div><div><b>Step 3 (PIN Verification & Claiming):</b> <code>AyudaRecording_Form</code> checks active unexpired PIN in <code>D22</code>, locks slot rows with <code>FOR UPDATE</code>, updates <code>D21 ayudarecordings</code>, and writes <code>D12 residentaid</code>.</div></div><div class="step-item"><div class="step-num">4</div><div><b>Step 4 (Export & Audit):</b> Logs every PIN change and claim to <code>D2 audittrail</code> and exports printable/Excel beneficiary rosters.</div></div>
+          </div>
+          <div class="safeguard-box">
+            <b>Security Safeguards &amp; Business Rules:</b> Non-Captain accounts are strictly locked out of editing saved Ayuda beneficiary rosters. Row-level locking prevents two workstations from claiming the same beneficiary or exceeding <code>max_slots</code>.
+          </div>
+        </section>
+        
+        <section class="proc-section">
+          <div class="proc-hdr">
+            <span class="proc-badge">PROCESS 7.0</span>
+            <h2>Generate & Archive Barangay Reports</h2>
+          </div>
+          <div class="proc-sub">Dynamic Report Types, Residency Duration Columns, Print Preview & Excel/Word Export</div>
+          <div class="diagram-card">
+            <div class="diag-title">Gane &amp; Sarson Data Flow Diagram for Process 7.0: Generate & Archive Barangay Reports</div>
+            <svg viewBox="0 0 900 265" width="100%" xmlns="http://www.w3.org/2000/svg" style="max-height:245px;display:block;margin:0 auto;">
+<defs>
+      <marker id="ma" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#111"/></marker>
+      <marker id="mas" viewBox="0 0 10 10" refX="1.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M9,1 L0,5 L9,9 z" fill="#111"/></marker>
+    </defs>
+<rect x="315" y="22" width="270" height="74" rx="10" fill="#FFFFFF" stroke="#111" stroke-width="1.8"/>
+<line x1="315" y1="46" x2="585" y2="46" stroke="#111" stroke-width="1.4"/>
+<text x="450.0" y="39" font-size="12" font-weight="800" text-anchor="middle" fill="#111">7.0</text>
+<text x="450.0" y="66" font-size="12" font-weight="700" text-anchor="middle" fill="#111">Generate & Archive Barangay</text>
+<text x="450.0" y="82" font-size="12" font-weight="700" text-anchor="middle" fill="#111">Reports</text>
+<rect x="18" y="27" width="162" height="64" fill="#FFFFFF" stroke="#111" stroke-width="1.8"/>
+<text x="99.0" y="55" font-size="12.5" font-weight="800" text-anchor="middle" fill="#111">Super Admin</text>
+<text x="99.0" y="73" font-size="10" text-anchor="middle" fill="#475569">(Full Access)</text>
+<line x1="180" y1="47" x2="311" y2="47" stroke="#111" stroke-width="1.3" marker-end="url(#ma)"/>
+<text x="247.5" y="41" font-size="9.2" font-weight="600" text-anchor="middle" fill="#1E293B">Report Request & Types</text>
+<line x1="315" y1="73" x2="184" y2="73" stroke="#111" stroke-width="1.3" marker-end="url(#ma)"/>
+<text x="247.5" y="87" font-size="9.2" font-weight="600" text-anchor="middle" fill="#1E293B">Preview, Excel/Word & Log</text>
+<rect x="720" y="27" width="162" height="64" fill="#FFFFFF" stroke="#111" stroke-width="1.8"/>
+<text x="801.0" y="55" font-size="12.5" font-weight="800" text-anchor="middle" fill="#111">Admin</text>
+<text x="801.0" y="73" font-size="10" text-anchor="middle" fill="#475569">(Per-Form RBAC)</text>
+<line x1="720" y1="47" x2="589" y2="47" stroke="#111" stroke-width="1.3" marker-end="url(#ma)"/>
+<text x="652.5" y="41" font-size="9.2" font-weight="600" text-anchor="middle" fill="#1E293B">Report Filter Request</text>
+<line x1="585" y1="73" x2="716" y2="73" stroke="#111" stroke-width="1.3" marker-end="url(#ma)"/>
+<text x="652.5" y="87" font-size="9.2" font-weight="600" text-anchor="middle" fill="#1E293B">Preview & Excel/Word</text>
+<path d="M 228.0 202 L 33.0 202 L 33.0 244 L 228.0 244" fill="#FFFFFF" stroke="#111" stroke-width="1.7"/>
+<line x1="69.0" y1="202" x2="69.0" y2="244" stroke="#111" stroke-width="1.4"/>
+<text x="51.0" y="228" font-size="11" font-weight="800" text-anchor="middle" fill="#111">D5</text>
+<text x="148.5" y="227" font-size="9.2" font-weight="700" text-anchor="middle" fill="#111">Residents/Household</text>
+<path d="M 341.0 98 L 341.0 148 L 130.5 148 L 130.5 199" fill="none" stroke="#111" stroke-width="1.25" marker-start="url(#mas)"/>
+<rect x="66.2" y="176" width="128.6" height="13" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="130.5" y="186" font-size="8.8" font-weight="600" text-anchor="middle" fill="#1E293B">Live Filtered Datasets</text>
+<path d="M 441.0 202 L 246.0 202 L 246.0 244 L 441.0 244" fill="#FFFFFF" stroke="#111" stroke-width="1.7"/>
+<line x1="282.0" y1="202" x2="282.0" y2="244" stroke="#111" stroke-width="1.4"/>
+<text x="264.0" y="228" font-size="11" font-weight="800" text-anchor="middle" fill="#111">D13</text>
+<text x="361.5" y="227" font-size="10.5" font-weight="700" text-anchor="middle" fill="#111">ReportType/SubType</text>
+<path d="M 413.6666666666667 98 L 413.6666666666667 162 L 343.5 162 L 343.5 199" fill="none" stroke="#111" stroke-width="1.25" marker-start="url(#mas)" marker-end="url(#ma)"/>
+<rect x="279.2" y="163" width="128.6" height="13" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="343.5" y="173" font-size="8.8" font-weight="600" text-anchor="middle" fill="#1E293B">Type & SubType Lookups</text>
+<path d="M 654.0 202 L 459.0 202 L 459.0 244 L 654.0 244" fill="#FFFFFF" stroke="#111" stroke-width="1.7"/>
+<line x1="495.0" y1="202" x2="495.0" y2="244" stroke="#111" stroke-width="1.4"/>
+<text x="477.0" y="228" font-size="11" font-weight="800" text-anchor="middle" fill="#111">D15</text>
+<text x="574.5" y="227" font-size="10.5" font-weight="700" text-anchor="middle" fill="#111">GeneratedReports</text>
+<path d="M 486.33333333333337 98 L 486.33333333333337 148 L 556.5 148 L 556.5 199" fill="none" stroke="#111" stroke-width="1.25" marker-start="url(#mas)" marker-end="url(#ma)"/>
+<rect x="497.5" y="176" width="118.0" height="13" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="556.5" y="186" font-size="8.8" font-weight="600" text-anchor="middle" fill="#1E293B">Save Export Metadata</text>
+<path d="M 867.0 202 L 672.0 202 L 672.0 244 L 867.0 244" fill="#FFFFFF" stroke="#111" stroke-width="1.7"/>
+<line x1="708.0" y1="202" x2="708.0" y2="244" stroke="#111" stroke-width="1.4"/>
+<text x="690.0" y="228" font-size="11" font-weight="800" text-anchor="middle" fill="#111">D2</text>
+<text x="787.5" y="227" font-size="10.5" font-weight="700" text-anchor="middle" fill="#111">AuditTrail</text>
+<path d="M 559.0 98 L 559.0 162 L 769.5 162 L 769.5 199" fill="none" stroke="#111" stroke-width="1.25" marker-end="url(#ma)"/>
+<rect x="713.15" y="163" width="112.7" height="13" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="769.5" y="173" font-size="8.8" font-weight="600" text-anchor="middle" fill="#1E293B">Report Export Audit</text>
+</svg>
+            <div class="diag-cap">Figure 7.0: Isolated Level 2 Data Flow Diagram for Process 7.0 (Generate & Archive Barangay Reports) showing participating external entities, data stores, and labeled flows with zero line collisions.</div>
+          </div>
+          <div class="cards-grid">
+            <div class="info-card c-blue">
+              <h3>1. OPERATIONAL ACTORS &amp; ROLES</h3>
+              <ul><li><b>Authorized Actors:</b> Super Admin and Admin users with permissions on <code>ReportsMain_Form</code> / <code>NewReportType_Form</code> / <code>ViewGeneratedReports_Form</code>.</li><li><b>Processing Subsystems:</b> <code>ReportsMainLogic.vb</code>, <code>NewReportTypeLogic..vb</code>, <code>ViewGeneratedReportsLogic.vb</code>.</li><li><b>Target Relational Stores:</b> <code>D5 residents</code>, <code>D6 household</code>, <code>D13 reporttype</code>, <code>D14 reportsubtype</code>, <code>D15 generatedreports</code>, <code>D2 audittrail</code>.</li></ul>
+            </div>
+            <div class="info-card c-amber">
+              <h3>2. TIMING &amp; TRIGGER CRITERIA</h3>
+              <ul><li>During monthly barangay reporting, census reviews, or preparation of Household/Senior/Voter/Special Category lists.</li></ul>
+            </div>
+            <div class="info-card c-purple">
+              <h3>3. SYSTEM INTERFACES &amp; DFD1.DRAWIO NOTES</h3>
+              <ul><li><b>Client Interfaces:</b> <code>ReportsMain_Form.vb</code>, <code>NewReportType_Form.vb</code>, <code>ViewGeneratedReports_Form.vb</code>.</li><li><b>DFD Edit Note:</b> Keep Process 7.0 linked to <code>D13 ReportType</code>, <code>D14 ReportSubType</code>, <code>D15 GeneratedReports</code>, and <code>D2 AuditTrail</code>.</li></ul>
+            </div>
+          </div>
+          <div class="exec-card">
+            <h3>Execution Protocol: Procedural Step-by-Step Breakdown</h3>
+            <div class="step-item"><div class="step-num">1</div><div><b>Step 1 (Criteria Selection):</b> User selects Report Type, SubType, From/To Date range, and optional keyword filter.</div></div><div class="step-item"><div class="step-num">2</div><div><b>Step 2 (Live SQL Query):</b> <code>ReportsMainLogic</code> fetches live Active records including computed <code>Age</code>, <code>ResidencyDuration</code>, and formatted <code>HouseholdAddress</code>.</div></div><div class="step-item"><div class="step-num">3</div><div><b>Step 3 (Preview & Format Export):</b> Displays HTML Print Preview (supporting direct printing and Windows Print-to-PDF) or exports to Excel (<code>.xls</code>) / Word (<code>.doc</code>).</div></div><div class="step-item"><div class="step-num">4</div><div><b>Step 4 (Archive Logging):</b> Records file name, path, generator, timestamp, and status in <code>D15 generatedreports</code> and logs to <code>D2 audittrail</code>.</div></div>
+          </div>
+          <div class="safeguard-box">
+            <b>Security Safeguards &amp; Business Rules:</b> Archived and Inactive/Deceased records are filtered out of Active reports; all exported files are logged for accountability.
+          </div>
+        </section>
+        
+        <section class="proc-section">
+          <div class="proc-hdr">
+            <span class="proc-badge">PROCESS 8.0</span>
+            <h2>Encrypted Backup & Restore Database</h2>
+          </div>
+          <div class="proc-sub">Manual mysqldump + AES-256-CBC Encryption, Verified Restore & Log Inspection</div>
+          <div class="diagram-card">
+            <div class="diag-title">Gane &amp; Sarson Data Flow Diagram for Process 8.0: Encrypted Backup & Restore Database</div>
+            <svg viewBox="0 0 900 265" width="100%" xmlns="http://www.w3.org/2000/svg" style="max-height:245px;display:block;margin:0 auto;">
+<defs>
+      <marker id="ma" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#111"/></marker>
+      <marker id="mas" viewBox="0 0 10 10" refX="1.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M9,1 L0,5 L9,9 z" fill="#111"/></marker>
+    </defs>
+<rect x="315" y="22" width="270" height="74" rx="10" fill="#FFFFFF" stroke="#111" stroke-width="1.8"/>
+<line x1="315" y1="46" x2="585" y2="46" stroke="#111" stroke-width="1.4"/>
+<text x="450.0" y="39" font-size="12" font-weight="800" text-anchor="middle" fill="#111">8.0</text>
+<text x="450.0" y="66" font-size="12" font-weight="700" text-anchor="middle" fill="#111">Encrypted Backup & Restore</text>
+<text x="450.0" y="82" font-size="12" font-weight="700" text-anchor="middle" fill="#111">Database</text>
+<rect x="18" y="27" width="162" height="64" fill="#FFFFFF" stroke="#111" stroke-width="1.8"/>
+<text x="99.0" y="55" font-size="12.5" font-weight="800" text-anchor="middle" fill="#111">Super Admin</text>
+<text x="99.0" y="73" font-size="10" text-anchor="middle" fill="#475569">(Exclusive Access)</text>
+<line x1="180" y1="47" x2="311" y2="47" stroke="#111" stroke-width="1.3" marker-end="url(#ma)"/>
+<text x="247.5" y="41" font-size="9.2" font-weight="600" text-anchor="middle" fill="#1E293B">Manual Backup / Restore Cmd</text>
+<line x1="315" y1="73" x2="184" y2="73" stroke="#111" stroke-width="1.3" marker-end="url(#ma)"/>
+<text x="247.5" y="87" font-size="9.2" font-weight="600" text-anchor="middle" fill="#1E293B">Status, Logs & Confirmation</text>
+<path d="M 334.5 202 L 139.5 202 L 139.5 244 L 334.5 244" fill="#FFFFFF" stroke="#111" stroke-width="1.7"/>
+<line x1="175.5" y1="202" x2="175.5" y2="244" stroke="#111" stroke-width="1.4"/>
+<text x="157.5" y="228" font-size="11" font-weight="800" text-anchor="middle" fill="#111">D16</text>
+<text x="255.0" y="227" font-size="10.5" font-weight="700" text-anchor="middle" fill="#111">BackupLogs</text>
+<path d="M 341.0 98 L 341.0 148 L 237.0 148 L 237.0 199" fill="none" stroke="#111" stroke-width="1.25" marker-start="url(#mas)" marker-end="url(#ma)"/>
+<rect x="172.7" y="176" width="128.6" height="13" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="237.0" y="186" font-size="8.8" font-weight="600" text-anchor="middle" fill="#1E293B">Record Backup Metadata</text>
+<path d="M 547.5 202 L 352.5 202 L 352.5 244 L 547.5 244" fill="#FFFFFF" stroke="#111" stroke-width="1.7"/>
+<line x1="388.5" y1="202" x2="388.5" y2="244" stroke="#111" stroke-width="1.4"/>
+<text x="370.5" y="228" font-size="11" font-weight="800" text-anchor="middle" fill="#111">D17b</text>
+<text x="468.0" y="227" font-size="10.5" font-weight="700" text-anchor="middle" fill="#111">RestoreLogs</text>
+<line x1="450.0" y1="98" x2="450.0" y2="199" stroke="#111" stroke-width="1.25" marker-start="url(#mas)" marker-end="url(#ma)"/>
+<rect x="385.7" y="163" width="128.6" height="13" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="450.0" y="173" font-size="8.8" font-weight="600" text-anchor="middle" fill="#1E293B">Record Restore Outcome</text>
+<path d="M 760.5 202 L 565.5 202 L 565.5 244 L 760.5 244" fill="#FFFFFF" stroke="#111" stroke-width="1.7"/>
+<line x1="601.5" y1="202" x2="601.5" y2="244" stroke="#111" stroke-width="1.4"/>
+<text x="583.5" y="228" font-size="11" font-weight="800" text-anchor="middle" fill="#111">D2</text>
+<text x="681.0" y="227" font-size="10.5" font-weight="700" text-anchor="middle" fill="#111">AuditTrail</text>
+<path d="M 559.0 98 L 559.0 148 L 663.0 148 L 663.0 199" fill="none" stroke="#111" stroke-width="1.25" marker-end="url(#ma)"/>
+<rect x="598.7" y="176" width="128.6" height="13" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="663.0" y="186" font-size="8.8" font-weight="600" text-anchor="middle" fill="#1E293B">Backup / Restore Audit</text>
+</svg>
+            <div class="diag-cap">Figure 8.0: Isolated Level 2 Data Flow Diagram for Process 8.0 (Encrypted Backup & Restore Database) showing participating external entities, data stores, and labeled flows with zero line collisions.</div>
+          </div>
+          <div class="cards-grid">
+            <div class="info-card c-blue">
+              <h3>1. OPERATIONAL ACTORS &amp; ROLES</h3>
+              <ul><li><b>Authorized Actor:</b> Super Admin ONLY (executed on Server PC or workstation with <code>mysqldump.exe</code> / <code>mysql.exe</code>).</li><li><b>Processing Subsystems:</b> <code>DatabaseBackupLogic.vb</code>, <code>DatabaseRestoreLogic.vb</code>, <code>DatabaseViewLogic.vb</code>, <code>DatabaseDownloadLogsLogic.vb</code>.</li><li><b>Target Relational Stores:</b> <code>D16 backuplogs</code>, <code>restorelogs</code>, <code>D2 audittrail</code>.</li></ul>
+            </div>
+            <div class="info-card c-amber">
+              <h3>2. TIMING &amp; TRIGGER CRITERIA</h3>
+              <ul><li>Manually initiated by the Super Admin after office hours or prior to major data imports/maintenance.</li><li>During disaster recovery when restoring from a previously encrypted backup file.</li></ul>
+            </div>
+            <div class="info-card c-purple">
+              <h3>3. SYSTEM INTERFACES &amp; DFD1.DRAWIO NOTES</h3>
+              <ul><li><b>Client Interfaces:</b> <code>DatabaseBackupMain_Form</code>, <code>DatabaseBackup_Form</code>, <code>DatabaseRestore_Form</code>, <code>DatabaseView_Form</code>, <code>DatabaseDownloadLogs_Form</code>.</li><li><b>DFD Edit Note:</b> Update Process 8.0 label to <i>Encrypted Backup &amp; Restore Database</i>.</li></ul>
+            </div>
+          </div>
+          <div class="exec-card">
+            <h3>Execution Protocol: Procedural Step-by-Step Breakdown</h3>
+            <div class="step-item"><div class="step-num">1</div><div><b>Step 1 (Dump Execution):</b> Invokes <code>mysqldump.exe</code> against <code>barangay_maly</code> to generate a temporary plain <code>.sql</code> snapshot.</div></div><div class="step-item"><div class="step-num">2</div><div><b>Step 2 (AES-256-CBC Encryption):</b> Encrypts the dump bytes with AES-256-CBC, writes the secured backup file to local/external storage, and deletes the temporary plain <code>.sql</code>.</div></div><div class="step-item"><div class="step-num">3</div><div><b>Step 3 (Verified Restore):</b> On restore, decrypts the verified backup file, prompts confirmation, executes restoration via <code>mysql.exe</code>, and cleans up temp files.</div></div><div class="step-item"><div class="step-num">4</div><div><b>Step 4 (Log Persistence):</b> Writes success or error details to <code>backuplogs</code> / <code>restorelogs</code> and <code>D2 audittrail</code>.</div></div>
+          </div>
+          <div class="safeguard-box">
+            <b>Security Safeguards &amp; Business Rules:</b> Backup files are unreadable in plaintext without the system AES-256 key; every attempt—succeeded or failed—is logged with exact timestamps and error diagnostics.
+          </div>
+        </section>
+        
+        <section class="proc-section">
+          <div class="proc-hdr">
+            <span class="proc-badge">PROCESS 9.0</span>
+            <h2>Observe Audit Trail</h2>
+          </div>
+          <div class="proc-sub">Chronological Read-Only Accountability & Activity Review</div>
+          <div class="diagram-card">
+            <div class="diag-title">Gane &amp; Sarson Data Flow Diagram for Process 9.0: Observe Audit Trail</div>
+            <svg viewBox="0 0 900 265" width="100%" xmlns="http://www.w3.org/2000/svg" style="max-height:245px;display:block;margin:0 auto;">
+<defs>
+      <marker id="ma" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#111"/></marker>
+      <marker id="mas" viewBox="0 0 10 10" refX="1.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M9,1 L0,5 L9,9 z" fill="#111"/></marker>
+    </defs>
+<rect x="315" y="22" width="270" height="74" rx="10" fill="#FFFFFF" stroke="#111" stroke-width="1.8"/>
+<line x1="315" y1="46" x2="585" y2="46" stroke="#111" stroke-width="1.4"/>
+<text x="450.0" y="39" font-size="12" font-weight="800" text-anchor="middle" fill="#111">9.0</text>
+<text x="450.0" y="75" font-size="12.5" font-weight="700" text-anchor="middle" fill="#111">Observe Audit Trail</text>
+<rect x="18" y="27" width="162" height="64" fill="#FFFFFF" stroke="#111" stroke-width="1.8"/>
+<text x="99.0" y="55" font-size="12.5" font-weight="800" text-anchor="middle" fill="#111">Super Admin</text>
+<text x="99.0" y="73" font-size="10" text-anchor="middle" fill="#475569">(Exclusive Access)</text>
+<line x1="180" y1="47" x2="311" y2="47" stroke="#111" stroke-width="1.3" marker-end="url(#ma)"/>
+<text x="247.5" y="41" font-size="9.2" font-weight="600" text-anchor="middle" fill="#1E293B">Search / Date Filter Request</text>
+<line x1="315" y1="73" x2="184" y2="73" stroke="#111" stroke-width="1.3" marker-end="url(#ma)"/>
+<text x="247.5" y="87" font-size="9.2" font-weight="600" text-anchor="middle" fill="#1E293B">Filtered Audit Trail List</text>
+<path d="M 547.5 202 L 352.5 202 L 352.5 244 L 547.5 244" fill="#FFFFFF" stroke="#111" stroke-width="1.7"/>
+<line x1="388.5" y1="202" x2="388.5" y2="244" stroke="#111" stroke-width="1.4"/>
+<text x="370.5" y="228" font-size="11" font-weight="800" text-anchor="middle" fill="#111">D2</text>
+<text x="468.0" y="227" font-size="10.5" font-weight="700" text-anchor="middle" fill="#111">AuditTrail</text>
+<line x1="450.0" y1="98" x2="450.0" y2="199" stroke="#111" stroke-width="1.25" marker-start="url(#mas)"/>
+<rect x="383.05" y="176" width="133.89999999999998" height="13" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="450.0" y="186" font-size="8.8" font-weight="600" text-anchor="middle" fill="#1E293B">Read Chronological Logs</text>
+</svg>
+            <div class="diag-cap">Figure 9.0: Isolated Level 2 Data Flow Diagram for Process 9.0 (Observe Audit Trail) showing participating external entities, data stores, and labeled flows with zero line collisions.</div>
+          </div>
+          <div class="cards-grid">
+            <div class="info-card c-blue">
+              <h3>1. OPERATIONAL ACTORS &amp; ROLES</h3>
+              <ul><li><b>Authorized Actor:</b> Super Admin ONLY.</li><li><b>Processing Subsystem:</b> <code>Audit_Logic.vb</code> &amp; <code>GlobalAuditLogger.vb</code>.</li><li><b>Source Relational Store:</b> <code>D2 audittrail</code>.</li></ul>
+            </div>
+            <div class="info-card c-amber">
+              <h3>2. TIMING &amp; TRIGGER CRITERIA</h3>
+              <ul><li>Whenever the Barangay Captain or IT Admin reviews staff activity, investigates record modifications, or conducts compliance audits.</li></ul>
+            </div>
+            <div class="info-card c-purple">
+              <h3>3. SYSTEM INTERFACES &amp; DFD1.DRAWIO NOTES</h3>
+              <ul><li><b>Client Interface:</b> <code>Audit_Form.vb</code>.</li><li><b>DFD Edit Note:</b> ADD Process 9.0 to <code>DFD1.drawio</code> (it was missing from the diagram even though described in Section 3.3.2!).</li></ul>
+            </div>
+          </div>
+          <div class="exec-card">
+            <h3>Execution Protocol: Procedural Step-by-Step Breakdown</h3>
+            <div class="step-item"><div class="step-num">1</div><div><b>Step 1 (Filter Specification):</b> Super Admin opens <code>Audit_Form</code> and optionally filters by username, form name, action type, or date range.</div></div><div class="step-item"><div class="step-num">2</div><div><b>Step 2 (Parameterized Query):</b> <code>Audit_Logic</code> retrieves chronologically ordered entries (<code>AuditId, UserId, Username, Form, Action, Description, Timestamp</code>) from <code>D2 audittrail</code>.</div></div><div class="step-item"><div class="step-num">3</div><div><b>Step 3 (Read-Only Inspection):</b> Displays full audit history in a read-only paginated grid with zero edit or delete buttons.</div></div>
+          </div>
+          <div class="safeguard-box">
+            <b>Security Safeguards &amp; Business Rules:</b> Audit entries are append-only via <code>GlobalAuditLogger</code> and cannot be altered or deleted through the application interface.
+          </div>
+        </section>
+        
+        <section class="proc-section">
+          <div class="proc-hdr">
+            <span class="proc-badge">PROCESS 10.0</span>
+            <h2>Manage Barangay Information & Officials</h2>
+          </div>
+          <div class="proc-sub">Institutional Identity, Official Seal/Logo, Mission/Vision & Elected Officials Roster</div>
+          <div class="diagram-card">
+            <div class="diag-title">Gane &amp; Sarson Data Flow Diagram for Process 10.0: Manage Barangay Information & Officials</div>
+            <svg viewBox="0 0 900 265" width="100%" xmlns="http://www.w3.org/2000/svg" style="max-height:245px;display:block;margin:0 auto;">
+<defs>
+      <marker id="ma" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#111"/></marker>
+      <marker id="mas" viewBox="0 0 10 10" refX="1.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M9,1 L0,5 L9,9 z" fill="#111"/></marker>
+    </defs>
+<rect x="315" y="22" width="270" height="74" rx="10" fill="#FFFFFF" stroke="#111" stroke-width="1.8"/>
+<line x1="315" y1="46" x2="585" y2="46" stroke="#111" stroke-width="1.4"/>
+<text x="450.0" y="39" font-size="12" font-weight="800" text-anchor="middle" fill="#111">10.0</text>
+<text x="450.0" y="66" font-size="12" font-weight="700" text-anchor="middle" fill="#111">Manage Barangay Information</text>
+<text x="450.0" y="82" font-size="12" font-weight="700" text-anchor="middle" fill="#111">& Officials</text>
+<rect x="18" y="27" width="162" height="64" fill="#FFFFFF" stroke="#111" stroke-width="1.8"/>
+<text x="99.0" y="55" font-size="12.5" font-weight="800" text-anchor="middle" fill="#111">Super Admin</text>
+<text x="99.0" y="73" font-size="10" text-anchor="middle" fill="#475569">(Exclusive Access)</text>
+<line x1="180" y1="47" x2="311" y2="47" stroke="#111" stroke-width="1.3" marker-end="url(#ma)"/>
+<text x="247.5" y="41" font-size="9.2" font-weight="600" text-anchor="middle" fill="#1E293B">Brgy Profile & Officials Data</text>
+<line x1="315" y1="73" x2="184" y2="73" stroke="#111" stroke-width="1.3" marker-end="url(#ma)"/>
+<text x="247.5" y="87" font-size="9.2" font-weight="600" text-anchor="middle" fill="#1E293B">Updated Profile & Confirm</text>
+<path d="M 334.5 202 L 139.5 202 L 139.5 244 L 334.5 244" fill="#FFFFFF" stroke="#111" stroke-width="1.7"/>
+<line x1="175.5" y1="202" x2="175.5" y2="244" stroke="#111" stroke-width="1.4"/>
+<text x="157.5" y="228" font-size="11" font-weight="800" text-anchor="middle" fill="#111">D4</text>
+<text x="255.0" y="227" font-size="9.2" font-weight="700" text-anchor="middle" fill="#111">BarangayInformation</text>
+<path d="M 341.0 98 L 341.0 148 L 237.0 148 L 237.0 199" fill="none" stroke="#111" stroke-width="1.25" marker-start="url(#mas)" marker-end="url(#ma)"/>
+<rect x="159.45" y="176" width="155.1" height="13" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="237.0" y="186" font-size="8.8" font-weight="600" text-anchor="middle" fill="#1E293B">Name, Logo, Mission, Vision</text>
+<path d="M 547.5 202 L 352.5 202 L 352.5 244 L 547.5 244" fill="#FFFFFF" stroke="#111" stroke-width="1.7"/>
+<line x1="388.5" y1="202" x2="388.5" y2="244" stroke="#111" stroke-width="1.4"/>
+<text x="370.5" y="228" font-size="11" font-weight="800" text-anchor="middle" fill="#111">D3</text>
+<text x="468.0" y="227" font-size="10.5" font-weight="700" text-anchor="middle" fill="#111">BarangayOfficials</text>
+<line x1="450.0" y1="98" x2="450.0" y2="199" stroke="#111" stroke-width="1.25" marker-start="url(#mas)" marker-end="url(#ma)"/>
+<rect x="377.75" y="163" width="144.5" height="13" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="450.0" y="173" font-size="8.8" font-weight="600" text-anchor="middle" fill="#1E293B">Officials, Terms & Photos</text>
+<path d="M 760.5 202 L 565.5 202 L 565.5 244 L 760.5 244" fill="#FFFFFF" stroke="#111" stroke-width="1.7"/>
+<line x1="601.5" y1="202" x2="601.5" y2="244" stroke="#111" stroke-width="1.4"/>
+<text x="583.5" y="228" font-size="11" font-weight="800" text-anchor="middle" fill="#111">D2</text>
+<text x="681.0" y="227" font-size="10.5" font-weight="700" text-anchor="middle" fill="#111">AuditTrail</text>
+<path d="M 559.0 98 L 559.0 148 L 663.0 148 L 663.0 199" fill="none" stroke="#111" stroke-width="1.25" marker-end="url(#ma)"/>
+<rect x="596.05" y="176" width="133.89999999999998" height="13" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="663.0" y="186" font-size="8.8" font-weight="600" text-anchor="middle" fill="#1E293B">Brgy Config Audit Entry</text>
+</svg>
+            <div class="diag-cap">Figure 10.0: Isolated Level 2 Data Flow Diagram for Process 10.0 (Manage Barangay Information & Officials) showing participating external entities, data stores, and labeled flows with zero line collisions.</div>
+          </div>
+          <div class="cards-grid">
+            <div class="info-card c-blue">
+              <h3>1. OPERATIONAL ACTORS &amp; ROLES</h3>
+              <ul><li><b>Authorized Actor:</b> Super Admin ONLY.</li><li><b>Processing Subsystems:</b> <code>BrgyInfoAddingLogic.vb</code> &amp; <code>BrgyOfficialsLogic.vb</code>.</li><li><b>Target Relational Stores:</b> <code>D4 barangayinformation</code>, <code>D3 barangayofficials</code>, <code>D2 audittrail</code>.</li></ul>
+            </div>
+            <div class="info-card c-amber">
+              <h3>2. TIMING &amp; TRIGGER CRITERIA</h3>
+              <ul><li>During initial system setup or whenever barangay leadership, official photos, term dates, seal, mission, or vision change.</li></ul>
+            </div>
+            <div class="info-card c-purple">
+              <h3>3. SYSTEM INTERFACES &amp; DFD1.DRAWIO NOTES</h3>
+              <ul><li><b>Client Interfaces:</b> <code>BrgyInfoAdding_Form.vb</code> &amp; <code>BrgyOfficials_Form.vb</code>.</li><li><b>DFD Edit Note:</b> ADD Process 10.0 to <code>DFD1.drawio</code> connected to <code>D3 BarangayOfficials</code>, <code>D4 BarangayInformation</code>, and <code>D2 AuditTrail</code>.</li></ul>
+            </div>
+          </div>
+          <div class="exec-card">
+            <h3>Execution Protocol: Procedural Step-by-Step Breakdown</h3>
+            <div class="step-item"><div class="step-num">1</div><div><b>Step 1 (Profile & Photo Input):</b> Super Admin edits Barangay Name, uploads Logo blob, edits Mission/Vision, or adds/updates Officials with TermStart, TermEnd, Active flag, and PhotoPath blob.</div></div><div class="step-item"><div class="step-num">2</div><div><b>Step 2 (Validation & Save):</b> Validates mandatory fields and saves updates into <code>D4 barangayinformation</code> (with <code>LastUpdatedBy</code>) and <code>D3 barangayofficials</code>.</div></div><div class="step-item"><div class="step-num">3</div><div><b>Step 3 (System-Wide Propagation):</b> Writes an entry to <code>D2 audittrail</code>; updated branding and officials appear immediately on Dashboard 2, Dashboard 3, and official report headers.</div></div>
+          </div>
+          <div class="safeguard-box">
+            <b>Security Safeguards &amp; Business Rules:</b> Restricted exclusively to Super Admin accounts; images are persisted safely as LONGBLOB binary streams so all LAN workstations display identical branding without shared folders.
+          </div>
+        </section>
+        
+
+<div class="part-divider">
+  <h2>PART 2: Isolated Chen-Notation Sub-ERDs (All 25 Live Tables — erdd.drawio Guide)</h2>
+  <p>Dark-theme Chen-Notation blueprints matching your existing <code>erdd.drawio</code> style (Rectangles = Entities • Green Underlined Ovals = Primary Keys • Blue Ovals = Foreign Keys • Yellow Diamonds = Relationships &amp; Cardinalities), split into 5 clean clusters with exact edit checklists.</p>
+</div>
+
+<div class="summary-card">
+  <h3>25-Table Master Schema Summary &amp; Quick Edit Checklist for <code>erdd.drawio</code></h3>
+  <table class="summary-tbl">
+    <thead><tr><th style="width:13%;">ERD Cluster</th><th style="width:8%;">Tables</th><th style="width:41%;">Live <code>barangay_maly</code> Tables Included</th><th style="width:38%;">Exact Macro Actions in <code>erdd.drawio</code></th></tr></thead>
+    <tbody>
+      <tr><td><b>ERD Group 1</b><br>Residents &amp; Categories</td><td style="text-align:center;"><b>4</b></td><td><code>residents</code>, <code>education</code>, <code>residentcategory</code>, <code>categories</code></td><td>Add <code>ResidencyStartDate</code> + 5 cols to <code>Residents</code>; add <code>DateRegistered</code> to <code>Education</code> &amp; <code>ResidentCategory</code>.</td></tr>
+      <tr><td><b>ERD Group 2</b><br>Households &amp; Lookups</td><td style="text-align:center;"><b>6</b></td><td><code>streetnames</code>, <code>address</code>, <code>household</code>, <code>familyhead</code>, <code>familymembers</code>, <code>relationship</code></td><td><span class="tag-new">ADD 2 ENTITIES</span> <code>StreetNames</code> &amp; <code>Relationship</code>; remove 6 obsolete ovals from <code>Address</code> (+<code>PhaseNumber</code>); update <code>Household</code>.</td></tr>
+      <tr><td><b>ERD Group 3</b><br>Ayuda &amp; PIN Control</td><td style="text-align:center;"><b>4</b></td><td><code>barangayaid</code>, <code>ayudarecordings</code>, <code>residentaid</code>, <code>ayudaauthorizationpin</code></td><td><span class="tag-new">ADD 2 ENTITIES</span> <code>AyudaRecordings</code> &amp; <code>AyudaAuthorizationPin</code>; replace <code>AidName</code> with 9 cols on <code>BarangayAid</code>; <span class="tag-fix">FIX</span> <code>ResidentAId→ResidentAid</code>.</td></tr>
+      <tr><td><b>ERD Group 4</b><br>Users, RBAC &amp; Brgy</td><td style="text-align:center;"><b>5</b></td><td><code>forms</code>, <code>userpermissions</code>, <code>useraccounts</code>, <code>barangayofficials</code>, <code>barangayinformation</code></td><td><span class="tag-del">DELETE</span> obsolete <code>UserInfo</code>; <span class="tag-new">ADD 2 ENTITIES</span> <code>Forms</code> &amp; <code>UserPermissions</code>; update <code>UserAccounts</code> &amp; <code>BarangayOfficials</code>.</td></tr>
+      <tr><td><b>ERD Group 5</b><br>Reports, Audit &amp; Logs</td><td style="text-align:center;"><b>6</b></td><td><code>reporttype</code>, <code>reportsubtype</code>, <code>generatedreports</code>, <code>audittrail</code>, <code>backuplogs</code>, <code>restorelogs</code></td><td><span class="tag-fix">FIX TYPO</span> <code>GeneralReports→GeneratedReports</code>; update <code>BackupLogs</code> (<code>BackupBy</code>, <code>Description</code>); verify 7 cols on <code>AuditTrail</code>.</td></tr>
+      <tr style="background:#ECFDF5;"><td><b>TOTAL LIVE</b></td><td style="text-align:center;"><b>25</b></td><td colspan="2"><b>19 Retained/Updated Entities + 6 New Entities − 1 Removed Obsolete Entity (<code>UserInfo</code>) = 25 Exact Live Tables (matches Table 3.6)</b></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="safeguard-box" style="margin-bottom:10px;">
+  <b>How to Apply These 5 Sub-ERDs Directly Inside <code>erdd.drawio</code>:</b> Open <code>C:\Users\Admin\Documents\college shit\SysArch\erdd.drawio</code> in draw.io (diagrams.net), save a working copy first, and complete <b>ERD Group 1 → ERD Group 5</b> in order. Each following page isolates one cluster in dark Chen notation so you can copy-paste existing entity/oval styles without tangled connector lines.
+</div>
+
+
+        <section class="proc-section">
+          <div class="proc-hdr">
+            <span class="proc-badge erd-badge">ERD GROUP 1</span>
+            <h2>Core Residents, Residency Duration, Education & Categories (4 Tables)</h2>
+          </div>
+          <div class="proc-sub">Updates to Residents, Education, ResidentCategory & Categories in erdd.drawio</div>
+          <div class="diagram-card dark-card">
+            <div class="diag-title" style="color:#E2E8F0;">Isolated Chen-Notation Sub-ERD — ERD GROUP 1 (Legend: <span style="color:#86EFAC;">Green Underlined = PK</span> • <span style="color:#93C5FD;">Blue = FK</span> • <span style="color:#FEF08A;">Yellow Diamond = Relationship</span>)</div>
+            <svg viewBox="0 0 960 510" width="100%" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:0 auto;border-radius:10px;background:#14171D;max-height:465px;">
+<line x1="180" y1="225" x2="700" y2="104" stroke="#94A3B8" stroke-width="1.6"/>
+<polygon points="440.0,145.5 484.0,164.5 440.0,183.5 396.0,164.5" fill="#1E293B" stroke="#FBBF24" stroke-width="1.6"/>
+<text x="440.0" y="168.0" font-size="9" font-weight="700" text-anchor="middle" fill="#FEF08A">Has</text>
+<text x="387.4051238257376" y="164.39257408989423" font-size="10.5" font-weight="800" text-anchor="middle" fill="#86EFAC">1</text>
+<text x="492.5948761742624" y="152.60742591010577" font-size="10.5" font-weight="800" text-anchor="middle" fill="#86EFAC">M</text>
+<line x1="180" y1="225" x2="585" y2="412" stroke="#94A3B8" stroke-width="1.6"/>
+<polygon points="382.5,299.5 426.5,318.5 382.5,337.5 338.5,318.5" fill="#1E293B" stroke="#FBBF24" stroke-width="1.6"/>
+<text x="382.5" y="322.0" font-size="9" font-weight="700" text-anchor="middle" fill="#FEF08A">Classified</text>
+<text x="333.4737368379707" y="301.6007914268959" font-size="10.5" font-weight="800" text-anchor="middle" fill="#86EFAC">1</text>
+<text x="431.5262631620293" y="323.3992085731041" font-size="10.5" font-weight="800" text-anchor="middle" fill="#86EFAC">M</text>
+<line x1="860" y1="412" x2="585" y2="412" stroke="#94A3B8" stroke-width="1.6"/>
+<polygon points="722.5,393.0 766.5,412.0 722.5,431.0 678.5,412.0" fill="#1E293B" stroke="#FBBF24" stroke-width="1.6"/>
+<text x="722.5" y="415.5" font-size="9" font-weight="700" text-anchor="middle" fill="#FEF08A">Categorizes</text>
+<text x="776.5" y="406.0" font-size="10.5" font-weight="800" text-anchor="middle" fill="#86EFAC">1</text>
+<text x="668.5" y="406.0" font-size="10.5" font-weight="800" text-anchor="middle" fill="#86EFAC">M</text>
+<line x1="180" y1="225" x2="72.5" y2="179" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="72.5" cy="179" rx="39.5" ry="11" fill="#1F242C" stroke="#4ADE80" stroke-width="1.2"/>
+<text x="72.5" y="182" font-size="8.0" font-weight="700" text-anchor="middle" fill="#86EFAC" text-decoration="underline">ResidentId</text>
+<line x1="180" y1="225" x2="126.25" y2="153" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="126.25" cy="153" rx="33.3" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="126.25" y="156" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">LastName</text>
+<line x1="180" y1="225" x2="180.0" y2="179" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="180.0" cy="179" rx="36.400000000000006" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="180.0" y="182" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">FirstName</text>
+<line x1="180" y1="225" x2="233.75" y2="153" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="233.75" cy="153" rx="42.6" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="233.75" y="156" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">DateOfBirth</text>
+<line x1="180" y1="225" x2="287.5" y2="179" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="287.5" cy="179" rx="64.30000000000001" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="287.5" y="182" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">ResidencyStartDate</text>
+<line x1="180" y1="225" x2="90.0" y2="271" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="90.0" cy="271" rx="51.9" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="90.0" y="274" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">ResidentStatus</text>
+<line x1="180" y1="225" x2="150.0" y2="297" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="150.0" cy="297" rx="42.6" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="150.0" y="300" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">Is_Archived</text>
+<line x1="180" y1="225" x2="210.0" y2="271" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="210.0" cy="271" rx="42.6" ry="11" fill="#1F242C" stroke="#60A5FA" stroke-width="1.2"/>
+<text x="210.0" y="274" font-size="8.0" font-weight="500" text-anchor="middle" fill="#93C5FD">HouseholdId</text>
+<line x1="180" y1="225" x2="270.0" y2="297" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="270.0" cy="297" rx="51.9" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="270.0" y="300" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">DateRegistered</text>
+<rect x="124.0" y="209.0" width="112" height="32" rx="4" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+<text x="180" y="229" font-size="11.2" font-weight="800" text-anchor="middle" fill="#FFFFFF">Residents</text>
+<line x1="700" y1="104" x2="640.0" y2="58" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="640.0" cy="58" rx="42.6" ry="11" fill="#1F242C" stroke="#4ADE80" stroke-width="1.2"/>
+<text x="640.0" y="61" font-size="8.0" font-weight="700" text-anchor="middle" fill="#86EFAC" text-decoration="underline">EducationID</text>
+<line x1="700" y1="104" x2="700.0" y2="32" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="700.0" cy="32" rx="39.5" ry="11" fill="#1F242C" stroke="#60A5FA" stroke-width="1.2"/>
+<text x="700.0" y="35" font-size="8.0" font-weight="500" text-anchor="middle" fill="#93C5FD">ResidentID</text>
+<line x1="700" y1="104" x2="760.0" y2="58" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="760.0" cy="58" rx="51.9" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="760.0" y="61" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">EducationLevel</text>
+<line x1="700" y1="104" x2="661.0" y2="150" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="661.0" cy="150" rx="55.0" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="661.0" y="153" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">EducationStatus</text>
+<line x1="700" y1="104" x2="739.0" y2="176" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="739.0" cy="176" rx="51.9" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="739.0" y="179" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">DateRegistered</text>
+<rect x="644.0" y="88.0" width="112" height="32" rx="4" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+<text x="700" y="108" font-size="11.2" font-weight="800" text-anchor="middle" fill="#FFFFFF">Education</text>
+<line x1="585" y1="412" x2="525.0" y2="366" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="525.0" cy="366" rx="64.30000000000001" ry="11" fill="#1F242C" stroke="#4ADE80" stroke-width="1.2"/>
+<text x="525.0" y="369" font-size="8.0" font-weight="700" text-anchor="middle" fill="#86EFAC" text-decoration="underline">ResidentCategoryId</text>
+<line x1="585" y1="412" x2="585.0" y2="340" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="585.0" cy="340" rx="39.5" ry="11" fill="#1F242C" stroke="#60A5FA" stroke-width="1.2"/>
+<text x="585.0" y="343" font-size="8.0" font-weight="500" text-anchor="middle" fill="#93C5FD">ResidentId</text>
+<line x1="585" y1="412" x2="645.0" y2="366" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="645.0" cy="366" rx="39.5" ry="11" fill="#1F242C" stroke="#60A5FA" stroke-width="1.2"/>
+<text x="645.0" y="369" font-size="8.0" font-weight="500" text-anchor="middle" fill="#93C5FD">CategoryId</text>
+<line x1="585" y1="412" x2="546.0" y2="458" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="546.0" cy="458" rx="51.9" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="546.0" y="461" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">AdditionalInfo</text>
+<line x1="585" y1="412" x2="624.0" y2="484" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="624.0" cy="484" rx="51.9" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="624.0" y="487" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">DateRegistered</text>
+<rect x="518.0" y="396.0" width="134.0" height="32" rx="4" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+<text x="585" y="416" font-size="11.2" font-weight="800" text-anchor="middle" fill="#FFFFFF">ResidentCategory</text>
+<line x1="860" y1="412" x2="860" y2="366" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="860" cy="366" rx="39.5" ry="11" fill="#1F242C" stroke="#4ADE80" stroke-width="1.2"/>
+<text x="860" y="369" font-size="8.0" font-weight="700" text-anchor="middle" fill="#86EFAC" text-decoration="underline">CategoryId</text>
+<line x1="860" y1="412" x2="860" y2="458" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="860" cy="458" rx="33.3" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="860" y="461" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">Category</text>
+<rect x="804.0" y="396.0" width="112" height="32" rx="4" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+<text x="860" y="416" font-size="11.2" font-weight="800" text-anchor="middle" fill="#FFFFFF">Categories</text>
+</svg>
+          </div>
+          <div class="exec-card">
+            <h3>Exact Click-by-Click Edits to Apply in <code>erdd.drawio</code></h3>
+            <ul class="erd-edits"><li><b>Residents (ADD 6 ovals):</b> <code>ResidencyStartDate</code>, <code>addressinfo</code>, <code>ResidentStatus</code>, <code>OriginFamilyId</code>, <code>OriginRelationship</code>, <code>DateRegistered</code> (keep all existing personal/contact ovals + <code>PlaceOfBirth</code> &amp; <code>Is_Archived</code>).</li><li><b>Education &amp; ResidentCategory (ADD 1 oval each):</b> Add <code>DateRegistered</code> to both entities.</li><li><b>Categories:</b> Keep <code>CategoryId (PK)</code> and <code>Category</code> as-is.</li></ul>
+          </div>
+        </section>
+        
+        <section class="proc-section">
+          <div class="proc-hdr">
+            <span class="proc-badge erd-badge">ERD GROUP 2</span>
+            <h2>Households, Structured Addresses, Multi-Surname Families & Lookups (6 Tables)</h2>
+          </div>
+          <div class="proc-sub">Updates to Household & Address + 2 NEW Lookup Entities (Relationship & StreetNames)</div>
+          <div class="diagram-card dark-card">
+            <div class="diag-title" style="color:#E2E8F0;">Isolated Chen-Notation Sub-ERD — ERD GROUP 2 (Legend: <span style="color:#86EFAC;">Green Underlined = PK</span> • <span style="color:#93C5FD;">Blue = FK</span> • <span style="color:#FEF08A;">Yellow Diamond = Relationship</span>)</div>
+            <svg viewBox="0 0 960 510" width="100%" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:0 auto;border-radius:10px;background:#14171D;max-height:465px;">
+<line x1="145" y1="104" x2="480" y2="104" stroke="#94A3B8" stroke-width="1.6"/>
+<polygon points="312.5,85.0 356.5,104.0 312.5,123.0 268.5,104.0" fill="#1E293B" stroke="#FBBF24" stroke-width="1.6"/>
+<text x="312.5" y="107.5" font-size="9" font-weight="700" text-anchor="middle" fill="#FEF08A">Standardizes</text>
+<text x="258.5" y="98.0" font-size="10.5" font-weight="800" text-anchor="middle" fill="#86EFAC">1</text>
+<text x="366.5" y="98.0" font-size="10.5" font-weight="800" text-anchor="middle" fill="#86EFAC">M</text>
+<line x1="480" y1="104" x2="815" y2="104" stroke="#94A3B8" stroke-width="1.6"/>
+<polygon points="647.5,85.0 691.5,104.0 647.5,123.0 603.5,104.0" fill="#1E293B" stroke="#FBBF24" stroke-width="1.6"/>
+<text x="647.5" y="107.5" font-size="9" font-weight="700" text-anchor="middle" fill="#FEF08A">Located At</text>
+<text x="593.5" y="98.0" font-size="10.5" font-weight="800" text-anchor="middle" fill="#86EFAC">1</text>
+<text x="701.5" y="98.0" font-size="10.5" font-weight="800" text-anchor="middle" fill="#86EFAC">M</text>
+<line x1="150" y1="404" x2="480" y2="404" stroke="#94A3B8" stroke-width="1.6"/>
+<polygon points="315.0,385.0 359.0,404.0 315.0,423.0 271.0,404.0" fill="#1E293B" stroke="#FBBF24" stroke-width="1.6"/>
+<text x="315.0" y="407.5" font-size="9" font-weight="700" text-anchor="middle" fill="#FEF08A">Has</text>
+<text x="261.0" y="398.0" font-size="10.5" font-weight="800" text-anchor="middle" fill="#86EFAC">1</text>
+<text x="369.0" y="398.0" font-size="10.5" font-weight="800" text-anchor="middle" fill="#86EFAC">M</text>
+<line x1="815" y1="404" x2="480" y2="404" stroke="#94A3B8" stroke-width="1.6"/>
+<polygon points="647.5,385.0 691.5,404.0 647.5,423.0 603.5,404.0" fill="#1E293B" stroke="#FBBF24" stroke-width="1.6"/>
+<text x="647.5" y="407.5" font-size="9" font-weight="700" text-anchor="middle" fill="#FEF08A">Defines Role</text>
+<text x="701.5" y="398.0" font-size="10.5" font-weight="800" text-anchor="middle" fill="#86EFAC">1</text>
+<text x="593.5" y="398.0" font-size="10.5" font-weight="800" text-anchor="middle" fill="#86EFAC">M</text>
+<line x1="145" y1="104" x2="106.0" y2="58" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="106.0" cy="58" rx="33.3" ry="11" fill="#1F242C" stroke="#4ADE80" stroke-width="1.2"/>
+<text x="106.0" y="61" font-size="8.0" font-weight="700" text-anchor="middle" fill="#86EFAC" text-decoration="underline">StreetId</text>
+<line x1="145" y1="104" x2="184.0" y2="32" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="184.0" cy="32" rx="39.5" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="184.0" y="35" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">StreetName</text>
+<line x1="145" y1="104" x2="106.0" y2="150" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="106.0" cy="150" rx="33.3" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="106.0" y="153" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">IsActive</text>
+<line x1="145" y1="104" x2="184.0" y2="176" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="184.0" cy="176" rx="36.400000000000006" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="184.0" y="179" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">CreatedAt</text>
+<rect x="74.5" y="88.0" width="141.0" height="32" rx="4" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+<text x="145" y="108" font-size="11.2" font-weight="800" text-anchor="middle" fill="#FFFFFF">StreetNames [NEW]</text>
+<line x1="480" y1="104" x2="390.0" y2="58" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="390.0" cy="58" rx="36.400000000000006" ry="11" fill="#1F242C" stroke="#4ADE80" stroke-width="1.2"/>
+<text x="390.0" y="61" font-size="8.0" font-weight="700" text-anchor="middle" fill="#86EFAC" text-decoration="underline">AddressID</text>
+<line x1="480" y1="104" x2="450.0" y2="32" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="450.0" cy="32" rx="42.6" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="450.0" y="35" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">HouseNumber</text>
+<line x1="480" y1="104" x2="510.0" y2="58" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="510.0" cy="58" rx="42.6" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="510.0" y="61" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">BlockNumber</text>
+<line x1="480" y1="104" x2="570.0" y2="32" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="570.0" cy="32" rx="36.400000000000006" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="570.0" y="35" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">LotNumber</text>
+<line x1="480" y1="104" x2="420.0" y2="150" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="420.0" cy="150" rx="42.6" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="420.0" y="153" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">PhaseNumber</text>
+<line x1="480" y1="104" x2="480.0" y2="176" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="480.0" cy="176" rx="39.5" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="480.0" y="179" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">AreaNumber</text>
+<line x1="480" y1="104" x2="540.0" y2="150" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="540.0" cy="150" rx="39.5" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="540.0" y="153" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">StreetName</text>
+<rect x="424.0" y="88.0" width="112" height="32" rx="4" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+<text x="480" y="108" font-size="11.2" font-weight="800" text-anchor="middle" fill="#FFFFFF">Address</text>
+<line x1="815" y1="104" x2="776.0" y2="58" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="776.0" cy="58" rx="42.6" ry="11" fill="#1F242C" stroke="#4ADE80" stroke-width="1.2"/>
+<text x="776.0" y="61" font-size="8.0" font-weight="700" text-anchor="middle" fill="#86EFAC" text-decoration="underline">HouseholdID</text>
+<line x1="815" y1="104" x2="854.0" y2="32" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="854.0" cy="32" rx="36.400000000000006" ry="11" fill="#1F242C" stroke="#60A5FA" stroke-width="1.2"/>
+<text x="854.0" y="35" font-size="8.0" font-weight="500" text-anchor="middle" fill="#93C5FD">AddressID</text>
+<line x1="815" y1="104" x2="776.0" y2="150" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="776.0" cy="150" rx="51.9" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="776.0" y="153" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">DateRegistered</text>
+<line x1="815" y1="104" x2="854.0" y2="176" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="854.0" cy="176" rx="42.6" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="854.0" y="179" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">Is_Archived</text>
+<rect x="759.0" y="88.0" width="112" height="32" rx="4" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+<text x="815" y="108" font-size="11.2" font-weight="800" text-anchor="middle" fill="#FFFFFF">Household</text>
+<line x1="150" y1="404" x2="111.0" y2="358" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="111.0" cy="358" rx="33.3" ry="11" fill="#1F242C" stroke="#4ADE80" stroke-width="1.2"/>
+<text x="111.0" y="361" font-size="8.0" font-weight="700" text-anchor="middle" fill="#86EFAC" text-decoration="underline">FamilyId</text>
+<line x1="150" y1="404" x2="189.0" y2="332" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="189.0" cy="332" rx="39.5" ry="11" fill="#1F242C" stroke="#60A5FA" stroke-width="1.2"/>
+<text x="189.0" y="335" font-size="8.0" font-weight="500" text-anchor="middle" fill="#93C5FD">ResidentId</text>
+<line x1="150" y1="404" x2="111.0" y2="450" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="111.0" cy="450" rx="39.5" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="111.0" y="453" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">FamilyName</text>
+<line x1="150" y1="404" x2="189.0" y2="476" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="189.0" cy="476" rx="51.9" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="189.0" y="479" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">DateRegistered</text>
+<rect x="94.0" y="388.0" width="112" height="32" rx="4" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+<text x="150" y="408" font-size="11.2" font-weight="800" text-anchor="middle" fill="#FFFFFF">FamilyHead</text>
+<line x1="480" y1="404" x2="420.0" y2="358" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="420.0" cy="358" rx="51.9" ry="11" fill="#1F242C" stroke="#4ADE80" stroke-width="1.2"/>
+<text x="420.0" y="361" font-size="8.0" font-weight="700" text-anchor="middle" fill="#86EFAC" text-decoration="underline">FamilyMemberId</text>
+<line x1="480" y1="404" x2="480.0" y2="332" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="480.0" cy="332" rx="33.3" ry="11" fill="#1F242C" stroke="#60A5FA" stroke-width="1.2"/>
+<text x="480.0" y="335" font-size="8.0" font-weight="500" text-anchor="middle" fill="#93C5FD">FamilyId</text>
+<line x1="480" y1="404" x2="540.0" y2="358" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="540.0" cy="358" rx="39.5" ry="11" fill="#1F242C" stroke="#60A5FA" stroke-width="1.2"/>
+<text x="540.0" y="361" font-size="8.0" font-weight="500" text-anchor="middle" fill="#93C5FD">ResidentId</text>
+<line x1="480" y1="404" x2="441.0" y2="450" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="441.0" cy="450" rx="58.1" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="441.0" y="453" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">RelationshipType</text>
+<line x1="480" y1="404" x2="519.0" y2="476" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="519.0" cy="476" rx="51.9" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="519.0" y="479" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">DateRegistered</text>
+<rect x="423.5" y="388.0" width="113.0" height="32" rx="4" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+<text x="480" y="408" font-size="11.2" font-weight="800" text-anchor="middle" fill="#FFFFFF">FamilyMembers</text>
+<line x1="815" y1="404" x2="776.0" y2="358" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="776.0" cy="358" rx="51.9" ry="11" fill="#1F242C" stroke="#4ADE80" stroke-width="1.2"/>
+<text x="776.0" y="361" font-size="8.0" font-weight="700" text-anchor="middle" fill="#86EFAC" text-decoration="underline">relationshipId</text>
+<line x1="815" y1="404" x2="854.0" y2="332" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="854.0" cy="332" rx="45.7" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="854.0" y="335" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">relationship</text>
+<line x1="815" y1="404" x2="815" y2="450" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="815" cy="450" rx="51.9" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="815" y="453" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">DateRegistered</text>
+<rect x="741.0" y="388.0" width="148.0" height="32" rx="4" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+<text x="815" y="408" font-size="11.2" font-weight="800" text-anchor="middle" fill="#FFFFFF">Relationship [NEW]</text>
+</svg>
+          </div>
+          <div class="exec-card">
+            <h3>Exact Click-by-Click Edits to Apply in <code>erdd.drawio</code></h3>
+            <ul class="erd-edits"><li><b>Address (CLEANUP):</b> REMOVE 6 obsolete ovals (<code>Village</code>, <code>Compound</code>, <code>Subdivision</code>, <code>Barangay</code>, <code>Municipality</code>, <code>Province</code>) and ADD <code>PhaseNumber</code>.</li><li><b>Household (UPDATE):</b> REMOVE <code>HouseholdNumber</code>; ADD <code>DateRegistered</code> and <code>Is_Archived</code>.</li><li><b>FamilyHead &amp; FamilyMembers:</b> ADD <code>DateRegistered</code> oval to both.</li><li><b>ADD 2 NEW Entities:</b> <code>StreetNames</code> (near Address) and <code>Relationship</code> (near FamilyMembers) with their ovals &amp; diamonds shown above.</li></ul>
+          </div>
+        </section>
+        
+        <section class="proc-section">
+          <div class="proc-hdr">
+            <span class="proc-badge erd-badge">ERD GROUP 3</span>
+            <h2>Ayuda Programs, Beneficiary Enlistment, Distribution PIN & Claiming (4 Tables)</h2>
+          </div>
+          <div class="proc-sub">Major Upgrade to BarangayAid & ResidentAid + 2 NEW Entities (AyudaRecordings & AyudaAuthorizationPin)</div>
+          <div class="diagram-card dark-card">
+            <div class="diag-title" style="color:#E2E8F0;">Isolated Chen-Notation Sub-ERD — ERD GROUP 3 (Legend: <span style="color:#86EFAC;">Green Underlined = PK</span> • <span style="color:#93C5FD;">Blue = FK</span> • <span style="color:#FEF08A;">Yellow Diamond = Relationship</span>)</div>
+            <svg viewBox="0 0 960 510" width="100%" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:0 auto;border-radius:10px;background:#14171D;max-height:465px;">
+<line x1="235" y1="104" x2="725" y2="104" stroke="#94A3B8" stroke-width="1.6"/>
+<polygon points="480.0,85.0 524.0,104.0 480.0,123.0 436.0,104.0" fill="#1E293B" stroke="#FBBF24" stroke-width="1.6"/>
+<text x="480.0" y="107.5" font-size="9" font-weight="700" text-anchor="middle" fill="#FEF08A">Enlists</text>
+<text x="426.0" y="98.0" font-size="10.5" font-weight="800" text-anchor="middle" fill="#86EFAC">1</text>
+<text x="534.0" y="98.0" font-size="10.5" font-weight="800" text-anchor="middle" fill="#86EFAC">M</text>
+<line x1="235" y1="104" x2="235" y2="404" stroke="#94A3B8" stroke-width="1.6"/>
+<polygon points="235.0,235.0 279.0,254.0 235.0,273.0 191.0,254.0" fill="#1E293B" stroke="#FBBF24" stroke-width="1.6"/>
+<text x="235.0" y="257.5" font-size="9" font-weight="700" text-anchor="middle" fill="#FEF08A">Provides</text>
+<text x="249.0" y="225.0" font-size="10.5" font-weight="800" text-anchor="start" fill="#86EFAC">1</text>
+<text x="249.0" y="291.0" font-size="10.5" font-weight="800" text-anchor="start" fill="#86EFAC">M</text>
+<line x1="235" y1="104" x2="127.5" y2="58" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="127.5" cy="58" rx="31" ry="11" fill="#1F242C" stroke="#4ADE80" stroke-width="1.2"/>
+<text x="127.5" y="61" font-size="8.0" font-weight="700" text-anchor="middle" fill="#86EFAC" text-decoration="underline">AidId</text>
+<line x1="235" y1="104" x2="181.25" y2="32" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="181.25" cy="32" rx="48.800000000000004" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="181.25" y="35" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">source_agency</text>
+<line x1="235" y1="104" x2="235.0" y2="58" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="235.0" cy="58" rx="48.800000000000004" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="235.0" y="61" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">program_title</text>
+<line x1="235" y1="104" x2="288.75" y2="32" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="288.75" cy="32" rx="55.0" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="288.75" y="35" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">assistance_type</text>
+<line x1="235" y1="104" x2="342.5" y2="58" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="342.5" cy="58" rx="61.2" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="342.5" y="61" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">provision_details</text>
+<line x1="235" y1="104" x2="127.5" y2="150" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="127.5" cy="150" rx="36.400000000000006" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="127.5" y="153" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">max_slots</text>
+<line x1="235" y1="104" x2="181.25" y2="176" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="181.25" cy="176" rx="39.5" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="181.25" y="179" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">start_date</text>
+<line x1="235" y1="104" x2="235.0" y2="150" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="235.0" cy="150" rx="33.3" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="235.0" y="153" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">end_date</text>
+<line x1="235" y1="104" x2="288.75" y2="176" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="288.75" cy="176" rx="36.400000000000006" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="288.75" y="179" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">is_active</text>
+<line x1="235" y1="104" x2="342.5" y2="150" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="342.5" cy="150" rx="39.5" ry="11" fill="#1F242C" stroke="#60A5FA" stroke-width="1.2"/>
+<text x="342.5" y="153" font-size="8.0" font-weight="500" text-anchor="middle" fill="#93C5FD">CategoryId</text>
+<rect x="179.0" y="88.0" width="112" height="32" rx="4" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+<text x="235" y="108" font-size="11.2" font-weight="800" text-anchor="middle" fill="#FFFFFF">BarangayAid</text>
+<line x1="725" y1="104" x2="665.0" y2="58" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="665.0" cy="58" rx="42.6" ry="11" fill="#1F242C" stroke="#4ADE80" stroke-width="1.2"/>
+<text x="665.0" y="61" font-size="8.0" font-weight="700" text-anchor="middle" fill="#86EFAC" text-decoration="underline">RecordingId</text>
+<line x1="725" y1="104" x2="725.0" y2="32" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="725.0" cy="32" rx="31" ry="11" fill="#1F242C" stroke="#60A5FA" stroke-width="1.2"/>
+<text x="725.0" y="35" font-size="8.0" font-weight="500" text-anchor="middle" fill="#93C5FD">AidId</text>
+<line x1="725" y1="104" x2="785.0" y2="58" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="785.0" cy="58" rx="39.5" ry="11" fill="#1F242C" stroke="#60A5FA" stroke-width="1.2"/>
+<text x="785.0" y="61" font-size="8.0" font-weight="500" text-anchor="middle" fill="#93C5FD">ResidentID</text>
+<line x1="725" y1="104" x2="665.0" y2="150" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="665.0" cy="150" rx="31" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="665.0" y="153" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">Status</text>
+<line x1="725" y1="104" x2="725.0" y2="176" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="725.0" cy="176" rx="42.6" ry="11" fill="#1F242C" stroke="#60A5FA" stroke-width="1.2"/>
+<text x="725.0" y="179" font-size="8.0" font-weight="500" text-anchor="middle" fill="#93C5FD">ProcessedBy</text>
+<line x1="725" y1="104" x2="785.0" y2="150" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="785.0" cy="150" rx="48.800000000000004" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="785.0" y="153" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">ProcessedDate</text>
+<rect x="640.5" y="88.0" width="169.0" height="32" rx="4" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+<text x="725" y="108" font-size="11.2" font-weight="800" text-anchor="middle" fill="#FFFFFF">AyudaRecordings [NEW]</text>
+<line x1="235" y1="404" x2="145.0" y2="358" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="145.0" cy="358" rx="48.800000000000004" ry="11" fill="#1F242C" stroke="#4ADE80" stroke-width="1.2"/>
+<text x="145.0" y="361" font-size="8.0" font-weight="700" text-anchor="middle" fill="#86EFAC" text-decoration="underline">ResidentAidId</text>
+<line x1="235" y1="404" x2="205.0" y2="332" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="205.0" cy="332" rx="39.5" ry="11" fill="#1F242C" stroke="#60A5FA" stroke-width="1.2"/>
+<text x="205.0" y="335" font-size="8.0" font-weight="500" text-anchor="middle" fill="#93C5FD">ResidentId</text>
+<line x1="235" y1="404" x2="265.0" y2="358" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="265.0" cy="358" rx="31" ry="11" fill="#1F242C" stroke="#60A5FA" stroke-width="1.2"/>
+<text x="265.0" y="361" font-size="8.0" font-weight="500" text-anchor="middle" fill="#93C5FD">AidId</text>
+<line x1="235" y1="404" x2="325.0" y2="332" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="325.0" cy="332" rx="31" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="325.0" y="335" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">AidDate</text>
+<line x1="235" y1="404" x2="145.0" y2="450" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="145.0" cy="450" rx="33.3" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="145.0" y="453" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">Quantity</text>
+<line x1="235" y1="404" x2="205.0" y2="476" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="205.0" cy="476" rx="42.6" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="205.0" y="479" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">Description</text>
+<line x1="235" y1="404" x2="265.0" y2="450" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="265.0" cy="450" rx="42.6" ry="11" fill="#1F242C" stroke="#60A5FA" stroke-width="1.2"/>
+<text x="265.0" y="453" font-size="8.0" font-weight="500" text-anchor="middle" fill="#93C5FD">ProcessedBy</text>
+<line x1="235" y1="404" x2="325.0" y2="476" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="325.0" cy="476" rx="42.6" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="325.0" y="479" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">Is_Archived</text>
+<rect x="179.0" y="388.0" width="112" height="32" rx="4" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+<text x="235" y="408" font-size="11.2" font-weight="800" text-anchor="middle" fill="#FFFFFF">ResidentAid</text>
+<line x1="725" y1="404" x2="665.0" y2="358" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="665.0" cy="358" rx="31" ry="11" fill="#1F242C" stroke="#4ADE80" stroke-width="1.2"/>
+<text x="665.0" y="361" font-size="8.0" font-weight="700" text-anchor="middle" fill="#86EFAC" text-decoration="underline">PinID</text>
+<line x1="725" y1="404" x2="725.0" y2="332" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="725.0" cy="332" rx="31" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="725.0" y="335" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">PinHash</text>
+<line x1="725" y1="404" x2="785.0" y2="358" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="785.0" cy="358" rx="42.6" ry="11" fill="#1F242C" stroke="#60A5FA" stroke-width="1.2"/>
+<text x="785.0" y="361" font-size="8.0" font-weight="500" text-anchor="middle" fill="#93C5FD">SetByUserId</text>
+<line x1="725" y1="404" x2="686.0" y2="450" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="686.0" cy="450" rx="31" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="686.0" y="453" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">SetAt</text>
+<line x1="725" y1="404" x2="764.0" y2="476" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="764.0" cy="476" rx="36.400000000000006" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="764.0" y="479" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">ExpiresAt</text>
+<rect x="651.0" y="388.0" width="148.0" height="32" rx="4" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+<text x="725" y="408" font-size="11.2" font-weight="800" text-anchor="middle" fill="#FFFFFF">AyudaAuthPin [NEW]</text>
+</svg>
+          </div>
+          <div class="exec-card">
+            <h3>Exact Click-by-Click Edits to Apply in <code>erdd.drawio</code></h3>
+            <ul class="erd-edits"><li><b>BarangayAid (MAJOR UPDATE):</b> REMOVE <code>AidName</code>; ADD all 9 real columns (<code>source_agency</code>, <code>program_title</code>, <code>assistance_type</code>, <code>provision_details</code>, <code>max_slots</code>, <code>start_date</code>, <code>end_date</code>, <code>is_active</code>, <code>CategoryId FK</code>).</li><li><b>ResidentAid (FIX TYPO + ADD):</b> Rename <code>ResidentAId</code> → <code>ResidentAid</code>; ADD <code>ProcessedBy (FK)</code> and <code>Is_Archived</code>.</li><li><b>ADD 2 NEW Entities:</b> <code>AyudaRecordings</code> (linked to <code>BarangayAid</code>, <code>Residents</code>, and <code>UserAccounts</code>) and <code>AyudaAuthorizationPin</code> (linked to <code>UserAccounts</code> via <code>SetByUserId</code>).</li></ul>
+          </div>
+        </section>
+        
+        <section class="proc-section">
+          <div class="proc-hdr">
+            <span class="proc-badge erd-badge">ERD GROUP 4</span>
+            <h2>Users, Granular 17-Form RBAC & Barangay Governance (5 Tables)</h2>
+          </div>
+          <div class="proc-sub">Remove UserInfo, Update UserAccounts & Officials + 2 NEW RBAC Entities (Forms & UserPermissions)</div>
+          <div class="diagram-card dark-card">
+            <div class="diag-title" style="color:#E2E8F0;">Isolated Chen-Notation Sub-ERD — ERD GROUP 4 (Legend: <span style="color:#86EFAC;">Green Underlined = PK</span> • <span style="color:#93C5FD;">Blue = FK</span> • <span style="color:#FEF08A;">Yellow Diamond = Relationship</span>)</div>
+            <svg viewBox="0 0 960 510" width="100%" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:0 auto;border-radius:10px;background:#14171D;max-height:465px;">
+<line x1="135" y1="104" x2="465" y2="104" stroke="#94A3B8" stroke-width="1.6"/>
+<polygon points="300.0,85.0 344.0,104.0 300.0,123.0 256.0,104.0" fill="#1E293B" stroke="#FBBF24" stroke-width="1.6"/>
+<text x="300.0" y="107.5" font-size="9" font-weight="700" text-anchor="middle" fill="#FEF08A">Governs</text>
+<text x="246.0" y="98.0" font-size="10.5" font-weight="800" text-anchor="middle" fill="#86EFAC">1</text>
+<text x="354.0" y="98.0" font-size="10.5" font-weight="800" text-anchor="middle" fill="#86EFAC">M</text>
+<line x1="800" y1="104" x2="465" y2="104" stroke="#94A3B8" stroke-width="1.6"/>
+<polygon points="632.5,85.0 676.5,104.0 632.5,123.0 588.5,104.0" fill="#1E293B" stroke="#FBBF24" stroke-width="1.6"/>
+<text x="632.5" y="107.5" font-size="9" font-weight="700" text-anchor="middle" fill="#FEF08A">Has Access</text>
+<text x="686.5" y="98.0" font-size="10.5" font-weight="800" text-anchor="middle" fill="#86EFAC">1</text>
+<text x="578.5" y="98.0" font-size="10.5" font-weight="800" text-anchor="middle" fill="#86EFAC">M</text>
+<line x1="800" y1="104" x2="800" y2="404" stroke="#94A3B8" stroke-width="1.6"/>
+<polygon points="800.0,235.0 844.0,254.0 800.0,273.0 756.0,254.0" fill="#1E293B" stroke="#FBBF24" stroke-width="1.6"/>
+<text x="800.0" y="257.5" font-size="9" font-weight="700" text-anchor="middle" fill="#FEF08A">Updates</text>
+<text x="814.0" y="225.0" font-size="10.5" font-weight="800" text-anchor="start" fill="#86EFAC">1</text>
+<text x="814.0" y="291.0" font-size="10.5" font-weight="800" text-anchor="start" fill="#86EFAC">M</text>
+<line x1="135" y1="104" x2="75.0" y2="58" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="75.0" cy="58" rx="31" ry="11" fill="#1F242C" stroke="#4ADE80" stroke-width="1.2"/>
+<text x="75.0" y="61" font-size="8.0" font-weight="700" text-anchor="middle" fill="#86EFAC" text-decoration="underline">FormID</text>
+<line x1="135" y1="104" x2="135.0" y2="32" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="135.0" cy="32" rx="33.3" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="135.0" y="35" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">FormName</text>
+<line x1="135" y1="104" x2="195.0" y2="58" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="195.0" cy="58" rx="55.0" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="195.0" y="61" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">FormDescription</text>
+<line x1="135" y1="104" x2="75.0" y2="150" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="75.0" cy="150" rx="36.400000000000006" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="75.0" y="153" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">FormClass</text>
+<line x1="135" y1="104" x2="135.0" y2="176" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="135.0" cy="176" rx="33.3" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="135.0" y="179" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">IsActive</text>
+<line x1="135" y1="104" x2="195.0" y2="150" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="195.0" cy="150" rx="36.400000000000006" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="195.0" y="153" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">CreatedAt</text>
+<rect x="79.0" y="88.0" width="112" height="32" rx="4" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+<text x="135" y="108" font-size="11.2" font-weight="800" text-anchor="middle" fill="#FFFFFF">Forms [NEW]</text>
+<line x1="465" y1="104" x2="375.0" y2="58" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="375.0" cy="58" rx="45.7" ry="11" fill="#1F242C" stroke="#4ADE80" stroke-width="1.2"/>
+<text x="375.0" y="61" font-size="8.0" font-weight="700" text-anchor="middle" fill="#86EFAC" text-decoration="underline">PermissionID</text>
+<line x1="465" y1="104" x2="435.0" y2="32" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="435.0" cy="32" rx="31" ry="11" fill="#1F242C" stroke="#60A5FA" stroke-width="1.2"/>
+<text x="435.0" y="35" font-size="8.0" font-weight="500" text-anchor="middle" fill="#93C5FD">UserId</text>
+<line x1="465" y1="104" x2="495.0" y2="58" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="495.0" cy="58" rx="31" ry="11" fill="#1F242C" stroke="#60A5FA" stroke-width="1.2"/>
+<text x="495.0" y="61" font-size="8.0" font-weight="500" text-anchor="middle" fill="#93C5FD">FormID</text>
+<line x1="465" y1="104" x2="555.0" y2="32" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="555.0" cy="32" rx="31" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="555.0" y="35" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">CanView</text>
+<line x1="465" y1="104" x2="375.0" y2="150" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="375.0" cy="150" rx="31" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="375.0" y="153" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">CanAdd</text>
+<line x1="465" y1="104" x2="435.0" y2="176" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="435.0" cy="176" rx="31" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="435.0" y="179" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">CanEdit</text>
+<line x1="465" y1="104" x2="495.0" y2="150" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="495.0" cy="150" rx="36.400000000000006" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="495.0" y="153" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">CanDelete</text>
+<line x1="465" y1="104" x2="555.0" y2="176" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="555.0" cy="176" rx="39.5" ry="11" fill="#1F242C" stroke="#60A5FA" stroke-width="1.2"/>
+<text x="555.0" y="179" font-size="8.0" font-weight="500" text-anchor="middle" fill="#93C5FD">AssignedBy</text>
+<rect x="380.5" y="88.0" width="169.0" height="32" rx="4" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+<text x="465" y="108" font-size="11.2" font-weight="800" text-anchor="middle" fill="#FFFFFF">UserPermissions [NEW]</text>
+<line x1="800" y1="104" x2="692.5" y2="58" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="692.5" cy="58" rx="31" ry="11" fill="#1F242C" stroke="#4ADE80" stroke-width="1.2"/>
+<text x="692.5" y="61" font-size="8.0" font-weight="700" text-anchor="middle" fill="#86EFAC" text-decoration="underline">UserId</text>
+<line x1="800" y1="104" x2="746.25" y2="32" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="746.25" cy="32" rx="36.400000000000006" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="746.25" y="35" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">FirstName</text>
+<line x1="800" y1="104" x2="800.0" y2="58" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="800.0" cy="58" rx="33.3" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="800.0" y="61" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">LastName</text>
+<line x1="800" y1="104" x2="853.75" y2="32" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="853.75" cy="32" rx="33.3" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="853.75" y="35" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">Username</text>
+<line x1="800" y1="104" x2="907.5" y2="58" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="907.5" cy="58" rx="33.3" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="907.5" y="61" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">Password</text>
+<line x1="800" y1="104" x2="710.0" y2="150" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="710.0" cy="150" rx="42.6" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="710.0" y="153" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">SecurityKey</text>
+<line x1="800" y1="104" x2="770.0" y2="176" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="770.0" cy="176" rx="31" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="770.0" y="179" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">Role</text>
+<line x1="800" y1="104" x2="830.0" y2="150" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="830.0" cy="150" rx="33.3" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="830.0" y="153" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">IsActive</text>
+<line x1="800" y1="104" x2="890.0" y2="176" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="890.0" cy="176" rx="61.2" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="890.0" y="179" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">IsBarangayCaptain</text>
+<rect x="744.0" y="88.0" width="112" height="32" rx="4" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+<text x="800" y="108" font-size="11.2" font-weight="800" text-anchor="middle" fill="#FFFFFF">UserAccounts</text>
+<line x1="250" y1="404" x2="142.5" y2="358" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="142.5" cy="358" rx="39.5" ry="11" fill="#1F242C" stroke="#4ADE80" stroke-width="1.2"/>
+<text x="142.5" y="361" font-size="8.0" font-weight="700" text-anchor="middle" fill="#86EFAC" text-decoration="underline">OfficialId</text>
+<line x1="250" y1="404" x2="196.25" y2="332" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="196.25" cy="332" rx="36.400000000000006" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="196.25" y="335" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">PhotoPath</text>
+<line x1="250" y1="404" x2="250.0" y2="358" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="250.0" cy="358" rx="36.400000000000006" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="250.0" y="361" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">FirstName</text>
+<line x1="250" y1="404" x2="303.75" y2="332" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="303.75" cy="332" rx="33.3" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="303.75" y="335" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">LastName</text>
+<line x1="250" y1="404" x2="357.5" y2="358" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="357.5" cy="358" rx="33.3" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="357.5" y="361" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">Position</text>
+<line x1="250" y1="404" x2="160.0" y2="450" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="160.0" cy="450" rx="36.400000000000006" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="160.0" y="453" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">TermStart</text>
+<line x1="250" y1="404" x2="220.0" y2="476" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="220.0" cy="476" rx="31" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="220.0" y="479" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">TermEnd</text>
+<line x1="250" y1="404" x2="280.0" y2="450" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="280.0" cy="450" rx="33.3" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="280.0" y="453" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">IsActive</text>
+<line x1="250" y1="404" x2="340.0" y2="476" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="340.0" cy="476" rx="36.400000000000006" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="340.0" y="479" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">UpdatedAt</text>
+<rect x="179.5" y="388.0" width="141.0" height="32" rx="4" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+<text x="250" y="408" font-size="11.2" font-weight="800" text-anchor="middle" fill="#FFFFFF">BarangayOfficials</text>
+<line x1="800" y1="404" x2="710.0" y2="358" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="710.0" cy="358" rx="51.9" ry="11" fill="#1F242C" stroke="#4ADE80" stroke-width="1.2"/>
+<text x="710.0" y="361" font-size="8.0" font-weight="700" text-anchor="middle" fill="#86EFAC" text-decoration="underline">BarangayInfoID</text>
+<line x1="800" y1="404" x2="770.0" y2="332" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="770.0" cy="332" rx="45.7" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="770.0" y="335" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">BarangayName</text>
+<line x1="800" y1="404" x2="830.0" y2="358" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="830.0" cy="358" rx="31" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="830.0" y="361" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">Logo</text>
+<line x1="800" y1="404" x2="890.0" y2="332" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="890.0" cy="332" rx="31" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="890.0" y="335" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">Mission</text>
+<line x1="800" y1="404" x2="740.0" y2="450" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="740.0" cy="450" rx="31" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="740.0" y="453" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">Vision</text>
+<line x1="800" y1="404" x2="800.0" y2="476" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="800.0" cy="476" rx="48.800000000000004" ry="11" fill="#1F242C" stroke="#60A5FA" stroke-width="1.2"/>
+<text x="800.0" y="479" font-size="8.0" font-weight="500" text-anchor="middle" fill="#93C5FD">LastUpdatedBy</text>
+<line x1="800" y1="404" x2="860.0" y2="450" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="860.0" cy="450" rx="55.0" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="860.0" y="453" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">LastUpdatedDate</text>
+<rect x="722.5" y="388.0" width="155.0" height="32" rx="4" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+<text x="800" y="408" font-size="11.2" font-weight="800" text-anchor="middle" fill="#FFFFFF">BarangayInformation</text>
+</svg>
+          </div>
+          <div class="exec-card">
+            <h3>Exact Click-by-Click Edits to Apply in <code>erdd.drawio</code></h3>
+            <ul class="erd-edits"><li><b>DELETE Obsolete Entity:</b> Delete <code>UserInfo</code> completely if present (<code>FirstName</code> and <code>LastName</code> now live inside <code>UserAccounts</code>).</li><li><b>UserAccounts (UPDATE):</b> REMOVE <code>IsArchived</code>; ADD <code>FirstName</code>, <code>LastName</code>, <code>SecurityKey</code>, and <code>IsBarangayCaptain</code>.</li><li><b>BarangayOfficials (UPDATE):</b> ADD <code>PhotoPath</code>, <code>TermStart</code>, <code>TermEnd</code>, <code>IsActive</code>, and <code>UpdatedAt</code>.</li><li><b>ADD 2 NEW RBAC Entities:</b> <code>Forms</code> and <code>UserPermissions</code> linked to <code>UserAccounts</code> as shown above.</li></ul>
+          </div>
+        </section>
+        
+        <section class="proc-section">
+          <div class="proc-hdr">
+            <span class="proc-badge erd-badge">ERD GROUP 5</span>
+            <h2>Reports Archive, Audit Trail & Encrypted Backup / Restore Logs (6 Tables)</h2>
+          </div>
+          <div class="proc-sub">Exact Cleanup for GeneratedReports, AuditTrail, BackupLogs & RestoreLogs</div>
+          <div class="diagram-card dark-card">
+            <div class="diag-title" style="color:#E2E8F0;">Isolated Chen-Notation Sub-ERD — ERD GROUP 5 (Legend: <span style="color:#86EFAC;">Green Underlined = PK</span> • <span style="color:#93C5FD;">Blue = FK</span> • <span style="color:#FEF08A;">Yellow Diamond = Relationship</span>)</div>
+            <svg viewBox="0 0 960 510" width="100%" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:0 auto;border-radius:10px;background:#14171D;max-height:465px;">
+<line x1="145" y1="104" x2="465" y2="104" stroke="#94A3B8" stroke-width="1.6"/>
+<polygon points="305.0,85.0 349.0,104.0 305.0,123.0 261.0,104.0" fill="#1E293B" stroke="#FBBF24" stroke-width="1.6"/>
+<text x="305.0" y="107.5" font-size="9" font-weight="700" text-anchor="middle" fill="#FEF08A">Defines</text>
+<text x="251.0" y="98.0" font-size="10.5" font-weight="800" text-anchor="middle" fill="#86EFAC">1</text>
+<text x="359.0" y="98.0" font-size="10.5" font-weight="800" text-anchor="middle" fill="#86EFAC">M</text>
+<line x1="465" y1="104" x2="790" y2="104" stroke="#94A3B8" stroke-width="1.6"/>
+<polygon points="627.5,85.0 671.5,104.0 627.5,123.0 583.5,104.0" fill="#1E293B" stroke="#FBBF24" stroke-width="1.6"/>
+<text x="627.5" y="107.5" font-size="9" font-weight="700" text-anchor="middle" fill="#FEF08A">Contains</text>
+<text x="573.5" y="98.0" font-size="10.5" font-weight="800" text-anchor="middle" fill="#86EFAC">1</text>
+<text x="681.5" y="98.0" font-size="10.5" font-weight="800" text-anchor="middle" fill="#86EFAC">M</text>
+<line x1="485" y1="404" x2="800" y2="404" stroke="#94A3B8" stroke-width="1.6"/>
+<polygon points="642.5,385.0 686.5,404.0 642.5,423.0 598.5,404.0" fill="#1E293B" stroke="#FBBF24" stroke-width="1.6"/>
+<text x="642.5" y="407.5" font-size="9" font-weight="700" text-anchor="middle" fill="#FEF08A">Restored From</text>
+<text x="588.5" y="398.0" font-size="10.5" font-weight="800" text-anchor="middle" fill="#86EFAC">1</text>
+<text x="696.5" y="398.0" font-size="10.5" font-weight="800" text-anchor="middle" fill="#86EFAC">M</text>
+<line x1="145" y1="104" x2="145" y2="58" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="145" cy="58" rx="45.7" ry="11" fill="#1F242C" stroke="#4ADE80" stroke-width="1.2"/>
+<text x="145" y="61" font-size="8.0" font-weight="700" text-anchor="middle" fill="#86EFAC" text-decoration="underline">ReportTypeId</text>
+<line x1="145" y1="104" x2="145" y2="150" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="145" cy="150" rx="39.5" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="145" y="153" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">ReportName</text>
+<rect x="89.0" y="88.0" width="112" height="32" rx="4" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+<text x="145" y="108" font-size="11.2" font-weight="800" text-anchor="middle" fill="#FFFFFF">ReportType</text>
+<line x1="465" y1="104" x2="426.0" y2="58" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="426.0" cy="58" rx="55.0" ry="11" fill="#1F242C" stroke="#4ADE80" stroke-width="1.2"/>
+<text x="426.0" y="61" font-size="8.0" font-weight="700" text-anchor="middle" fill="#86EFAC" text-decoration="underline">ReportSubTypeId</text>
+<line x1="465" y1="104" x2="504.0" y2="32" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="504.0" cy="32" rx="45.7" ry="11" fill="#1F242C" stroke="#60A5FA" stroke-width="1.2"/>
+<text x="504.0" y="35" font-size="8.0" font-weight="500" text-anchor="middle" fill="#93C5FD">ReportTypeId</text>
+<line x1="465" y1="104" x2="465" y2="150" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="465" cy="150" rx="61.2" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="465" y="153" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">ReportSubTypeName</text>
+<rect x="408.5" y="88.0" width="113.0" height="32" rx="4" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+<text x="465" y="108" font-size="11.2" font-weight="800" text-anchor="middle" fill="#FFFFFF">ReportSubType</text>
+<line x1="790" y1="104" x2="700.0" y2="58" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="700.0" cy="58" rx="64.30000000000001" ry="11" fill="#1F242C" stroke="#4ADE80" stroke-width="1.2"/>
+<text x="700.0" y="61" font-size="8.0" font-weight="700" text-anchor="middle" fill="#86EFAC" text-decoration="underline">GeneratedReportsId</text>
+<line x1="790" y1="104" x2="760.0" y2="32" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="760.0" cy="32" rx="45.7" ry="11" fill="#1F242C" stroke="#60A5FA" stroke-width="1.2"/>
+<text x="760.0" y="35" font-size="8.0" font-weight="500" text-anchor="middle" fill="#93C5FD">ReportTypeId</text>
+<line x1="790" y1="104" x2="820.0" y2="58" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="820.0" cy="58" rx="58.1" ry="11" fill="#1F242C" stroke="#60A5FA" stroke-width="1.2"/>
+<text x="820.0" y="61" font-size="8.0" font-weight="500" text-anchor="middle" fill="#93C5FD">ReportsSubTypeId</text>
+<line x1="790" y1="104" x2="880.0" y2="32" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="880.0" cy="32" rx="42.6" ry="11" fill="#1F242C" stroke="#60A5FA" stroke-width="1.2"/>
+<text x="880.0" y="35" font-size="8.0" font-weight="500" text-anchor="middle" fill="#93C5FD">GeneratedBy</text>
+<line x1="790" y1="104" x2="700.0" y2="150" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="700.0" cy="150" rx="31" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="700.0" y="153" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">Date</text>
+<line x1="790" y1="104" x2="760.0" y2="176" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="760.0" cy="176" rx="33.3" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="760.0" y="179" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">FileName</text>
+<line x1="790" y1="104" x2="820.0" y2="150" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="820.0" cy="150" rx="33.3" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="820.0" y="153" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">FilePath</text>
+<line x1="790" y1="104" x2="880.0" y2="176" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="880.0" cy="176" rx="31" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="880.0" y="179" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">Status</text>
+<rect x="723.0" y="88.0" width="134.0" height="32" rx="4" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+<text x="790" y="108" font-size="11.2" font-weight="800" text-anchor="middle" fill="#FFFFFF">GeneratedReports</text>
+<line x1="160" y1="404" x2="70.0" y2="358" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="70.0" cy="358" rx="31" ry="11" fill="#1F242C" stroke="#4ADE80" stroke-width="1.2"/>
+<text x="70.0" y="361" font-size="8.0" font-weight="700" text-anchor="middle" fill="#86EFAC" text-decoration="underline">AuditId</text>
+<line x1="160" y1="404" x2="130.0" y2="332" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="130.0" cy="332" rx="31" ry="11" fill="#1F242C" stroke="#60A5FA" stroke-width="1.2"/>
+<text x="130.0" y="335" font-size="8.0" font-weight="500" text-anchor="middle" fill="#93C5FD">UserId</text>
+<line x1="160" y1="404" x2="190.0" y2="358" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="190.0" cy="358" rx="33.3" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="190.0" y="361" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">Username</text>
+<line x1="160" y1="404" x2="250.0" y2="332" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="250.0" cy="332" rx="31" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="250.0" y="335" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">Form</text>
+<line x1="160" y1="404" x2="100.0" y2="450" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="100.0" cy="450" rx="31" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="100.0" y="453" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">Action</text>
+<line x1="160" y1="404" x2="160.0" y2="476" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="160.0" cy="476" rx="42.6" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="160.0" y="479" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">Description</text>
+<line x1="160" y1="404" x2="220.0" y2="450" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="220.0" cy="450" rx="36.400000000000006" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="220.0" y="453" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">Timestamp</text>
+<rect x="104.0" y="388.0" width="112" height="32" rx="4" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+<text x="160" y="408" font-size="11.2" font-weight="800" text-anchor="middle" fill="#FFFFFF">AuditTrail</text>
+<line x1="485" y1="404" x2="395.0" y2="358" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="395.0" cy="358" rx="33.3" ry="11" fill="#1F242C" stroke="#4ADE80" stroke-width="1.2"/>
+<text x="395.0" y="361" font-size="8.0" font-weight="700" text-anchor="middle" fill="#86EFAC" text-decoration="underline">BackupId</text>
+<line x1="485" y1="404" x2="455.0" y2="332" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="455.0" cy="332" rx="33.3" ry="11" fill="#1F242C" stroke="#60A5FA" stroke-width="1.2"/>
+<text x="455.0" y="335" font-size="8.0" font-weight="500" text-anchor="middle" fill="#93C5FD">BackupBy</text>
+<line x1="485" y1="404" x2="515.0" y2="358" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="515.0" cy="358" rx="33.3" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="515.0" y="361" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">FilePath</text>
+<line x1="485" y1="404" x2="575.0" y2="332" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="575.0" cy="332" rx="33.3" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="575.0" y="335" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">FileName</text>
+<line x1="485" y1="404" x2="425.0" y2="450" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="425.0" cy="450" rx="42.6" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="425.0" y="453" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">Description</text>
+<line x1="485" y1="404" x2="485.0" y2="476" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="485.0" cy="476" rx="51.9" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="485.0" y="479" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">BackupDateTime</text>
+<line x1="485" y1="404" x2="545.0" y2="450" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="545.0" cy="450" rx="45.7" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="545.0" y="453" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">BackupStatus</text>
+<rect x="429.0" y="388.0" width="112" height="32" rx="4" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+<text x="485" y="408" font-size="11.2" font-weight="800" text-anchor="middle" fill="#FFFFFF">BackupLogs</text>
+<line x1="800" y1="404" x2="740.0" y2="358" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="740.0" cy="358" rx="36.400000000000006" ry="11" fill="#1F242C" stroke="#4ADE80" stroke-width="1.2"/>
+<text x="740.0" y="361" font-size="8.0" font-weight="700" text-anchor="middle" fill="#86EFAC" text-decoration="underline">RestoreId</text>
+<line x1="800" y1="404" x2="800.0" y2="332" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="800.0" cy="332" rx="33.3" ry="11" fill="#1F242C" stroke="#60A5FA" stroke-width="1.2"/>
+<text x="800.0" y="335" font-size="8.0" font-weight="500" text-anchor="middle" fill="#93C5FD">BackupId</text>
+<line x1="800" y1="404" x2="860.0" y2="358" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="860.0" cy="358" rx="39.5" ry="11" fill="#1F242C" stroke="#60A5FA" stroke-width="1.2"/>
+<text x="860.0" y="361" font-size="8.0" font-weight="500" text-anchor="middle" fill="#93C5FD">RestoredBy</text>
+<line x1="800" y1="404" x2="740.0" y2="450" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="740.0" cy="450" rx="55.0" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="740.0" y="453" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">RestoreDateTime</text>
+<line x1="800" y1="404" x2="800.0" y2="476" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="800.0" cy="476" rx="55.0" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="800.0" y="479" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">RestoreFileName</text>
+<line x1="800" y1="404" x2="860.0" y2="450" stroke="#475569" stroke-width="1.1"/>
+<ellipse cx="860.0" cy="450" rx="48.800000000000004" ry="11" fill="#1F242C" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="860.0" y="453" font-size="8.0" font-weight="500" text-anchor="middle" fill="#F1F5F9">RestoreStatus</text>
+<rect x="744.0" y="388.0" width="112" height="32" rx="4" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+<text x="800" y="408" font-size="11.2" font-weight="800" text-anchor="middle" fill="#FFFFFF">RestoreLogs</text>
+</svg>
+          </div>
+          <div class="exec-card">
+            <h3>Exact Click-by-Click Edits to Apply in <code>erdd.drawio</code></h3>
+            <ul class="erd-edits"><li><b>GeneratedReports (FIX TYPO):</b> Rename entity <code>GeneralReports</code> → <code>GeneratedReports</code>.</li><li><b>BackupLogs (UPDATE):</b> Rename <code>UserId (FK)</code> → <code>BackupBy (FK)</code> and ADD oval <code>Description</code>.</li><li><b>AuditTrail (CLEANUP):</b> Ensure <code>RecordId</code> is NOT present (exact 7 ovals: <code>AuditId</code>, <code>UserId</code>, <code>Username</code>, <code>Form</code>, <code>Action</code>, <code>Description</code>, <code>Timestamp</code>).</li><li><b>Final Count Check:</b> 4 + 6 + 4 + 5 + 6 = <b>25 Live Tables Total</b> matching Table 3.6 verbatim!</li></ul>
+          </div>
+        </section>
+        
+
+<div class="footer-bar">
+  <b>Offline Barangay Maly Residents’ Information Management System</b> • Complete Isolated Process-Level DFD (1.0–10.0) &amp; 25-Table Chen ERD Blueprint • Aligned with <i>Updated_Chapters_1_to_3_Brgy_Maly_System.docx</i>
+</div>
+
+</body></html>

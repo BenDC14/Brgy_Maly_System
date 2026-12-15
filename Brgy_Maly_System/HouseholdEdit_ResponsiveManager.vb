@@ -1,4 +1,4 @@
-﻿Imports Microsoft.Win32
+Imports Microsoft.Win32
 
 Public Class HouseholdEdit_ResponsiveManager
     Private Const ORIGINAL_WIDTH As Integer = 1700
@@ -70,18 +70,20 @@ Public Class HouseholdEdit_ResponsiveManager
         _form.AddHouseholdlbl.Location = New Point(CInt(panelWidth * 0.012), CInt(panelHeight * 0.04))
         _form.AddHouseholdlbl.Font = New Font("Arial", titleFont, FontStyle.Bold)
 
-        PositionLabelAndText(_form.HouseholdNumlbl, _form.txtHouseholdNumber, leftX, panelHeight, 0.107, 0.13, leftWidth, inputHeight, labelFont, inputFont)
-        PositionLabelAndText(_form.HouseNumberlbl, _form.txtHouseNumber, leftX, panelHeight, 0.17, 0.193, leftWidth, inputHeight, labelFont, inputFont)
-        PositionLabelAndText(_form.BlockNumberlbl, _form.txtBlockNumber, leftX, panelHeight, 0.239, 0.262, leftWidth, inputHeight, labelFont, inputFont)
-        PositionLabelAndText(_form.LotNumberlbl, _form.txtLotNumber, leftX, panelHeight, 0.302, 0.325, leftWidth, inputHeight, labelFont, inputFont)
-        PositionLabelAndText(_form.AreaNumberlbl, _form.txtAreaNumber, leftX, panelHeight, 0.369, 0.392, leftWidth, inputHeight, labelFont, inputFont)
-        PositionLabelAndText(_form.StreetNamelbl, _form.txStreetName, leftX, panelHeight, 0.432, 0.455, leftWidth, inputHeight, labelFont, inputFont)
-        PositionLabelAndText(_form.Villagelbl, _form.txtVillage, leftX, panelHeight, 0.498, 0.521, leftWidth, inputHeight, labelFont, inputFont)
-        PositionLabelAndText(_form.Subdivisionlbl, _form.txtSubdivision, leftX, panelHeight, 0.567, 0.59, leftWidth, inputHeight, labelFont, inputFont)
-        PositionLabelAndText(_form.Compoundlbl, _form.txtCompound, leftX, panelHeight, 0.632, 0.655, leftWidth, inputHeight, labelFont, inputFont)
-        PositionLabelAndText(_form.Barangaylbl, _form.txtBarangay, leftX, panelHeight, 0.698, 0.721, leftWidth, inputHeight, labelFont, inputFont)
-        PositionLabelAndText(_form.Municipalitylbl, _form.txtMunicipality, leftX, panelHeight, 0.765, 0.788, leftWidth, inputHeight, labelFont, inputFont)
-        PositionLabelAndText(_form.Provincelbl, _form.txtProvince, leftX, panelHeight, 0.831, 0.854, leftWidth, inputHeight, labelFont, inputFont)
+        _form.StreetNamelbl.Location = New Point(leftX, CInt(panelHeight * 0.107))
+        _form.StreetNamelbl.Font = New Font("Arial", labelFont, FontStyle.Bold)
+        _form.cbStreetName.Location = New Point(leftX, CInt(panelHeight * 0.13))
+        _form.cbStreetName.Size = New Size(CInt(leftWidth * 0.55F), inputHeight)
+        _form.cbStreetName.Font = New Font("Arial", inputFont, FontStyle.Regular)
+        _form.txtOtherStreetName.Location = New Point(leftX + CInt(leftWidth * 0.57F), CInt(panelHeight * 0.13))
+        _form.txtOtherStreetName.Size = New Size(CInt(leftWidth * 0.43F), inputHeight)
+        _form.txtOtherStreetName.Font = New Font("Arial", inputFont, FontStyle.Regular)
+
+        PositionLabelAndText(_form.HouseNumberlbl, _form.txtHouseNumber, leftX, panelHeight, 0.195, 0.22, leftWidth, inputHeight, labelFont, inputFont)
+        PositionLabelAndText(_form.BlockNumberlbl, _form.txtBlockNumber, leftX, panelHeight, 0.283, 0.308, leftWidth, inputHeight, labelFont, inputFont)
+        PositionLabelAndText(_form.LotNumberlbl, _form.txtLotNumber, leftX, panelHeight, 0.371, 0.396, leftWidth, inputHeight, labelFont, inputFont)
+        PositionLabelAndText(_form.PhaseNumberlbl, _form.txtPhaseNumber, leftX, panelHeight, 0.459, 0.484, leftWidth, inputHeight, labelFont, inputFont)
+        PositionLabelAndText(_form.AreaNumberlbl, _form.txtAreaNumber, leftX, panelHeight, 0.547, 0.572, leftWidth, inputHeight, labelFont, inputFont)
 
         _form.BtnEditHousehold.Location = New Point(CInt(panelWidth * 0.015), CInt(panelHeight * 0.926))
         _form.BtnEditHousehold.Size = New Size(CInt(panelWidth * 0.117), Math.Max(34, CInt(panelHeight * 0.044)))
